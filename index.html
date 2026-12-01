@@ -504,6 +504,31 @@
       }
     }
 
+    function toDatetimeLocalValue(dateObj) {
+      if (!(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return '';
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+    }
+
+    function openEventModalWithRange(startDate, endDate) {
+      const startInput = document.getElementById('eventStartInput');
+      const endInput = document.getElementById('eventEndInput');
+      const titleInput = document.getElementById('eventTitleInput');
+
+      if (startInput && startDate) {
+        startInput.value = toDatetimeLocalValue(startDate);
+      }
+      if (endInput) {
+        const computedEnd = endDate || (startDate ? new Date(startDate.getTime() + 60 * 60 * 1000) : null);
+        if (computedEnd) endInput.value = toDatetimeLocalValue(computedEnd);
+      }
+      if (titleInput) titleInput.value = '';
+
+      eventModal.classList.remove('hidden');
+      eventModal.classList.add('flex');
+      titleInput?.focus();
+    }
+
     function initCalendar() {
       const calEl = document.getElementById('calendar');
       if (!calEl || !window.FullCalendar) return;
@@ -517,12 +542,24 @@
         initialDate: '2026-12-01',
         locale: 'tr',
         firstDay: 1,
+        selectable: true,
+        selectMirror: true,
+        slotMinTime: '06:00:00',
+        slotMaxTime: '23:00:00',
+        scrollTime: '08:00:00',
         headerToolbar: {
           left: 'prev,next today',
           center: 'title',
           right: 'dayGridMonth,timeGridWeek,timeGridDay'
         },
-        events: eventsList
+        events: eventsList,
+        select(info) {
+          openEventModalWithRange(info.start, info.end);
+          calendarInstance.unselect();
+        },
+        dateClick(info) {
+          openEventModalWithRange(info.date, new Date(info.date.getTime() + 60 * 60 * 1000));
+        }
       });
       calendarInstance.render();
     }
@@ -603,17 +640,27 @@
 
     document.getElementById('eventForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const title = document.getElementById('eventTitleInput').value.trim();
+      const start = document.getElementById('eventStartInput').value;
+      const end = document.getElementById('eventEndInput').value;
+      if (!title || !start || !end) return;
+
+      if (new Date(end) <= new Date(start)) {
+        alert('Bitiş saati başlangıç saatinden sonra olmalıdır.');
+        return;
+      }
+
       const newEv = {
         id: 'ev-' + Date.now(),
-        title: document.getElementById('eventTitleInput').value.trim(),
-        start: document.getElementById('eventStartInput').value,
-        end: document.getElementById('eventEndInput').value,
+        title,
+        start,
+        end,
         backgroundColor: '#EA580C',
         borderColor: '#EA580C',
         textColor: '#FFFFFF',
         extendedProps: { team: 'a-takimi' }
       };
-      if (!newEv.title || !newEv.start || !newEv.end) return;
+
       eventsList.push(newEv);
       writeJson(KEYS.events, eventsList);
       await upsertEventSupabase(newEv);
