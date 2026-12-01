@@ -549,7 +549,17 @@
       if (!isAdmin && document.getElementById('tab-users').classList.contains('hidden') === false) {
         switchTab('calendar');
       }
+      function canManageCalendar() {
+      return currentUser?.userRole === 'ADMIN';
     }
+
+      const openEvBtn = document.getElementById('openEventModalBtn');
+      const delEvBtn = document.getElementById('deleteEventBtn');
+      if (openEvBtn) openEvBtn.classList.toggle('hidden', !isAdmin);
+      if (delEvBtn) delEvBtn.classList.toggle('hidden', !isAdmin);
+    }
+
+    
 
     async function attemptLogin(username, password) {
       await syncFromSupabase();
@@ -596,6 +606,7 @@
     const eventModal = document.getElementById('eventModal');
 
     function openEventModalWithRange(startDate, endDate) {
+      if (!canManageCalendar()) return;
       editingEventId = null;
       document.getElementById('eventModalTitle').textContent = 'Yeni Etkinlik Ekle';
       document.getElementById('deleteEventBtn')?.classList.add('hidden');
@@ -619,6 +630,7 @@
     }
 
     function openEventModalForEdit(fcEvent) {
+      if (!canManageCalendar()) return;
       editingEventId = fcEvent.id;
       document.getElementById('eventModalTitle').textContent = 'Etkinliği Düzenle';
       document.getElementById('deleteEventBtn')?.classList.remove('hidden');
