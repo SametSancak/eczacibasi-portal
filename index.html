@@ -678,6 +678,98 @@
       e.target.reset();
     });
 
+    document.getElementById('openEventModalBtn').addEventListener('click', () => {
+      eventModal.classList.remove('hidden');
+      eventModal.classList.add('flex');
+    });
+    document.getElementById('closeEventModalBtn').addEventListener('click', () => {
+      eventModal.classList.add('hidden');
+      eventModal.classList.remove('flex');
+    });
+
+    document.getElementById('eventForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newEv = {
+        id: 'ev-' + Date.now(),
+        title: document.getElementById('eventTitleInput').value.trim(),
+        start: document.getElementById('eventStartInput').value,
+        end: document.getElementById('eventEndInput').value,
+        backgroundColor: '#EA580C',
+        borderColor: '#EA580C',
+        textColor: '#FFFFFF',
+        extendedProps: { team: 'a-takimi' }
+      };
+      if (!newEv.title || !newEv.start || !newEv.end) return;
+      eventsList.push(newEv);
+      writeJson(KEYS.events, eventsList);
+      await upsertEventSupabase(newEv);
+      initCalendar();
+      eventModal.classList.add('hidden');
+      eventModal.classList.remove('flex');
+      e.target.reset();
+    });
+
+    document.getElementById('addPlayerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const p = {
+        id: 'p-' + Date.now(),
+        name: document.getElementById('playerNameInput').value.trim(),
+        position: document.getElementById('playerPosInput').value.trim(),
+        status: document.getElementById('playerStatusInput').value
+      };
+      if (!p.name || !p.position) return;
+      playersList.push(p);
+      writeJson(KEYS.players, playersList);
+      await upsertPlayerSupabase(p);
+      renderPlayersTable();
+      e.target.reset();
+    });
+
+    document.getElementById('scoutForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const evId = document.getElementById('scoutEventIdInput').value.trim();
+      const score = document.getElementById('scoutScoreInput').value.trim();
+      if (!evId || !score) return;
+      scoutRecords[evId] = { score };
+      writeJson(KEYS.scout, scoutRecords);
+      await upsertScoutSupabase(evId, score);
+      renderScoutTable();
+      e.target.reset();
+    });
+
+    document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newUserName').value.trim();
+      const username = document.getElementById('newUserUsername').value.trim();
+      const userRole = document.getElementById('newUserRole').value;
+      if (!name || !username) return;
+
+      if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        alert('Bu kullanıcı adı zaten mevcut.');
+        return;
+      }
+
+      const newUser = {
+        id: 'u-' + Date.now(),
+        name,
+        username,
+        pass: '1234',
+        userRole: userRole === 'ADMIN' ? 'ADMIN' : 'A_TEAM_PLAYER'
+      };
+
+      usersList.push(newUser);
+      writeJson(KEYS.users, usersList);
+      await upsertUserSupabase(newUser);
+      renderUsersTable();
+      e.target.reset();
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await syncFromSupabase();
+      applySessionUI();
+      refreshAll();
+    });
+
     document.addEventListener('DOMContentLoaded', async () => {
       await syncFromSupabase();
       applySessionUI();
