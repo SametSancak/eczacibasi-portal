@@ -632,19 +632,31 @@
       renderUsersTable();
     };
 
-    document.getElementById('addUserForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('newUserName').value.trim();
-      const username = document.getElementById('newUserUsername').value.trim();
-      const userRole = document.getElementById('newUserRole').value;
-      if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-        alert('Bu kullanıcı adı zaten mevcut.');
-        return;
-      }
-      usersList.push({ id: 'u-' + Date.now(), name, username, pass: '1234', userRole });
-      writeJson(KEYS.users, usersList);
-      renderUsersTable();
-      e.target.reset();
+    document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('newUserName').value.trim();
+        const username = document.getElementById('newUserUsername').value.trim();
+        const userRole = document.getElementById('newUserRole').value;
+        if (!name || !username) return;
+
+        if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+            alert('Bu kullanıcı adı zaten mevcut.');
+            return;
+        }
+
+        const newUser = {
+            id: 'u-' + Date.now(),
+            name,
+            username,
+            pass: '1234',
+            userRole: userRole === 'ADMIN' ? 'ADMIN' : 'A_TEAM_PLAYER'
+        };
+
+        usersList.push(newUser);
+        writeJson(KEYS.users, usersList);
+        await upsertUserSupabase(newUser);
+        renderUsersTable();
+        e.target.reset();
     });
 
     function switchView(viewId) {
