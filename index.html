@@ -8,17 +8,89 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --ecz-orange: #ea580c;
+      --ecz-orange-hover: #c2410c;
+      --ecz-orange-soft: #fff7ed;
+      --ecz-white: #ffffff;
+      --ecz-surface: #f8fafc;
+      --ecz-border: #e2e8f0;
+      --ecz-ink: #0f172a;
+      --ecz-muted: #64748b;
+    }
+
+    .fc {
+      --fc-page-bg-color: var(--ecz-white);
+      --fc-neutral-bg-color: var(--ecz-surface);
+      --fc-border-color: #cbd5e1;
+      --fc-today-bg-color: var(--ecz-orange-soft);
+      --fc-now-indicator-color: var(--ecz-orange);
+      --fc-event-bg-color: var(--ecz-orange);
+      --fc-event-border-color: var(--ecz-orange);
+      --fc-event-text-color: var(--ecz-white);
+      color: var(--ecz-ink);
+      font-family: inherit;
+    }
+
+    .fc .fc-toolbar-title {
+      color: var(--ecz-ink);
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .fc .fc-col-header-cell {
+      background-color: var(--ecz-orange-soft);
+    }
+
+    .fc .fc-col-header-cell-cushion,
+    .fc .fc-timegrid-slot-label-cushion {
+      color: var(--ecz-ink);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-decoration: none;
+    }
+
+    .fc .fc-timegrid-slot {
+      height: 2.35rem;
+    }
+
+    .fc .fc-button-primary {
+      background-color: var(--ecz-orange);
+      border-color: var(--ecz-orange);
+      color: var(--ecz-white);
+      font-weight: 600;
+      text-transform: capitalize;
+      box-shadow: none;
+    }
+
+    .fc .fc-button-primary:hover {
+      background-color: var(--ecz-orange-hover);
+      border-color: var(--ecz-orange-hover);
+    }
+
+    .fc .fc-button-primary:not(:disabled).fc-button-active,
+    .fc .fc-button-primary:not(:disabled):active {
+      background-color: #9a3412;
+      border-color: #9a3412;
+      color: var(--ecz-white);
+    }
+
+    .fc .fc-highlight {
+      background-color: rgba(234, 88, 12, 0.16);
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+<body class="bg-orange-50/40 text-slate-900 min-h-screen antialiased">
 
   <!-- Giriş Ekranı -->
-  <div id="loginOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200 p-6">
+  <div id="loginOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white text-slate-900 shadow-2xl border-t-4 border-orange-600 p-6">
       <div class="text-center mb-6">
         <span class="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-700 mb-2">
-          Eczacıbaşı Yönetim Portalı
+          Eczacıbaşı Spor Kulübü
         </span>
-        <h1 class="text-2xl font-bold tracking-tight">Sisteme Giriş</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Yönetim Portalı Giriş</h1>
         <p class="text-xs text-slate-500 mt-1">Test için: <strong>admin</strong> / <strong>1234</strong> veya <strong>oyuncu</strong> / <strong>1234</strong></p>
       </div>
 
@@ -26,14 +98,14 @@
         <div>
           <label for="loginUsername" class="block text-sm font-medium text-slate-700 mb-1">Kullanıcı Adı</label>
           <input id="loginUsername" type="text" required autocomplete="username"
-            class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-orange-500 focus:outline-none"
-            placeholder="admin veya sametsancak" />
+            class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none"
+            placeholder="admin veya oyuncu" />
         </div>
 
         <div>
           <label for="loginPassword" class="block text-sm font-medium text-slate-700 mb-1">Şifre</label>
           <input id="loginPassword" type="password" required autocomplete="current-password"
-            class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-orange-500 focus:outline-none"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none"
             placeholder="••••" />
         </div>
 
@@ -47,7 +119,7 @@
 
       <div class="mt-5 pt-4 border-t border-slate-200 grid grid-cols-2 gap-2.5">
         <button type="button" id="quickLoginAdmin"
-          class="rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-3 transition cursor-pointer">
+          class="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold py-2 px-3 transition cursor-pointer">
           Hızlı Giriş: ADMIN
         </button>
         <button type="button" id="quickLoginPlayer"
@@ -61,44 +133,44 @@
   <!-- Ana Uygulama Kabuğu -->
   <div class="min-h-screen flex flex-col lg:flex-row">
     <!-- Sol Menü -->
-    <aside class="w-full lg:w-64 bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-800 p-4 flex flex-col justify-between shrink-0">
+    <aside class="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-orange-200 p-4 flex flex-col justify-between shrink-0 shadow-sm">
       <div>
-        <div class="flex items-center justify-between lg:block mb-6">
+        <div class="flex items-center justify-between lg:block mb-6 pb-4 border-b border-orange-100">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-orange-400">Eczacıbaşı Spor Kulübü</p>
-            <h2 class="text-lg font-bold text-white">Yönetim Portalı</h2>
+            <p class="text-xs font-bold uppercase tracking-wider text-orange-600">Eczacıbaşı Spor Kulübü</p>
+            <h2 class="text-lg font-bold text-slate-900">Yönetim Portalı</h2>
           </div>
-          <span id="syncStatusBadge" class="inline-block mt-1 text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+          <span id="syncStatusBadge" class="inline-block mt-2 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">
             Senkronize bekleniyor
           </span>
         </div>
 
         <nav class="flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0">
           <button type="button" data-tab="calendar"
-            class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium bg-orange-600 text-white whitespace-nowrap cursor-pointer">
+            class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-semibold bg-orange-600 text-white whitespace-nowrap cursor-pointer shadow-sm">
             <span>📅</span><span>Antrenman &amp; Maç Takvimi</span>
           </button>
           <button type="button" data-tab="players"
-            class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+            class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-orange-50 hover:text-orange-700 whitespace-nowrap cursor-pointer">
             <span>🏐</span><span>Oyuncu &amp; Sağlık</span>
           </button>
           <button type="button" data-tab="scout"
-            class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+            class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-orange-50 hover:text-orange-700 whitespace-nowrap cursor-pointer">
             <span>📊</span><span>Scout &amp; Skor</span>
           </button>
           <button type="button" data-tab="users" id="navUsersBtn"
-            class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+            class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-orange-50 hover:text-orange-700 whitespace-nowrap cursor-pointer">
             <span>👥</span><span>Kullanıcı &amp; Rol</span>
           </button>
         </nav>
       </div>
 
-      <div class="mt-6 pt-4 border-t border-slate-800 hidden lg:block">
-        <div class="text-xs text-slate-400">Aktif Kullanıcı</div>
-        <div id="activeUserLabel" class="text-sm font-semibold text-white mt-0.5">Misafir</div>
-        <div id="activeRoleLabel" class="text-[11px] text-orange-400 mb-3">-</div>
+      <div class="mt-6 pt-4 border-t border-orange-100 hidden lg:block">
+        <div class="text-xs text-slate-500">Aktif Kullanıcı</div>
+        <div id="activeUserLabel" class="text-sm font-bold text-slate-900 mt-0.5">Misafir</div>
+        <div id="activeRoleLabel" class="text-[11px] font-semibold text-orange-600 mb-3">-</div>
         <button type="button" id="logoutBtn"
-          class="w-full rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold py-2 transition cursor-pointer">
+          class="w-full rounded-lg border border-orange-200 bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-semibold py-2 transition cursor-pointer">
           Çıkış Yap
         </button>
       </div>
@@ -108,38 +180,36 @@
     <main class="flex-1 p-4 sm:p-6 overflow-x-hidden">
       <!-- Sekme 1: Takvim -->
       <section id="tab-calendar" class="tab-panel space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-orange-200/80 p-4 shadow-sm">
           <div>
-            <h3 class="text-xl font-bold text-white">Antrenman ve TVF Maç Takvimi</h3>
-            <p class="text-xs text-slate-400">Saat seçerek yeni etkinlik ekleyin veya mevcut etkinliğe tıklayıp düzenleyin/silin.</p>
+            <h3 class="text-xl font-bold text-slate-900">Antrenman ve TVF Maç Takvimi</h3>
+            <p class="text-xs text-slate-600 mt-0.5">Saat seçerek yeni etkinlik ekleyin veya mevcut etkinliğe tıklayıp düzenleyin/silin.</p>
           </div>
           <button type="button" id="openEventModalBtn"
-            class="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold px-4 py-2 transition cursor-pointer">
+            class="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold px-4 py-2 transition cursor-pointer shadow-sm">
             + Yeni Etkinlik
           </button>
         </div>
 
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+        <div class="rounded-2xl bg-white border border-orange-200/80 p-4 shadow-sm">
           <div id="calendar"></div>
         </div>
       </section>
 
       <!-- Sekme 2: Oyuncu & Sağlık -->
       <section id="tab-players" class="tab-panel hidden space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="text-xl font-bold text-white">Oyuncu ve Sağlık Durumu</h3>
-            <p class="text-xs text-slate-400">Kadro ve sağlık notlarını yönetin.</p>
-          </div>
+        <div class="bg-white rounded-2xl border border-orange-200/80 p-4 shadow-sm">
+          <h3 class="text-xl font-bold text-slate-900">Oyuncu ve Sağlık Durumu</h3>
+          <p class="text-xs text-slate-600 mt-0.5">Kadro ve sağlık notlarını yönetin.</p>
         </div>
 
-        <form id="addPlayerForm" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <form id="addPlayerForm" class="rounded-2xl bg-white border border-orange-200/80 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3">
           <input id="playerNameInput" type="text" required placeholder="Oyuncu Adı Soyadı"
-            class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
           <input id="playerPosInput" type="text" required placeholder="Pozisyon (Pasör, Smaçör...)"
-            class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
           <select id="playerStatusInput"
-            class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+            class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none">
             <option value="Hazır">Hazır</option>
             <option value="Tedavide">Tedavide</option>
             <option value="İzinli">İzinli</option>
@@ -150,65 +220,65 @@
           </button>
         </form>
 
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-x-auto">
+        <div class="rounded-2xl bg-white border border-orange-200/80 overflow-x-auto shadow-sm">
           <table class="w-full text-left text-sm">
-            <thead class="border-b border-slate-800 text-slate-400 text-xs uppercase">
+            <thead class="border-b border-orange-100 bg-orange-50/70 text-slate-700 text-xs uppercase">
               <tr>
                 <th class="py-3 px-4">Ad Soyad</th>
                 <th class="py-3 px-4">Pozisyon</th>
                 <th class="py-3 px-4">Durum</th>
               </tr>
             </thead>
-            <tbody id="playersTableBody" class="divide-y divide-slate-800"></tbody>
+            <tbody id="playersTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </section>
 
       <!-- Sekme 3: Scout & Skor -->
       <section id="tab-scout" class="tab-panel hidden space-y-4">
-        <div>
-          <h3 class="text-xl font-bold text-white">Scout ve Maç Skor Kayıtları</h3>
-          <p class="text-xs text-slate-400">Maç/antrenman bazlı set ve scout notlarını kaydedin.</p>
+        <div class="bg-white rounded-2xl border border-orange-200/80 p-4 shadow-sm">
+          <h3 class="text-xl font-bold text-slate-900">Scout ve Maç Skor Kayıtları</h3>
+          <p class="text-xs text-slate-600 mt-0.5">Maç/antrenman bazlı set ve scout notlarını kaydedin.</p>
         </div>
 
-        <form id="scoutForm" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <form id="scoutForm" class="rounded-2xl bg-white border border-orange-200/80 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
           <input id="scoutEventIdInput" type="text" required placeholder="Etkinlik ID (ör. ev-tvf-1)"
-            class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
           <input id="scoutScoreInput" type="text" required placeholder="Skor / Not (ör. 3-1 | Hücum %48)"
-            class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
           <button type="submit"
             class="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold px-4 py-2 cursor-pointer">
             Skor Kaydet
           </button>
         </form>
 
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-x-auto">
+        <div class="rounded-2xl bg-white border border-orange-200/80 overflow-x-auto shadow-sm">
           <table class="w-full text-left text-sm">
-            <thead class="border-b border-slate-800 text-slate-400 text-xs uppercase">
+            <thead class="border-b border-orange-100 bg-orange-50/70 text-slate-700 text-xs uppercase">
               <tr>
                 <th class="py-3 px-4">Etkinlik ID</th>
                 <th class="py-3 px-4">Skor / Scout Notu</th>
               </tr>
             </thead>
-            <tbody id="scoutTableBody" class="divide-y divide-slate-800"></tbody>
+            <tbody id="scoutTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </section>
 
       <!-- Sekme 4: Kullanıcı & Rol Yönetimi -->
       <section id="tab-users" class="tab-panel hidden space-y-4">
-        <div>
-          <h3 class="text-xl font-bold text-white">Kullanıcı ve Rol Yönetimi</h3>
-          <p class="text-xs text-slate-400">Yeni kullanıcılar Supabase <code>portal_users</code> tablosuna kaydedilir.</p>
+        <div class="bg-white rounded-2xl border border-orange-200/80 p-4 shadow-sm">
+          <h3 class="text-xl font-bold text-slate-900">Kullanıcı ve Rol Yönetimi</h3>
+          <p class="text-xs text-slate-600 mt-0.5">Yeni kullanıcılar Supabase <code class="text-orange-700">portal_users</code> tablosuna kaydedilir.</p>
         </div>
 
-        <form id="addUserForm" class="rounded-2xl bg-slate-900 border border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <form id="addUserForm" class="rounded-2xl bg-white border border-orange-200/80 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3">
           <input id="newUserName" type="text" required placeholder="Ad Soyad"
-            class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
           <input id="newUserUsername" type="text" required placeholder="Kullanıcı Adı (ör. sametsancak)"
-            class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
           <select id="newUserRole"
-            class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+            class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none">
             <option value="ADMIN">ADMIN</option>
             <option value="A_TEAM_PLAYER">A_TEAM_PLAYER</option>
           </select>
@@ -218,16 +288,16 @@
           </button>
         </form>
 
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-x-auto">
+        <div class="rounded-2xl bg-white border border-orange-200/80 overflow-x-auto shadow-sm">
           <table class="w-full text-left text-sm">
-            <thead class="border-b border-slate-800 text-slate-400 text-xs uppercase">
+            <thead class="border-b border-orange-100 bg-orange-50/70 text-slate-700 text-xs uppercase">
               <tr>
                 <th class="py-3 px-4">Ad Soyad</th>
                 <th class="py-3 px-4">Kullanıcı Adı</th>
                 <th class="py-3 px-4">Rol</th>
               </tr>
             </thead>
-            <tbody id="adminUsersTableBody" class="divide-y divide-slate-800"></tbody>
+            <tbody id="adminUsersTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </section>
@@ -235,16 +305,16 @@
   </div>
 
   <!-- Etkinlik Ekleme & Düzenleme Modalı -->
-  <div id="eventModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 p-4">
-    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4">
-      <h4 id="eventModalTitle" class="text-lg font-bold text-white">Yeni Etkinlik Ekle</h4>
+  <div id="eventModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white border-t-4 border-orange-600 shadow-2xl p-6 space-y-4">
+      <h4 id="eventModalTitle" class="text-lg font-bold text-slate-900">Yeni Etkinlik Ekle</h4>
       <form id="eventForm" class="space-y-3">
         <input id="eventTitleInput" type="text" required placeholder="Başlık (ör. [TVF] Eczacıbaşı vs Rakip)"
-          class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+          class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
         <input id="eventStartInput" type="datetime-local" required
-          class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+          class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
         <input id="eventEndInput" type="datetime-local" required
-          class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+          class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
         <div class="flex items-center justify-between gap-2 pt-2">
           <button type="button" id="deleteEventBtn"
             class="hidden rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2 cursor-pointer">
@@ -252,7 +322,7 @@
           </button>
           <div class="flex gap-2 ml-auto">
             <button type="button" id="closeEventModalBtn"
-              class="rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm px-4 py-2 cursor-pointer">
+              class="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm px-4 py-2 cursor-pointer">
               İptal
             </button>
             <button type="submit"
@@ -334,8 +404,8 @@
       if (!el) return;
       el.textContent = text;
       el.className = ok
-        ? 'inline-block mt-1 text-[11px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800'
-        : 'inline-block mt-1 text-[11px] px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800';
+        ? 'inline-block mt-2 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-300'
+        : 'inline-block mt-2 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300';
     }
 
     async function testSupabaseConnection() {
@@ -508,8 +578,8 @@
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const active = btn.dataset.tab === tabName;
         btn.className = active
-          ? 'nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium bg-orange-600 text-white whitespace-nowrap cursor-pointer'
-          : 'nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 whitespace-nowrap cursor-pointer';
+          ? 'nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-semibold bg-orange-600 text-white whitespace-nowrap cursor-pointer shadow-sm'
+          : 'nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-orange-50 hover:text-orange-700 whitespace-nowrap cursor-pointer';
       });
 
       if (tabName === 'calendar' && calendarInstance) {
@@ -613,9 +683,9 @@
       if (!tbody) return;
       tbody.innerHTML = playersList.map(p => `
         <tr>
-          <td class="py-3 px-4 font-medium text-white">${p.name}</td>
-          <td class="py-3 px-4 text-slate-300">${p.position}</td>
-          <td class="py-3 px-4"><span class="px-2 py-0.5 text-xs rounded bg-slate-800 text-orange-300">${p.status}</span></td>
+          <td class="py-3 px-4 font-semibold text-slate-900">${p.name}</td>
+          <td class="py-3 px-4 text-slate-700">${p.position}</td>
+          <td class="py-3 px-4"><span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">${p.status}</span></td>
         </tr>
       `).join('');
     }
@@ -626,8 +696,8 @@
       const entries = Object.entries(scoutRecords);
       tbody.innerHTML = entries.map(([evId, info]) => `
         <tr>
-          <td class="py-3 px-4 font-mono text-xs text-slate-300">${evId}</td>
-          <td class="py-3 px-4 text-white">${info.score || ''}</td>
+          <td class="py-3 px-4 font-mono text-xs font-semibold text-orange-700">${evId}</td>
+          <td class="py-3 px-4 text-slate-900">${info.score || ''}</td>
         </tr>
       `).join('');
     }
@@ -637,9 +707,9 @@
       if (!tbody) return;
       tbody.innerHTML = usersList.map(u => `
         <tr>
-          <td class="py-3 px-4 font-medium text-white">${u.name}</td>
-          <td class="py-3 px-4 text-slate-300">${u.username}</td>
-          <td class="py-3 px-4"><span class="px-2 py-0.5 text-xs rounded bg-orange-950 text-orange-300">${u.userRole}</span></td>
+          <td class="py-3 px-4 font-semibold text-slate-900">${u.name}</td>
+          <td class="py-3 px-4 text-slate-700">${u.username}</td>
+          <td class="py-3 px-4"><span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">${u.userRole}</span></td>
         </tr>
       `).join('');
     }
