@@ -111,7 +111,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-xl font-bold text-white">Antrenman ve TVF Maç Takvimi</h3>
-            <p class="text-xs text-slate-400">Etkinlik ekleyin veya Supabase takvim kayıtlarını görüntüleyin.</p>
+            <p class="text-xs text-slate-400">Saat seçerek yeni etkinlik ekleyin veya mevcut etkinliğe tıklayıp düzenleyin/silin.</p>
           </div>
           <button type="button" id="openEventModalBtn"
             class="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold px-4 py-2 transition cursor-pointer">
@@ -234,10 +234,10 @@
     </main>
   </div>
 
-  <!-- Yeni Etkinlik Modalı -->
+  <!-- Etkinlik Ekleme & Düzenleme Modalı -->
   <div id="eventModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 p-4">
     <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-6 space-y-4">
-      <h4 class="text-lg font-bold text-white">Yeni Etkinlik Ekle</h4>
+      <h4 id="eventModalTitle" class="text-lg font-bold text-white">Yeni Etkinlik Ekle</h4>
       <form id="eventForm" class="space-y-3">
         <input id="eventTitleInput" type="text" required placeholder="Başlık (ör. [TVF] Eczacıbaşı vs Rakip)"
           class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
@@ -245,15 +245,21 @@
           class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
         <input id="eventEndInput" type="datetime-local" required
           class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="closeEventModalBtn"
-            class="rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm px-4 py-2 cursor-pointer">
-            İptal
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" id="deleteEventBtn"
+            class="hidden rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2 cursor-pointer">
+            Sil
           </button>
-          <button type="submit"
-            class="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold px-4 py-2 cursor-pointer">
-            Kaydet
-          </button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" id="closeEventModalBtn"
+              class="rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm px-4 py-2 cursor-pointer">
+              İptal
+            </button>
+            <button type="submit"
+              class="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold px-4 py-2 cursor-pointer">
+              Kaydet
+            </button>
+          </div>
         </div>
       </form>
     </div>
@@ -321,6 +327,7 @@
     });
     let currentUser = readJson(KEYS.session, null);
     let calendarInstance = null;
+    let editingEventId = null;
 
     function setSyncBadge(text, ok = true) {
       const el = document.getElementById('syncStatusBadge');
@@ -360,7 +367,7 @@
         sb.from('scout_records').select('*')
       ]);
 
-      if (!evRes.error && Array.isArray(evRes.data) && evRes.data.length > 0) {
+      if (!evRes.error && Array.isArray(evRes.data)) {
         eventsList = evRes.data.map(row => ({
           id: row.id,
           title: row.title,
@@ -424,6 +431,12 @@
         extended_props: evObj.extendedProps || {}
       }, { onConflict: 'id' });
       if (error) console.error('Supabase etkinlik kayıt hatası:', error.message);
+    }
+
+    async function deleteEventSupabase(eventId) {
+      if (!sb || !eventId) return;
+      const { error } = await sb.from('calendar_events').delete().eq('id', String(eventId));
+      if (error) console.error('Supabase etkinlik silme hatası:', error.message);
     }
 
     async function upsertPlayerSupabase(playerObj) {
@@ -510,7 +523,13 @@
       return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
     }
 
+    const eventModal = document.getElementById('eventModal');
+
     function openEventModalWithRange(startDate, endDate) {
+      editingEventId = null;
+      document.getElementById('eventModalTitle').textContent = 'Yeni Etkinlik Ekle';
+      document.getElementById('deleteEventBtn')?.classList.add('hidden');
+
       const startInput = document.getElementById('eventStartInput');
       const endInput = document.getElementById('eventEndInput');
       const titleInput = document.getElementById('eventTitleInput');
@@ -527,6 +546,28 @@
       eventModal.classList.remove('hidden');
       eventModal.classList.add('flex');
       titleInput?.focus();
+    }
+
+    function openEventModalForEdit(fcEvent) {
+      editingEventId = fcEvent.id;
+      document.getElementById('eventModalTitle').textContent = 'Etkinliği Düzenle';
+      document.getElementById('deleteEventBtn')?.classList.remove('hidden');
+
+      document.getElementById('eventTitleInput').value = fcEvent.title || '';
+      document.getElementById('eventStartInput').value = toDatetimeLocalValue(fcEvent.start);
+      document.getElementById('eventEndInput').value = toDatetimeLocalValue(
+        fcEvent.end || (fcEvent.start ? new Date(fcEvent.start.getTime() + 60 * 60 * 1000) : null)
+      );
+
+      eventModal.classList.remove('hidden');
+      eventModal.classList.add('flex');
+    }
+
+    function closeEventModal() {
+      editingEventId = null;
+      eventModal.classList.add('hidden');
+      eventModal.classList.remove('flex');
+      document.getElementById('eventForm')?.reset();
     }
 
     function initCalendar() {
@@ -559,6 +600,9 @@
         },
         dateClick(info) {
           openEventModalWithRange(info.date, new Date(info.date.getTime() + 60 * 60 * 1000));
+        },
+        eventClick(info) {
+          openEventModalForEdit(info.event);
         }
       });
       calendarInstance.render();
@@ -628,15 +672,11 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    const eventModal = document.getElementById('eventModal');
     document.getElementById('openEventModalBtn').addEventListener('click', () => {
-      eventModal.classList.remove('hidden');
-      eventModal.classList.add('flex');
+      openEventModalWithRange(null, null);
     });
-    document.getElementById('closeEventModalBtn').addEventListener('click', () => {
-      eventModal.classList.add('hidden');
-      eventModal.classList.remove('flex');
-    });
+
+    document.getElementById('closeEventModalBtn').addEventListener('click', closeEventModal);
 
     document.getElementById('eventForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -650,24 +690,52 @@
         return;
       }
 
-      const newEv = {
-        id: 'ev-' + Date.now(),
-        title,
-        start,
-        end,
-        backgroundColor: '#EA580C',
-        borderColor: '#EA580C',
-        textColor: '#FFFFFF',
-        extendedProps: { team: 'a-takimi' }
-      };
+      if (editingEventId) {
+        const idx = eventsList.findIndex(item => String(item.id) === String(editingEventId));
+        const existing = idx >= 0 ? eventsList[idx] : {};
+        const updatedEv = {
+          ...existing,
+          id: String(editingEventId),
+          title,
+          start,
+          end,
+          backgroundColor: existing.backgroundColor || '#EA580C',
+          borderColor: existing.borderColor || '#EA580C',
+          textColor: existing.textColor || '#FFFFFF',
+          extendedProps: existing.extendedProps || { team: 'a-takimi' }
+        };
+        if (idx >= 0) eventsList[idx] = updatedEv;
+        else eventsList.push(updatedEv);
+        writeJson(KEYS.events, eventsList);
+        await upsertEventSupabase(updatedEv);
+      } else {
+        const newEv = {
+          id: 'ev-' + Date.now(),
+          title,
+          start,
+          end,
+          backgroundColor: '#EA580C',
+          borderColor: '#EA580C',
+          textColor: '#FFFFFF',
+          extendedProps: { team: 'a-takimi' }
+        };
+        eventsList.push(newEv);
+        writeJson(KEYS.events, eventsList);
+        await upsertEventSupabase(newEv);
+      }
 
-      eventsList.push(newEv);
-      writeJson(KEYS.events, eventsList);
-      await upsertEventSupabase(newEv);
       initCalendar();
-      eventModal.classList.add('hidden');
-      eventModal.classList.remove('flex');
-      e.target.reset();
+      closeEventModal();
+    });
+
+    document.getElementById('deleteEventBtn').addEventListener('click', async () => {
+      if (!editingEventId) return;
+      const targetId = String(editingEventId);
+      eventsList = eventsList.filter(item => String(item.id) !== targetId);
+      writeJson(KEYS.events, eventsList);
+      await deleteEventSupabase(targetId);
+      initCalendar();
+      closeEventModal();
     });
 
     document.getElementById('addPlayerForm').addEventListener('submit', async (e) => {
@@ -723,98 +791,6 @@
       await upsertUserSupabase(newUser);
       renderUsersTable();
       e.target.reset();
-    });
-
-    document.getElementById('openEventModalBtn').addEventListener('click', () => {
-      eventModal.classList.remove('hidden');
-      eventModal.classList.add('flex');
-    });
-    document.getElementById('closeEventModalBtn').addEventListener('click', () => {
-      eventModal.classList.add('hidden');
-      eventModal.classList.remove('flex');
-    });
-
-    document.getElementById('eventForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const newEv = {
-        id: 'ev-' + Date.now(),
-        title: document.getElementById('eventTitleInput').value.trim(),
-        start: document.getElementById('eventStartInput').value,
-        end: document.getElementById('eventEndInput').value,
-        backgroundColor: '#EA580C',
-        borderColor: '#EA580C',
-        textColor: '#FFFFFF',
-        extendedProps: { team: 'a-takimi' }
-      };
-      if (!newEv.title || !newEv.start || !newEv.end) return;
-      eventsList.push(newEv);
-      writeJson(KEYS.events, eventsList);
-      await upsertEventSupabase(newEv);
-      initCalendar();
-      eventModal.classList.add('hidden');
-      eventModal.classList.remove('flex');
-      e.target.reset();
-    });
-
-    document.getElementById('addPlayerForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const p = {
-        id: 'p-' + Date.now(),
-        name: document.getElementById('playerNameInput').value.trim(),
-        position: document.getElementById('playerPosInput').value.trim(),
-        status: document.getElementById('playerStatusInput').value
-      };
-      if (!p.name || !p.position) return;
-      playersList.push(p);
-      writeJson(KEYS.players, playersList);
-      await upsertPlayerSupabase(p);
-      renderPlayersTable();
-      e.target.reset();
-    });
-
-    document.getElementById('scoutForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const evId = document.getElementById('scoutEventIdInput').value.trim();
-      const score = document.getElementById('scoutScoreInput').value.trim();
-      if (!evId || !score) return;
-      scoutRecords[evId] = { score };
-      writeJson(KEYS.scout, scoutRecords);
-      await upsertScoutSupabase(evId, score);
-      renderScoutTable();
-      e.target.reset();
-    });
-
-    document.getElementById('addUserForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const name = document.getElementById('newUserName').value.trim();
-      const username = document.getElementById('newUserUsername').value.trim();
-      const userRole = document.getElementById('newUserRole').value;
-      if (!name || !username) return;
-
-      if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-        alert('Bu kullanıcı adı zaten mevcut.');
-        return;
-      }
-
-      const newUser = {
-        id: 'u-' + Date.now(),
-        name,
-        username,
-        pass: '1234',
-        userRole: userRole === 'ADMIN' ? 'ADMIN' : 'A_TEAM_PLAYER'
-      };
-
-      usersList.push(newUser);
-      writeJson(KEYS.users, usersList);
-      await upsertUserSupabase(newUser);
-      renderUsersTable();
-      e.target.reset();
-    });
-
-    document.addEventListener('DOMContentLoaded', async () => {
-      await syncFromSupabase();
-      applySessionUI();
-      refreshAll();
     });
 
     document.addEventListener('DOMContentLoaded', async () => {
