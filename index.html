@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eczacıbaşı Spor Kulübü - Yönetim Portalı</title>
+  <link rel="stylesheet" href="./dist/output.css" />
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .sidebar-collapsed { width: 72px !important; }
+    .sidebar-collapsed .nav-label { display: none; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans">
+
+  <!-- GİRİŞ EKRANI -->
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 space-y-5">
+      <div class="text-center space-y-1">
+        <span class="inline-block px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-bold">Eczacıbaşı Yönetim Portalı</span>
+        <h1 class="text-xl font-black text-slate-900">Sisteme Giriş</h1>
+        <p class="text-xs text-slate-500">Test için: <span class="font-semibold">admin / 1234</span> veya <span class="font-semibold">oyuncu / 1234</span></p>
+      </div>
+
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kullanıcı Adı</label>
+          <input id="loginUsername" type="text" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="admin veya oyuncu" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Şifre</label>
+          <input id="loginPass" type="password" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="1234" />
+        </div>
+        <p id="loginError" class="hidden text-xs text-red-600 font-semibold">Kullanıcı adı veya şifre hatalı.</p>
+        <button type="submit" class="w-full py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-lg text-sm transition">Giriş Yap</button>
+      </form>
+
+      <div class="pt-3 border-t grid grid-cols-2 gap-2 text-xs">
+        <button type="button" onclick="setQuickLogin('admin')" class="py-2 bg-slate-900 text-white rounded-lg font-bold">Hızlı Giriş: ADMIN</button>
+        <button type="button" onclick="setQuickLogin('oyuncu')" class="py-2 bg-orange-50 text-orange-800 border border-orange-200 rounded-lg font-bold">Hızlı Giriş: OYUNCU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANA YERLEŞİM -->
+  <div class="min-h-screen flex">
+    <aside id="appSidebar" class="w-64 bg-slate-950 text-slate-200 flex flex-col justify-between transition-all duration-200 shrink-0">
+      <div>
+        <div class="p-4 flex items-center justify-between border-b border-slate-800">
+          <span class="nav-label font-black text-sm tracking-wide text-orange-400">ECZACIBAŞI PORTAL</span>
+          <button id="btnToggleSidebar" type="button" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-xs font-bold">«</button>
+        </div>
+        <nav class="p-3 space-y-1 text-xs font-semibold">
+          <button id="navDashboard" type="button" class="admin-menu-item w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800 flex items-center gap-2">
+            <span>📊</span><span class="nav-label">Özet Panel</span>
+          </button>
+          <button id="navCalendar" type="button" class="w-full text-left px-3 py-2.5 rounded-lg bg-orange-600 text-white flex items-center gap-2">
+            <span>📅</span><span class="nav-label">Haftalık Takvim</span>
+          </button>
+          <button id="navMatchList" type="button" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800 flex items-center gap-2">
+            <span>🏆</span><span class="nav-label">Maç Takvimini Görüntüle</span>
+          </button>
+          <button id="btnOpenTvfModal" type="button" class="admin-only w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800 flex items-center gap-2">
+            <span>🏐</span><span class="nav-label">TVF Fikstürü Çek</span>
+          </button>
+          <button id="navPlayers" type="button" class="admin-menu-item w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800 flex items-center gap-2">
+            <span>👥</span><span class="nav-label">Sporcular</span>
+          </button>
+          <button id="navHealth" type="button" class="admin-menu-item w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800 flex items-center gap-2">
+            <span>🩺</span><span class="nav-label">Sağlık & Durum</span>
+          </button>
+          <button id="navAdmin" type="button" class="admin-only w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800 flex items-center gap-2">
+            <span>🔐</span><span class="nav-label">Kullanıcı & Rol Yönetimi</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-slate-800 space-y-2">
+        <div id="activeUserBadge" class="nav-label text-[11px] text-slate-400 px-2">Oturum bekleniyor...</div>
+        <button id="btnLogout" type="button" class="w-full py-2 bg-red-600/20 hover:bg-red-600/30 text-red-300 rounded-lg text-xs font-bold">Çıkış Yap</button>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-5 space-y-5 overflow-x-hidden">
+      <header class="bg-white rounded-xl border px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+        <div>
+          <h2 id="pageHeaderTitle" class="text-base font-black text-slate-900">Haftalık Takvim Akışı</h2>
+          <p id="pageHeaderRoleInfo" class="text-xs text-slate-500">Rol: -</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnOpenEventModal" type="button" class="admin-only px-3.5 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-xs font-bold">+ Yeni Etkinlik</button>
+          <button id="btnClearLocalData" type="button" class="admin-only px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold">Verileri Sıfırla</button>
+        </div>
+      </header>
+
+      <!-- ÖZET -->
+      <section id="dashboardView" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-xl border">
+          <div class="text-xs text-slate-500 font-semibold">Toplam Antrenman</div>
+          <div id="dashTotalEvents" class="text-2xl font-black text-orange-600 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border">
+          <div class="text-xs text-slate-500 font-semibold">Toplam Maç</div>
+          <div id="dashTotalMatches" class="text-2xl font-black text-red-600 mt-1">0</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border">
+          <div class="text-xs text-slate-500 font-semibold">Kayıtlı Sporcu</div>
+          <div id="dashTotalPlayers" class="text-2xl font-black text-slate-800 mt-1">0</div>
+        </div>
+      </section>
+
+      <!-- TAKVİM -->
+      <section id="calendarView" class="bg-white p-4 rounded-2xl border shadow-xs">
+        <div id="calendar"></div>
+      </section>
+
+      <!-- MAÇ LİSTESİ -->
+      <section id="matchListView" class="hidden space-y-3">
+        <div id="matchListContainer" class="space-y-2.5"></div>
+      </section>
+
+      <!-- SPORCULAR -->
+      <section id="playersView" class="hidden space-y-3">
+        <div id="playersGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- SAĞLIK -->
+      <section id="healthView" class="hidden space-y-3">
+        <div id="healthGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- KULLANICI & ROL YÖNETİMİ -->
+      <section id="adminView" class="admin-only hidden space-y-4">
+        <div class="bg-white p-4 rounded-xl border space-y-3">
+          <h3 class="text-sm font-black">Yeni Kullanıcı Ekle</h3>
+          <form id="addUserForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input id="newUserName" type="text" required placeholder="Ad Soyad" class="border rounded-lg px-3 py-2 text-xs" />
+            <input id="newUserUsername" type="text" required placeholder="Kullanıcı Adı" class="border rounded-lg px-3 py-2 text-xs" />
+            <select id="newUserRole" class="border rounded-lg px-3 py-2 text-xs bg-white">
+              <option value="ADMIN">ADMIN (Tam Yetki)</option>
+              <option value="A_TEAM_PLAYER">A_TEAM_PLAYER (Sadece Takvim)</option>
+            </select>
+            <button type="submit" class="bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-xs font-bold py-2">Kullanıcı Ekle</button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-xl border overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b text-xs text-slate-600">
+                <th class="p-3">Kullanıcı</th>
+                <th class="p-3">Rol</th>
+                <th class="p-3 text-right">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ETKİNLİK MODALI -->
+  <div id="eventModal" class="fixed inset-0 z-50 hidden bg-black/50 items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-black text-sm">Yeni Program / Etkinlik</h3>
+        <button id="btnCloseEventModal" type="button" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <form id="eventForm" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1">Başlık</label>
+          <input id="evTitle" type="text" required placeholder="Örn: Takım Antrenmanı" class="w-full border rounded-lg px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1">Başlangıç</label>
+            <input id="evStart" type="datetime-local" required class="w-full border rounded-lg px-2 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Bitiş</label>
+            <input id="evEnd" type="datetime-local" required class="w-full border rounded-lg px-2 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Saha / Tesis</label>
+          <select id="evFacility" class="w-full border rounded-lg px-3 py-2 bg-white">
+            <option value="Ana Saha">Ana Saha</option>
+            <option value="Antreman Sahası 1">Antreman Sahası 1</option>
+            <option value="Antreman Sahası 2">Antreman Sahası 2</option>
+            <option value="Antreman Sahası 3">Antreman Sahası 3</option>
+            <option value="Fitnes Salonu">Fitnes Salonu</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btnCancelEventModal" type="button" class="px-3 py-2 bg-slate-100 rounded-lg font-bold">İptal</button>
+          <button type="submit" class="px-4 py-2 bg-orange-600 text-white rounded-lg font-bold">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TVF FİKSTÜR MODALI -->
+  <div id="tvfModal" class="fixed inset-0 z-50 hidden bg-black/50 items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-black text-sm">Sultanlar Ligi / TVF Fikstürü</h3>
+        <button id="btnCloseTvfModalX" type="button" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div id="tvfMatchList" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
+      <div class="flex items-center justify-between pt-2 border-t text-xs">
+        <span id="tvfStatusMessage" class="text-slate-500">Maçlar hazır.</span>
+        <div class="flex gap-2">
+          <button id="btnCancelTvfModal" type="button" class="px-3 py-1.5 bg-slate-100 rounded-lg font-bold">Kapat</button>
+          <button id="btnImportSelectedTvfMatches" type="button" class="px-4 py-1.5 bg-orange-600 text-white rounded-lg font-bold">Seçilenleri Ekle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCOUT MODALI -->
+  <div id="scoutModal" class="fixed inset-0 z-50 hidden bg-black/50 items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 id="scoutModalTitle" class="font-black text-sm">Maç Skoru / Scout</h3>
+        <button id="btnCloseScoutModalX" type="button" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="space-y-2 text-xs">
+        <label class="block font-bold">Maç Skoru</label>
+        <input id="scoutMatchScoreInput" type="text" placeholder="Örn: 3 - 1" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnCancelScoutModal" type="button" class="px-3 py-2 bg-slate-100 rounded-lg font-bold">Kapat</button>
+        <button id="btnSaveScoutData" type="button" class="px-4 py-2 bg-orange-600 text-white rounded-lg font-bold">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // İsteğe bağlı Supabase bağlantısı (SQL tabloları hazır olunca URL ve KEY girin)
+    const SUPABASE_URL = 'sb_publishable_O-ye7D7rLApEJs6FnySvRw_ahiog5wA';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjc3B5Ymhicnhxc3Focm12enNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzY1NTAsImV4cCI6MjExMTcxMjU1MH0.K7YhDKAe0dCRkqI4U_klmdOtL9MXNzkvWkSs13PncCE';
+    const sb = (window.supabase && SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const KEYS = {
+      users: 'ecz_portal_users_v1',
+      session: 'ecz_portal_session_v1',
+      events: 'ecz_portal_events_v1',
+      players: 'ecz_portal_players_v1',
+      scout: 'ecz_portal_scout_v1',
+      tvfSync: 'ecz_portal_tvf_sync_v1'
+    };
+
+    const DEFAULT_USERS = [
+      { id: 'u-1', username: 'admin', pass: '1234', name: 'Sistem Yöneticisi', userRole: 'ADMIN' },
+      { id: 'u-2', username: 'oyuncu', pass: '1234', name: 'A Takımı Oyuncusu', userRole: 'A_TEAM_PLAYER' }
+    ];
+
+    const DEFAULT_PLAYERS = [
+      { id: 'p-1', name: 'Tijana Bošković', team: 'A Takımı', jersey: 18, position: 'Pasör Çaprazı', status: 'FIT', note: 'Hazır' },
+      { id: 'p-2', name: 'Simge Aköz', team: 'A Takımı', jersey: 2, position: 'Libero', status: 'FIT', note: 'Hazır' }
+    ];
+
+    const TVF_FIXTURES = [
+      { id: 'tvf-101', title: 'Eczacıbaşı Dynavit vs VakıfBank', start: '2026-12-05T17:00:00', end: '2026-12-05T19:00:00', facility: 'Ana Saha', teamId: 'a-takimi' },
+      { id: 'tvf-102', title: 'Fenerbahçe Medicana vs Eczacıbaşı Dynavit', start: '2026-12-12T18:00:00', end: '2026-12-12T20:00:00', facility: 'Ana Saha', teamId: 'a-takimi' },
+      { id: 'tvf-103', title: 'Eczacıbaşı Dynavit vs Türk Hava Yolları', start: '2026-12-19T16:00:00', end: '2026-12-19T18:00:00', facility: 'Ana Saha', teamId: 'a-takimi' }
+    ];
+
+    let currentUser = null;
+    let calendar = null;
+    let activeScoutId = null;
+
+    const readJson = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    };
+    const writeJson = (key, val) => localStorage.setItem(key, JSON.stringify(val));
+
+    let usersList = readJson(KEYS.users, DEFAULT_USERS);
+    let eventsList = readJson(KEYS.events, [
+      {
+        id: 'ev-init-1',
+        title: 'A Takımı Taktik Antrenmanı',
+        start: new Date().toISOString().slice(0, 10) + 'T10:00:00',
+        end: new Date().toISOString().slice(0, 10) + 'T12:00:00',
+        backgroundColor: '#EA580C',
+        borderColor: '#EA580C',
+        textColor: '#FFFFFF',
+        extendedProps: { type: 'training', teamId: 'a-takimi', facility: 'Ana Saha' }
+      }
+    ]);
+    let playersList = readJson(KEYS.players, DEFAULT_PLAYERS);
+    let scoutRecords = readJson(KEYS.scout, {});
+
+    function applyUserPermissions(roleInput) {
+      const role = typeof roleInput === 'object' && roleInput !== null
+        ? (roleInput.userRole || roleInput.role || 'A_TEAM_PLAYER')
+        : (roleInput || 'A_TEAM_PLAYER');
+
+      document.querySelectorAll('.admin-only, .admin-menu-item').forEach(el => {
+        el.style.display = role === 'A_TEAM_PLAYER' ? 'none' : '';
+      });
+
+      const badge = document.getElementById('activeUserBadge');
+      const roleInfo = document.getElementById('pageHeaderRoleInfo');
+      if (currentUser && badge) {
+        badge.textContent = `${currentUser.name || currentUser.username} (${role})`;
+      }
+      if (roleInfo) {
+        roleInfo.textContent = role === 'A_TEAM_PLAYER'
+          ? 'Rol: A_TEAM_PLAYER (Yalnızca Takvim Görünümü)'
+          : 'Rol: ADMIN (Tam Yönetim Yetkisi)';
+      }
+
+      if (role === 'A_TEAM_PLAYER') {
+        switchView('calendarView');
+      }
+    }
+
+    function checkSession() {
+      const saved = sessionStorage.getItem(KEYS.session);
+      const loginScreen = document.getElementById('loginScreen');
+      if (saved) {
+        currentUser = JSON.parse(saved);
+        if (loginScreen) loginScreen.classList.add('hidden');
+        applyUserPermissions(currentUser.userRole);
+      } else if (loginScreen) {
+        loginScreen.classList.remove('hidden');
+      }
+    }
+
+    function finishLogin(user) {
+      currentUser = {
+        id: user.id,
+        username: user.username,
+        name: user.name || user.username,
+        userRole: user.userRole === 'ADMIN' ? 'ADMIN' : 'A_TEAM_PLAYER'
+      };
+      sessionStorage.setItem(KEYS.session, JSON.stringify(currentUser));
+      window.location.reload();
+    }
+
+    window.setQuickLogin = function(username) {
+      const found = readJson(KEYS.users, DEFAULT_USERS).find(u => u.username === username);
+      if (found) finishLogin(found);
+    };
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('loginUsername').value.trim();
+      const p = document.getElementById('loginPass').value.trim();
+      const found = readJson(KEYS.users, DEFAULT_USERS).find(
+        x => x.username.toLowerCase() === u.toLowerCase() && String(x.pass) === p
+      );
+      if (found) {
+        finishLogin(found);
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btnLogout').onclick = () => {
+      sessionStorage.removeItem(KEYS.session);
+      window.location.reload();
+    };
+
+    function autoSyncDailyFixture() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem(KEYS.tvfSync) === today) return;
+      const first = TVF_FIXTURES[0];
+      if (first && !eventsList.some(e => e.id === first.id)) {
+        eventsList.push({
+          id: first.id,
+          title: `🏆 [TVF] ${first.title}`,
+          start: first.start,
+          end: first.end,
+          backgroundColor: '#B91C1C',
+          borderColor: '#EF4444',
+          textColor: '#FFFFFF',
+          extendedProps: { type: 'match', teamId: first.teamId, facility: first.facility }
+        });
+        writeJson(KEYS.events, eventsList);
+      }
+      localStorage.setItem(KEYS.tvfSync, today);
+    }
+
+    function initCalendar() {
+      const el = document.getElementById('calendar');
+      if (!el || !window.FullCalendar) return;
+
+      calendar = new FullCalendar.Calendar(el, {
+        initialView: 'timeGridWeek',
+        locale: 'tr',
+        firstDay: 1,
+        slotMinTime: '08:00:00',
+        slotMaxTime: '22:00:00',
+        allDaySlot: false,
+        selectable: true,
+        editable: true,
+        headerToolbar: {
+          left: 'prev,next today',
+          center: 'title',
+          right: 'timeGridDay,timeGridWeek,dayGridMonth'
+        },
+        buttonText: { today: 'Bugün', week: 'Hafta', day: 'Gün', month: 'Ay' },
+        select: function(info) {
+          if (currentUser?.userRole === 'A_TEAM_PLAYER') {
+            alert('Bu işlem için yetkiniz bulunmuyor.');
+            return;
+          }
+          openEventModal(info.startStr.slice(0, 16), info.endStr.slice(0, 16));
+        },
+        events: function(_, success) {
+          let rows = eventsList;
+          if (currentUser?.userRole === 'A_TEAM_PLAYER') {
+            rows = rows.filter(r => r.extendedProps?.teamId === 'a-takimi');
+          }
+          success(rows);
+        }
+      });
+      calendar.render();
+    }
+
+    function openEventModal(startVal = '', endVal = '') {
+      const modal = document.getElementById('eventModal');
+      document.getElementById('eventForm').reset();
+      if (startVal) document.getElementById('evStart').value = startVal;
+      if (endVal) document.getElementById('evEnd').value = endVal;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEventModal() {
+      const modal = document.getElementById('eventModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('btnOpenEventModal').onclick = () => openEventModal();
+    document.getElementById('btnCloseEventModal').onclick = closeEventModal;
+    document.getElementById('btnCancelEventModal').onclick = closeEventModal;
+
+    document.getElementById('eventForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('evTitle').value.trim();
+      const start = document.getElementById('evStart').value;
+      const end = document.getElementById('evEnd').value;
+      const facility = document.getElementById('evFacility').value;
+      const isMatch = /maç|vs|tvf|lig/i.test(title);
+
+      eventsList.push({
+        id: 'ev-' + Date.now(),
+        title: isMatch ? `🏆 ${title}` : title,
+        start,
+        end,
+        backgroundColor: isMatch ? '#B91C1C' : '#EA580C',
+        borderColor: isMatch ? '#EF4444' : '#EA580C',
+        textColor: '#FFFFFF',
+        extendedProps: { type: isMatch ? 'match' : 'training', teamId: 'a-takimi', facility }
+      });
+      writeJson(KEYS.events, eventsList);
+      if (calendar) calendar.refetchEvents();
+      refreshAll();
+      closeEventModal();
+    });
+
+    function renderTvfList() {
+      const wrap = document.getElementById('tvfMatchList');
+      wrap.innerHTML = TVF_FIXTURES.map(m => {
+        const exists = eventsList.some(e => e.id === m.id);
+        return `
+          <label class="flex items-center justify-between p-2.5 border rounded-lg bg-slate-50">
+            <span class="flex items-center gap-2">
+              <input type="checkbox" class="tvf-check" value="${m.id}" ${exists ? 'disabled' : 'checked'} />
+              <span class="font-bold">${m.title}</span>
+            </span>
+            <span class="text-[11px] text-slate-500">${m.start.replace('T', ' ').slice(0, 16)} • ${exists ? 'Eklendi' : m.facility}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    const tvfModal = document.getElementById('tvfModal');
+    document.getElementById('btnOpenTvfModal').onclick = () => {
+      renderTvfList();
+      tvfModal.classList.remove('hidden');
+      tvfModal.classList.add('flex');
+    };
+    ['btnCloseTvfModalX', 'btnCancelTvfModal'].forEach(id => {
+      document.getElementById(id).onclick = () => {
+        tvfModal.classList.add('hidden');
+        tvfModal.classList.remove('flex');
+      };
+    });
+
+    document.getElementById('btnImportSelectedTvfMatches').onclick = () => {
+      const selected = Array.from(document.querySelectorAll('.tvf-check:checked')).map(c => c.value);
+      selected.forEach(id => {
+        const m = TVF_FIXTURES.find(x => x.id === id);
+        if (m && !eventsList.some(e => e.id === m.id)) {
+          eventsList.push({
+            id: m.id,
+            title: `🏆 [TVF] ${m.title}`,
+            start: m.start,
+            end: m.end,
+            backgroundColor: '#B91C1C',
+            borderColor: '#EF4444',
+            textColor: '#FFFFFF',
+            extendedProps: { type: 'match', teamId: m.teamId, facility: m.facility }
+          });
+        }
+      });
+      writeJson(KEYS.events, eventsList);
+      if (calendar) calendar.refetchEvents();
+      refreshAll();
+      tvfModal.classList.add('hidden');
+      tvfModal.classList.remove('flex');
+    };
+
+    function renderMatchList() {
+      const wrap = document.getElementById('matchListContainer');
+      const matches = eventsList.filter(e => e.extendedProps?.type === 'match' || /maç|vs|tvf/i.test(e.title));
+      if (!matches.length) {
+        wrap.innerHTML = '<div class="bg-white p-6 rounded-xl border text-xs text-slate-400">Kayıtlı maç bulunmuyor.</div>';
+        return;
+      }
+      wrap.innerHTML = matches.map(m => {
+        const score = scoutRecords[m.id]?.score || 'Skor girilmedi';
+        return `
+          <div class="bg-white p-4 rounded-xl border flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-bold text-red-700">${(m.start || '').replace('T', ' ').slice(0, 16)} • ${m.extendedProps?.facility || 'Ana Saha'}</div>
+              <div class="text-xs font-black text-slate-900 mt-0.5">${m.title}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Skor: <span class="font-bold text-orange-600">${score}</span></div>
+            </div>
+            ${currentUser?.userRole === 'ADMIN'
+              ? `<button type="button" onclick="openScoutModal('${m.id}')" class="px-3 py-1.5 bg-orange-600 text-white rounded-lg text-xs font-bold">Skor / Scout</button>`
+              : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openScoutModal = function(evId) {
+      activeScoutId = evId;
+      const ev = eventsList.find(x => x.id === evId);
+      document.getElementById('scoutModalTitle').textContent = ev ? ev.title : 'Maç Skoru';
+      document.getElementById('scoutMatchScoreInput').value = scoutRecords[evId]?.score || '';
+      const modal = document.getElementById('scoutModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    ['btnCloseScoutModalX', 'btnCancelScoutModal'].forEach(id => {
+      document.getElementById(id).onclick = () => {
+        const modal = document.getElementById('scoutModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+    });
+
+    document.getElementById('btnSaveScoutData').onclick = () => {
+      if (!activeScoutId) return;
+      scoutRecords[activeScoutId] = { score: document.getElementById('scoutMatchScoreInput').value.trim() };
+      writeJson(KEYS.scout, scoutRecords);
+      renderMatchList();
+      const modal = document.getElementById('scoutModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    function renderPlayersAndHealth() {
+      document.getElementById('playersGrid').innerHTML = playersList.map(p => `
+        <div class="bg-white p-4 rounded-xl border space-y-1">
+          <div class="text-xs font-black">#${p.jersey} ${p.name}</div>
+          <div class="text-[11px] text-orange-600 font-semibold">${p.position} • ${p.team}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('healthGrid').innerHTML = playersList.map(p => `
+        <div class="bg-white p-4 rounded-xl border space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black">${p.name}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800">${p.status}</span>
+          </div>
+          <div class="text-[11px] text-slate-600">${p.note}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('adminUsersTableBody');
+      tbody.innerHTML = usersList.map(u => `
+        <tr class="border-b text-xs">
+          <td class="p-3 font-bold">${u.name} <span class="font-normal text-slate-500">(${u.username})</span></td>
+          <td class="p-3">
+            <select onchange="changeUserRole('${u.id}', this.value)" class="border rounded px-2 py-1 text-xs bg-white">
+              <option value="ADMIN" ${u.userRole === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
+              <option value="A_TEAM_PLAYER" ${u.userRole === 'A_TEAM_PLAYER' ? 'selected' : ''}>A_TEAM_PLAYER</option>
+            </select>
+          </td>
+          <td class="p-3 text-right">
+            <button type="button" onclick="removeUser('${u.id}')" class="px-2.5 py-1 bg-red-50 text-red-600 rounded font-bold text-[11px]">Sil</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.changeUserRole = function(id, role) {
+      const target = usersList.find(u => u.id === id);
+      if (target) {
+        target.userRole = role === 'ADMIN' ? 'ADMIN' : 'A_TEAM_PLAYER';
+        writeJson(KEYS.users, usersList);
+      }
+    };
+
+    window.removeUser = function(id) {
+      if (usersList.length <= 1) {
+        alert('Sistemde en az bir kullanıcı kalmalıdır.');
+        return;
+      }
+      usersList = usersList.filter(u => u.id !== id);
+      writeJson(KEYS.users, usersList);
+      renderUsersTable();
+    };
+
+    document.getElementById('addUserForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newUserName').value.trim();
+      const username = document.getElementById('newUserUsername').value.trim();
+      const userRole = document.getElementById('newUserRole').value;
+      if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        alert('Bu kullanıcı adı zaten mevcut.');
+        return;
+      }
+      usersList.push({ id: 'u-' + Date.now(), name, username, pass: '1234', userRole });
+      writeJson(KEYS.users, usersList);
+      renderUsersTable();
+      e.target.reset();
+    });
+
+    function switchView(viewId) {
+      ['dashboardView', 'calendarView', 'playersView', 'healthView', 'matchListView', 'adminView'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
+      document.getElementById(viewId)?.classList.remove('hidden');
+      if (viewId === 'calendarView' && calendar) {
+        setTimeout(() => calendar.updateSize(), 50);
+      }
+    }
+
+    function refreshAll() {
+      const matches = eventsList.filter(e => e.extendedProps?.type === 'match');
+      const trainings = eventsList.filter(e => e.extendedProps?.type !== 'match');
+      document.getElementById('dashTotalEvents').textContent = trainings.length;
+      document.getElementById('dashTotalMatches').textContent = matches.length;
+      document.getElementById('dashTotalPlayers').textContent = playersList.length;
+      renderMatchList();
+      renderPlayersAndHealth();
+      renderUsersTable();
+    }
+
+    document.getElementById('btnClearLocalData').onclick = () => {
+      if (!confirm('Yerel veriler sıfırlansın mı?')) return;
+      Object.values(KEYS).forEach(k => localStorage.removeItem(k));
+      sessionStorage.removeItem(KEYS.session);
+      window.location.reload();
+    };
+
+    document.getElementById('btnToggleSidebar').onclick = () => {
+      const sbEl = document.getElementById('appSidebar');
+      const btn = document.getElementById('btnToggleSidebar');
+      const collapsed = sbEl.classList.toggle('sidebar-collapsed');
+      btn.textContent = collapsed ? '»' : '«';
+      setTimeout(() => calendar?.updateSize(), 220);
+    };
+
+    document.getElementById('navDashboard').onclick = () => switchView('dashboardView');
+    document.getElementById('navCalendar').onclick = () => switchView('calendarView');
+    document.getElementById('navMatchList').onclick = () => { renderMatchList(); switchView('matchListView'); };
+    document.getElementById('navPlayers').onclick = () => switchView('playersView');
+    document.getElementById('navHealth').onclick = () => switchView('healthView');
+    document.getElementById('navAdmin').onclick = () => { renderUsersTable(); switchView('adminView'); };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      autoSyncDailyFixture();
+      initCalendar();
+      refreshAll();
+      checkSession();
+    });
+  </script>
+</body>
+</html>
