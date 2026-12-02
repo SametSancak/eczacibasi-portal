@@ -2,48 +2,64 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate');
 
-  const targetUrl = req.query.url || 'https://tvf.org.tr/fikstur/';
+  const candidateUrls = req.query.url
+    ? [req.query.url]
+    : ['https://fikstur.tvf.org.tr/Takvim', 'https://fikstur.tvf.org.tr/'];
+
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
 
   try {
-    const response = await fetch(targetUrl, {
-      signal: controller.signal,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/json'
-      }
-    });
+    let rawText = '';
+    let activeUrl = candidateUrls[0];
+    let lastStatus = 404;
 
-    if (!response.ok) {
+    for (const url of candidateUrls) {
+      activeUrl = url;
+      const response = await fetch(url, {
+        signal: controller.signal,
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
+          'Accept': 'text/html,application/xhtml+xml,application/json'
+        }
+      });
+      lastStatus = response.status;
+      if (response.ok) {
+        rawText = await response.text();
+        break;
+      }
+    }
+
+    if (!rawText) {
       return res.status(200).json({
-        error: `TVF sunucusu şu an yanıt vermedi (HTTP ${response.status})`,
+        error: `TVF fikstür sayfasına ulaşılamadı (HTTP ${lastStatus})`,
         matches: []
       });
     }
 
-    const rawText = await response.text();
-
     if (rawText.trim().startsWith('{') || rawText.trim().startsWith('[')) {
       const parsed = JSON.parse(rawText);
       const list = Array.isArray(parsed) ? parsed : (parsed.matches || parsed.data || []);
-      return res.status(200).json({ source: targetUrl, matches: list });
+      return res.status(200).json({ source: activeUrl, matches: list });
     }
 
     const matches = [];
-    const rowRegex = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
-    let rowMatch;
+    const seenKeys = new Set();
+
+    const blocks = [
+      ...Array.from(rawText.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)).map(m => m[1]),
+      ...Array.from(rawText.matchAll(/<(?:div|li|article)[^>]*>([\s\S]*?)<\/(?:div|li|article)>/gi)).map(m => m[1])
+    ];
+
     let idx = 0;
 
-    while ((rowMatch = rowRegex.exec(rawText)) !== null) {
-      const rowHtml = rowMatch[1];
-      const plainText = rowHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-
+    for (const blockHtml of blocks) {
+      const plainText = blockHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!plainText || plainText.length > 420) continue;
       if (!/eczac[ıi]ba[şs][ıi]/i.test(plainText)) continue;
 
       const dateMatch = plainText.match(/(\d{2})[./](\d{2})[./](\d{4})/);
       const timeMatch = plainText.match(/(\d{2}):(\d{2})/);
-
       if (!dateMatch) continue;
 
       const [, day, month, year] = dateMatch;
@@ -54,16 +70,14 @@ export default async function handler(req, res) {
       const startIso = `${year}-${month}-${day}T${hour}:${minute}:00`;
       const endIso = `${year}-${month}-${day}T${endHour}:${minute}:00`;
 
-      const cells = Array.from(rowHtml.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi))
-        .map(m => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
-        .filter(Boolean);
+      const vsMatch = plainText.match(/([A-ZÇĞİÖŞÜa-zçğıöşü0-9.\s-]+?)\s+(?:vs\.?|–|-)\s+([A-ZÇĞİÖŞÜa-zçğıöşü0-9.\s-]+)/i);
+      const titleText = vsMatch
+        ? `🏆 [TVF] ${vsMatch[1].trim()} vs ${vsMatch[2].trim()}`
+        : `🏆 [TVF] ${plainText.slice(0, 75)}`;
 
-      const teamCells = cells.filter(
-        c => !/^\d{2}[./]\d{2}[./]\d{4}$/.test(c) && !/^\d{2}:\d{2}$/.test(c) && c.length > 2
-      );
-      const titleText = teamCells.length >= 2
-        ? `🏆 [TVF] ${teamCells[0]} vs ${teamCells[1]}`
-        : `🏆 [TVF] ${plainText.slice(0, 70)}`;
+      const dedupeKey = `${startIso}|${titleText.toLowerCase()}`;
+      if (seenKeys.has(dedupeKey)) continue;
+      seenKeys.add(dedupeKey);
 
       const isYouth = /gen[çc]|altyap[ıi]|y[ıi]ld[ıi]z|k[üu][çc][üu]k|2\.\s*lig/i.test(plainText);
       const isHome = /kartal|eczac[ıi]ba[şs][ıi]\s*spor\s*salonu/i.test(plainText);
@@ -75,12 +89,12 @@ export default async function handler(req, res) {
         end: endIso,
         court: isYouth ? 'training-court' : 'main-court',
         team: isYouth ? 'altyapi' : 'a-takimi',
-        venue: isHome ? 'Kartal / Eczacıbaşı Spor Salonu' : (teamCells[2] || 'TVF Fikstür')
+        venue: isHome ? 'Kartal / Eczacıbaşı Spor Salonu' : 'TVF Fikstür'
       });
     }
 
     return res.status(200).json({
-      source: targetUrl,
+      source: activeUrl,
       count: matches.length,
       matches
     });
