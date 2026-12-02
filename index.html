@@ -289,7 +289,7 @@
     }
 
     @media print {
-      .no-print, #loginOverlay, #eventModal {
+      .no-print, #loginOverlay, #eventModal, #editUserModal {
         display: none !important;
       }
       body {
@@ -634,12 +634,13 @@
     <section id="tab-users" class="tab-panel hidden space-y-4">
       <div class="portal-card p-4">
         <h3 style="font-size:18px;font-weight:800;color:#0f172a;">Kullanıcı ve Rol Yönetimi</h3>
-        <p style="font-size:12px;color:#64748b;margin-top:4px;">Yeni kullanıcılar Supabase <code style="color:#c2410c;">portal_users</code> tablosuna kaydedilir.</p>
+        <p style="font-size:12px;color:#64748b;margin-top:4px;">Kullanıcı ekleyin, şifre belirleyin, yetki verin ve mevcut hesapları düzenleyin veya silin.</p>
       </div>
 
-      <form id="addUserForm" class="portal-card p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+      <form id="addUserForm" class="portal-card p-4 grid grid-cols-1 sm:grid-cols-5 gap-3">
         <input id="newUserName" type="text" required placeholder="Ad Soyad" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
         <input id="newUserUsername" type="text" required placeholder="Kullanıcı Adı (ör. sametsancak)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
+        <input id="newUserPass" type="password" required placeholder="Şifre (ör. 1234)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
         <select id="newUserRole" class="portal-select" style="background:#ffffff;padding:10px 12px;">
           <option value="ADMIN">ADMIN</option>
           <option value="A_TEAM_PLAYER">A_TEAM_PLAYER</option>
@@ -655,7 +656,9 @@
             <tr>
               <th class="py-3 px-4">Ad Soyad</th>
               <th class="py-3 px-4">Kullanıcı Adı</th>
-              <th class="py-3 px-4">Rol</th>
+              <th class="py-3 px-4">Şifre</th>
+              <th class="py-3 px-4">Yetki / Rol</th>
+              <th class="py-3 px-4 text-right">İşlemler</th>
             </tr>
           </thead>
           <tbody id="adminUsersTableBody" class="divide-y divide-slate-100"></tbody>
@@ -701,6 +704,49 @@
               Kaydet
             </button>
           </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Kullanıcı Düzenleme & Yetki Modalı -->
+  <div id="editUserModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white border-t-4 border-orange-600 shadow-2xl p-6 space-y-4">
+      <h4 class="text-lg font-bold text-slate-900">Kullanıcı &amp; Yetki Düzenle</h4>
+      <form id="editUserForm" class="space-y-3">
+        <input id="editUserId" type="hidden" />
+        <div>
+          <label for="editUserName" class="block text-xs font-bold text-slate-600 mb-1">Ad Soyad</label>
+          <input id="editUserName" type="text" required
+            class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="editUserUsername" class="block text-xs font-bold text-slate-600 mb-1">Kullanıcı Adı</label>
+          <input id="editUserUsername" type="text" required
+            class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="editUserPass" class="block text-xs font-bold text-slate-600 mb-1">Yeni Şifre</label>
+          <input id="editUserPass" type="text" required
+            class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="editUserRole" class="block text-xs font-bold text-slate-600 mb-1">Yetki / Rol</label>
+          <select id="editUserRole"
+            class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none">
+            <option value="ADMIN">ADMIN (Tam Yönetim Yetkisi)</option>
+            <option value="A_TEAM_PLAYER">A_TEAM_PLAYER (Salt Okunur / Oyuncu)</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="closeEditUserModalBtn"
+            class="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm px-4 py-2 cursor-pointer">
+            İptal
+          </button>
+          <button type="submit"
+            class="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold px-4 py-2 cursor-pointer">
+            Değişiklikleri Kaydet
+          </button>
         </div>
       </form>
     </div>
@@ -863,6 +909,12 @@
         allowed_team: 'a-takimi'
       }, { onConflict: 'id' });
       if (error) console.error('Supabase kullanıcı kayıt hatası:', error.message);
+    }
+
+    async function deleteUserSupabase(userId) {
+      if (!sb || !userId) return;
+      const { error } = await sb.from('portal_users').delete().eq('id', String(userId));
+      if (error) console.error('Supabase kullanıcı silme hatası:', error.message);
     }
 
     async function upsertEventSupabase(evObj) {
@@ -1233,13 +1285,33 @@
     function renderUsersTable() {
       const tbody = document.getElementById('adminUsersTableBody');
       if (!tbody) return;
-      tbody.innerHTML = usersList.map(u => `
-        <tr>
-          <td class="py-3 px-4 font-semibold text-slate-900">${u.name}</td>
-          <td class="py-3 px-4 text-slate-700">${u.username}</td>
-          <td class="py-3 px-4"><span style="padding:3px 10px;border-radius:999px;background:#ffedd5;color:#9a3412;font-size:11px;font-weight:700;">${u.userRole}</span></td>
-        </tr>
-      `).join('');
+
+      tbody.innerHTML = usersList.map(u => {
+        const isCurrentSessionUser = currentUser && String(currentUser.id) === String(u.id);
+        return `
+          <tr data-user-id="${u.id}">
+            <td class="py-3 px-4 font-semibold text-slate-900">${u.name}</td>
+            <td class="py-3 px-4 text-slate-700">${u.username}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-700">${u.pass || '1234'}</td>
+            <td class="py-3 px-4">
+              <select data-user-action="role" data-id="${u.id}" class="portal-select" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;">
+                <option value="ADMIN" ${u.userRole === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
+                <option value="A_TEAM_PLAYER" ${u.userRole === 'A_TEAM_PLAYER' ? 'selected' : ''}>A_TEAM_PLAYER</option>
+              </select>
+            </td>
+            <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+              <button type="button" data-user-action="edit" data-id="${u.id}" class="portal-btn portal-btn-sky">
+                Düzenle
+              </button>
+              ${!isCurrentSessionUser ? `
+                <button type="button" data-user-action="delete" data-id="${u.id}" class="portal-btn portal-btn-rose">
+                  Sil
+                </button>
+              ` : `<span style="font-size:11px;color:#94a3b8;">Aktif</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function refreshAll() {
@@ -1525,11 +1597,22 @@
       e.target.reset();
     });
 
+    const editUserModal = document.getElementById('editUserModal');
+
+    function closeEditUserModal() {
+      editUserModal?.classList.add('hidden');
+      editUserModal?.classList.remove('flex');
+      document.getElementById('editUserForm')?.reset();
+    }
+
+    document.getElementById('closeEditUserModalBtn')?.addEventListener('click', closeEditUserModal);
+
     document.getElementById('addUserForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!canManagePortal()) return;
       const name = document.getElementById('newUserName').value.trim();
       const username = document.getElementById('newUserUsername').value.trim();
+      const pass = (document.getElementById('newUserPass')?.value || '1234').trim() || '1234';
       const userRole = document.getElementById('newUserRole').value;
       if (!name || !username) return;
       if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) {
@@ -1540,7 +1623,7 @@
         id: 'u-' + Date.now(),
         name,
         username,
-        pass: '1234',
+        pass,
         userRole: userRole === 'ADMIN' ? 'ADMIN' : 'A_TEAM_PLAYER'
       };
       usersList.push(newUser);
@@ -1548,6 +1631,87 @@
       await upsertUserSupabase(newUser);
       renderUsersTable();
       e.target.reset();
+    });
+
+    document.getElementById('adminUsersTableBody').addEventListener('change', async (e) => {
+      const target = e.target;
+      if (target?.dataset?.userAction !== 'role' || !canManagePortal()) return;
+      const userId = String(target.dataset.id);
+      const nextRole = target.value === 'ADMIN' ? 'ADMIN' : 'A_TEAM_PLAYER';
+      const idx = usersList.findIndex(item => String(item.id) === userId);
+      if (idx < 0) return;
+
+      usersList[idx] = { ...usersList[idx], userRole: nextRole };
+      writeJson(KEYS.users, usersList);
+      await upsertUserSupabase(usersList[idx]);
+
+      if (currentUser && String(currentUser.id) === userId) {
+        currentUser = { ...currentUser, userRole: nextRole };
+        writeJson(KEYS.session, currentUser);
+        applySessionUI();
+      }
+      renderUsersTable();
+    });
+
+    document.getElementById('adminUsersTableBody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-user-action]');
+      if (!btn || !canManagePortal()) return;
+      const action = btn.dataset.userAction;
+      const userId = String(btn.dataset.id);
+      const targetUser = usersList.find(item => String(item.id) === userId);
+      if (!targetUser) return;
+
+      if (action === 'edit') {
+        document.getElementById('editUserId').value = targetUser.id;
+        document.getElementById('editUserName').value = targetUser.name || '';
+        document.getElementById('editUserUsername').value = targetUser.username || '';
+        document.getElementById('editUserPass').value = targetUser.pass || '1234';
+        document.getElementById('editUserRole').value = targetUser.userRole === 'ADMIN' ? 'ADMIN' : 'A_TEAM_PLAYER';
+        editUserModal?.classList.remove('hidden');
+        editUserModal?.classList.add('flex');
+      } else if (action === 'delete') {
+        if (currentUser && String(currentUser.id) === userId) {
+          alert('Oturumu açık olan kendi hesabınızı silemezsiniz.');
+          return;
+        }
+        usersList = usersList.filter(item => String(item.id) !== userId);
+        writeJson(KEYS.users, usersList);
+        await deleteUserSupabase(userId);
+        renderUsersTable();
+      }
+    });
+
+    document.getElementById('editUserForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!canManagePortal()) return;
+      const userId = String(document.getElementById('editUserId').value || '');
+      const name = document.getElementById('editUserName').value.trim();
+      const username = document.getElementById('editUserUsername').value.trim();
+      const pass = document.getElementById('editUserPass').value.trim() || '1234';
+      const userRole = document.getElementById('editUserRole').value === 'ADMIN' ? 'ADMIN' : 'A_TEAM_PLAYER';
+      if (!userId || !name || !username) return;
+
+      if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase() && String(u.id) !== userId)) {
+        alert('Bu kullanıcı adı başka bir kayıtta kullanılıyor.');
+        return;
+      }
+
+      const idx = usersList.findIndex(item => String(item.id) === userId);
+      if (idx < 0) return;
+
+      const updatedUser = { ...usersList[idx], name, username, pass, userRole };
+      usersList[idx] = updatedUser;
+      writeJson(KEYS.users, usersList);
+      await upsertUserSupabase(updatedUser);
+
+      if (currentUser && String(currentUser.id) === userId) {
+        currentUser = { ...updatedUser };
+        writeJson(KEYS.session, currentUser);
+        applySessionUI();
+      }
+
+      renderUsersTable();
+      closeEditUserModal();
     });
 
     document.addEventListener('DOMContentLoaded', async () => {
