@@ -1752,6 +1752,14 @@
 
     async function loadTvfMatchesCandidateList() {
       const statusEl = document.getElementById('tvfSourceStatus');
+
+      if (window.location.protocol === 'file:') {
+        if (statusEl) {
+          statusEl.textContent = 'Yerel dosya modunda çalışılıyor; /api/tvf isteği atlandı, seçili tarihe göre fikstür gösteriliyor.';
+        }
+        return buildFallbackTvfMatches(activeDate);
+      }
+
       if (TVF_FEED_URL) {
         try {
           if (statusEl) statusEl.textContent = 'TVF resmi fikstür kaynağından Eczacıbaşı maçları çekiliyor...';
