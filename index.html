@@ -771,7 +771,6 @@
         <input id="eventEndInput" type="datetime-local" required
           class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
 
-        <!-- Saat Çakışma Uyarı Kutusu -->
         <div id="conflictWarningBox" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 space-y-2 text-xs text-amber-950">
           <div class="font-bold text-amber-900">⚠️ Antrenman / Saha Saati Çakışması Tespit Edildi!</div>
           <div id="conflictDetailsList" class="space-y-1 font-medium"></div>
@@ -962,7 +961,7 @@
   <script>
     const SUPABASE_URL = 'https://dcspybhbrxqsqhrmvzsg.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjc3B5Ymhicnhxc3Focm12enNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzY1NTAsImV4cCI6MjExMTcxMjU1MH0.K7YhDKAe0dCRkqI4U_klmdOtL9MXNzkvWkSs13PncCE';
-    const TVF_FEED_URL = ''; // Kendi JSON/proxy endpoint adresiniz varsa buraya yazın
+    const TVF_FEED_URL = '/api/tvf';
 
     const sb = (window.supabase && SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith('BURAYA_'))
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -1755,13 +1754,13 @@
       const statusEl = document.getElementById('tvfSourceStatus');
       if (TVF_FEED_URL) {
         try {
-          if (statusEl) statusEl.textContent = 'Uzak TVF veri kaynağından maçlar çekiliyor...';
+          if (statusEl) statusEl.textContent = 'TVF resmi fikstür kaynağından Eczacıbaşı maçları çekiliyor...';
           const res = await fetch(TVF_FEED_URL, { cache: 'no-store' });
           if (res.ok) {
             const payload = await res.json();
             const items = Array.isArray(payload) ? payload : (Array.isArray(payload.matches) ? payload.matches : []);
             if (items.length > 0) {
-              if (statusEl) statusEl.textContent = `Uzak kaynaktan ${items.length} maç yüklendi.`;
+              if (statusEl) statusEl.textContent = `TVF kaynağından ${items.length} gerçek Eczacıbaşı maçı çekildi.`;
               return items.map((m, i) => ({
                 id: String(m.id || `tvf-remote-${i}`),
                 title: m.title || `🏆 [TVF] ${m.home || 'Eczacıbaşı'} vs ${m.away || 'Rakip'}`,
@@ -1769,18 +1768,23 @@
                 end: m.end || m.end_time,
                 court: m.court || 'main-court',
                 team: m.team || 'a-takimi',
-                venue: m.venue || 'TVF Takvimi'
+                venue: m.venue || 'TVF Fikstür'
               }));
+            }
+            if (statusEl) {
+              statusEl.textContent = payload.error
+                ? `Uyarı: ${payload.error}. Yedek şablon gösteriliyor.`
+                : 'TVF sayfasında şu an açık fikstür satırı bulunamadı, yedek şablon gösteriliyor.';
             }
           }
         } catch (err) {
-          console.warn('Uzak TVF kaynağına ulaşılamadı, seçili tarihe göre TVF fikstür listesi kullanılıyor:', err?.message || err);
+          console.warn('TVF API hatası:', err?.message || err);
+          if (statusEl) {
+            statusEl.textContent = 'Canlı TVF servisine şu an erişilemedi; yedek şablon gösteriliyor.';
+          }
         }
       }
 
-      if (statusEl) {
-        statusEl.textContent = 'Seçili tarihe göre TVF fikstür listesi aktif (aktif kayıtlarla çakışma kontrolü yapılır).';
-      }
       return buildFallbackTvfMatches(activeDate);
     }
 
@@ -2076,6 +2080,11 @@
 
       if (addedCount > 0) {
         writeJson(KEYS.events, eventsList);
+        const firstCheckedIdx = Number(checkedBoxes[0].dataset.tvfIdx);
+        const firstImported = candidateTvfMatches[firstCheckedIdx];
+        if (firstImported?.start) {
+          activeDate = new Date(firstImported.start);
+        }
         renderSchedule();
         addNotificationItem('A Takımı', 'Normal', `${addedCount} TVF maçı takvime aktarıldı.`, true);
       }
