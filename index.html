@@ -18,6 +18,230 @@
       --ecz-ink: #0f172a;
     }
 
+    .portal-page-bg {
+      background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 42%, #f8fafc 100%) !important;
+      min-height: 100vh;
+      color: var(--ecz-ink);
+    }
+
+    .portal-topbar {
+      background: #ffffff;
+      border-bottom: 1px solid #fed7aa;
+      box-shadow: 0 10px 25px -12px rgba(234, 88, 12, 0.16);
+    }
+
+    .portal-topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .portal-brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #9a3412 0%, #ea580c 60%, #f97316 100%);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(234, 88, 12, 0.25);
+      flex-shrink: 0;
+    }
+
+    .portal-brand-badge img {
+      width: 38px !important;
+      height: 38px !important;
+      max-width: 38px !important;
+      max-height: 38px !important;
+      object-fit: contain;
+      border-radius: 9999px;
+      background: #ffffff;
+    }
+
+    .portal-main-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .portal-card {
+      background: #ffffff;
+      border: 1px solid #fed7aa;
+      border-radius: 22px;
+      box-shadow: 0 14px 30px -15px rgba(15, 23, 42, 0.12);
+    }
+
+    .portal-toolbar {
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .portal-select {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .portal-select:focus {
+      background: #ffffff;
+      border-color: #ea580c;
+    }
+
+    .portal-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .portal-btn:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
+    }
+
+    .portal-btn-orange {
+      background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.24);
+    }
+
+    .portal-btn-sky { background: #0284c7; }
+    .portal-btn-rose { background: #e11d48; }
+    .portal-btn-amber { background: #f97316; }
+    .portal-btn-emerald { background: #10b981; }
+    .portal-btn-indigo { background: #4f46e5; }
+    .portal-btn-dark { background: #0f172a; }
+
+    .portal-schedule-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid #fed7aa;
+      background: linear-gradient(90deg, #fff7ed 0%, #ffffff 55%, #fff7ed 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .portal-view-switch {
+      display: inline-flex;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #0f172a;
+      background: #0f172a;
+    }
+
+    .portal-view-switch .view-mode-btn {
+      border: none;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      background: #0f172a;
+      cursor: pointer;
+    }
+
+    .portal-view-switch .view-mode-btn.bg-orange-600 {
+      background: #ea580c !important;
+      color: #ffffff !important;
+    }
+
+    #loginOverlay {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9999 !important;
+      width: 100vw !important;
+      min-height: 100vh !important;
+      background: linear-gradient(135deg, #c2410c 0%, #ea580c 48%, #f97316 100%) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 1.5rem !important;
+      overflow-y: auto !important;
+    }
+
+    #loginOverlay.hidden {
+      display: none !important;
+    }
+
+    .login-shell-card {
+      width: 100%;
+      max-width: 960px;
+      background: #ffffff;
+      border-radius: 24px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+    }
+
+    .login-brand-side {
+      background: linear-gradient(155deg, #9a3412 0%, #ea580c 65%, #f97316 100%);
+      color: #ffffff;
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .login-form-side {
+      background: #ffffff;
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .login-badge-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .login-mini-stat {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 0.7rem;
+    }
+
+    @media (max-width: 820px) {
+      .login-shell-card {
+        grid-template-columns: 1fr;
+      }
+      .login-brand-side,
+      .login-form-side {
+        padding: 1.75rem;
+      }
+    }
+
     .fc {
       --fc-page-bg-color: var(--ecz-white);
       --fc-neutral-bg-color: var(--ecz-surface);
@@ -74,114 +298,162 @@
     }
   </style>
 </head>
-<body class="bg-orange-50/40 text-slate-900 min-h-screen antialiased">
+<body class="portal-page-bg antialiased">
 
-  <!-- Giriş Paneli -->
-  <div id="loginOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white text-slate-900 shadow-2xl border-t-4 border-orange-600 p-6">
-      <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-14 h-14 rounded-2xl bg-orange-600 text-white flex items-center justify-center shadow-md mb-3">
-          <svg class="w-8 h-8" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.5" />
-            <path d="M8 12c5 1 11 1 16 0M6 17c6 2 14 2 20 0M9 22c4-2 10-2 14 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
+  <!-- Tam Ekran Tek Sayfa Giriş Ekranı -->
+  <div id="loginOverlay">
+    <div class="login-shell-card">
+
+      <!-- Sol Vitrin Paneli -->
+      <div class="login-brand-side">
+        <div>
+          <span style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,0.18);font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">
+            Eczacıbaşı Spor Kulübü • 1966
+          </span>
+
+          <div style="display:flex;align-items:center;gap:16px;margin-top:24px;">
+            <div style="width:72px;height:72px;border-radius:18px;background:#ffffff;padding:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 8px 20px rgba(0,0,0,0.15);">
+              <img src="./esk-logo.png" alt="Eczacıbaşı Spor Kulübü 1966 Logosu"
+                style="width:60px;height:60px;object-fit:contain;border-radius:9999px;" />
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:600;color:#ffedd5;text-transform:uppercase;letter-spacing:0.05em;">
+                Kartal Tesisleri • İstanbul
+              </div>
+              <h2 style="font-size:24px;font-weight:800;line-height:1.2;margin-top:4px;color:#ffffff;">
+                Tesis &amp; Yönetim Portalı
+              </h2>
+            </div>
+          </div>
+
+          <p style="margin-top:20px;font-size:14px;line-height:1.6;color:#fff7ed;">
+            Antrenman sahası planlaması, TVF maç takvimi, oyuncu sağlık durumları ve scout kayıtları için merkezi kulüp yönetim platformu.
+          </p>
         </div>
-        <span class="inline-block px-3 py-0.5 text-[11px] font-bold uppercase tracking-widest rounded-full bg-orange-100 text-orange-700 mb-1">
-          Eczacıbaşı Spor Kulübü
+
+        <div class="login-badge-row">
+          <div class="login-mini-stat">
+            <div style="font-size:12px;font-weight:700;">3 Saha</div>
+            <div style="font-size:11px;color:#ffedd5;margin-top:2px;">Ana, Antrenman, Gym</div>
+          </div>
+          <div class="login-mini-stat">
+            <div style="font-size:12px;font-weight:700;">Canlı Veri</div>
+            <div style="font-size:11px;color:#ffedd5;margin-top:2px;">Supabase Senkron</div>
+          </div>
+          <div class="login-mini-stat">
+            <div style="font-size:12px;font-weight:700;">Rol Yetkisi</div>
+            <div style="font-size:11px;color:#ffedd5;margin-top:2px;">Admin &amp; Oyuncu</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sağ Giriş Formu Paneli -->
+      <div class="login-form-side">
+        <span style="display:inline-block;width:fit-content;padding:4px 12px;border-radius:999px;background:#fff7ed;border:1px solid #fed7aa;color:#c2410c;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">
+          Güvenli Erişim
         </span>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Yönetim Portalı Giriş</h1>
-        <p class="text-xs text-slate-500 mt-1">Test için: <strong>admin</strong> / <strong>1234</strong> veya <strong>oyuncu</strong> / <strong>1234</strong></p>
+        <h1 style="font-size:24px;font-weight:800;color:#0f172a;margin-top:10px;">Portal Girişi</h1>
+        <p style="font-size:12px;color:#64748b;margin-top:4px;">
+          Hesabınızla giriş yapın. Test: <strong>admin</strong> / <strong>1234</strong> veya <strong>oyuncu</strong> / <strong>1234</strong>
+        </p>
+
+        <form id="loginForm" style="margin-top:20px;display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label for="loginUsername" style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:6px;">
+              Kullanıcı Adı
+            </label>
+            <input id="loginUsername" type="text" required autocomplete="username"
+              style="width:100%;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;padding:10px 14px;font-size:14px;color:#0f172a;outline:none;"
+              placeholder="admin veya oyuncu" />
+          </div>
+
+          <div>
+            <label for="loginPassword" style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:6px;">
+              Şifre
+            </label>
+            <input id="loginPassword" type="password" required autocomplete="current-password"
+              style="width:100%;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;padding:10px 14px;font-size:14px;color:#0f172a;outline:none;"
+              placeholder="••••" />
+          </div>
+
+          <p id="loginError" class="hidden" style="font-size:12px;font-weight:600;color:#dc2626;">
+            Kullanıcı adı veya şifre hatalı.
+          </p>
+
+          <button type="submit"
+            style="width:100%;border-radius:12px;background:#ea580c;color:#ffffff;font-weight:700;font-size:14px;padding:12px;border:none;cursor:pointer;box-shadow:0 6px 16px rgba(234,88,12,0.25);">
+            Panele Giriş Yap
+          </button>
+        </form>
+
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid #e2e8f0;">
+          <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;text-align:center;margin-bottom:10px;">
+            Hızlı Test Girişi
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button type="button" id="quickLoginAdmin"
+              style="border-radius:10px;background:#ea580c;color:#ffffff;font-size:12px;font-weight:600;padding:10px;border:none;cursor:pointer;">
+              Hızlı Giriş: ADMIN
+            </button>
+            <button type="button" id="quickLoginPlayer"
+              style="border-radius:10px;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;font-size:12px;font-weight:600;padding:10px;cursor:pointer;">
+              Hızlı Giriş: OYUNCU
+            </button>
+          </div>
+        </div>
       </div>
 
-      <form id="loginForm" class="space-y-4">
-        <div>
-          <label for="loginUsername" class="block text-sm font-medium text-slate-700 mb-1">Kullanıcı Adı</label>
-          <input id="loginUsername" type="text" required autocomplete="username"
-            class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none"
-            placeholder="admin veya oyuncu" />
-        </div>
-        <div>
-          <label for="loginPassword" class="block text-sm font-medium text-slate-700 mb-1">Şifre</label>
-          <input id="loginPassword" type="password" required autocomplete="current-password"
-            class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none"
-            placeholder="••••" />
-        </div>
-        <p id="loginError" class="text-xs font-medium text-red-600 hidden">Kullanıcı adı veya şifre hatalı.</p>
-        <button type="submit"
-          class="w-full rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-semibold py-2.5 text-sm transition cursor-pointer">
-          Panele Giriş Yap
-        </button>
-      </form>
-
-      <div class="mt-5 pt-4 border-t border-slate-200 grid grid-cols-2 gap-2.5">
-        <button type="button" id="quickLoginAdmin"
-          class="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold py-2 px-3 transition cursor-pointer">
-          Hızlı Giriş: ADMIN
-        </button>
-        <button type="button" id="quickLoginPlayer"
-          class="rounded-lg border border-orange-300 bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-semibold py-2 px-3 transition cursor-pointer">
-          Hızlı Giriş: OYUNCU
-        </button>
-      </div>
     </div>
   </div>
 
   <!-- Üst Başlık Çubuğu -->
-  <header class="bg-white border-b border-orange-200 border-l-4 border-l-orange-600 shadow-xs">
-    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Sol: Logo + Başlık + Tesis Rozeti -->
+  <header class="portal-topbar">
+    <div class="portal-topbar-inner">
       <div class="flex flex-wrap items-center gap-3">
-        <button type="button" data-tab="calendar" class="nav-tab-brand flex items-center gap-2.5 text-left cursor-pointer">
-          <div class="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center shadow-xs shrink-0">
-            <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.5" />
-              <path d="M8 12c5 1 11 1 16 0M6 17c6 2 14 2 20 0M9 22c4-2 10-2 14 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            </svg>
+        <button type="button" data-tab="calendar" class="nav-tab-brand flex items-center gap-3 text-left cursor-pointer">
+          <div class="portal-brand-badge">
+            <img src="./esk-logo.png" alt="Eczacıbaşı SK Logo" />
           </div>
           <div>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-orange-600">Eczacıbaşı SK</div>
-            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Tesis &amp; Antrenman Takvimi</h1>
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#ea580c;">
+              Eczacıbaşı SK • 1966
+            </div>
+            <h1 style="font-size:17px;font-weight:800;color:#0f172a;line-height:1.2;">
+              Tesis &amp; Antrenman Takvimi
+            </h1>
           </div>
         </button>
 
-        <div class="hidden xl:flex items-center gap-2 rounded-full bg-orange-50 border border-orange-200 px-3.5 py-1 text-xs font-semibold text-orange-900">
-          <span>📍 Kartal Tesisleri:</span>
-          <span class="text-orange-600">☀️ 25°C</span>
-          <span id="syncStatusBadge" class="ml-1 px-2 py-0.5 rounded-full bg-white text-orange-700 border border-orange-200 text-[11px]">
+        <div style="display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:#fff7ed;border:1px solid #fed7aa;padding:5px 12px;font-size:12px;font-weight:600;color:#9a3412;">
+          <span>📍 Kartal Tesisleri: ☀️ 25°C</span>
+          <span id="syncStatusBadge" style="padding:2px 8px;border-radius:999px;background:#ffffff;border:1px solid #fdba74;font-size:11px;color:#c2410c;">
             Senkronize bekleniyor
           </span>
         </div>
       </div>
 
-      <!-- Sağ: Kullanıcı/Rol Rozeti + Hızlı Sekme & Aksiyon Butonları -->
       <div class="flex flex-wrap items-center gap-2 no-print">
-        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs">
-          <span id="activeUserLabel" class="font-semibold text-slate-800">Misafir</span>
-          <span id="activeRoleLabel" class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 font-bold text-[10px]">-</span>
+        <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;font-size:12px;">
+          <span id="activeUserLabel" style="font-weight:700;color:#0f172a;">Misafir</span>
+          <span id="activeRoleLabel" style="padding:2px 7px;border-radius:8px;background:#ea580c;color:#ffffff;font-weight:700;font-size:10px;">-</span>
         </div>
 
-        <button type="button" data-tab="calendar"
-          class="nav-tab rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold px-3 py-2 cursor-pointer">
+        <button type="button" data-tab="calendar" class="nav-tab portal-btn portal-btn-orange">
           📅 Takvim
         </button>
-        <button type="button" data-tab="players"
-          class="nav-tab rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 cursor-pointer">
+        <button type="button" data-tab="players" class="nav-tab portal-btn portal-btn-rose">
           🚑 Sağlık Sayfası
         </button>
-        <button type="button" data-tab="scout"
-          class="nav-tab rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 cursor-pointer">
+        <button type="button" data-tab="scout" class="nav-tab portal-btn portal-btn-indigo">
           📊 İstatistik &amp; Scout
         </button>
-        <button type="button" id="notifyBtn"
-          class="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 cursor-pointer">
+        <button type="button" id="notifyBtn" class="portal-btn portal-btn-emerald">
           🔔 Bildirim Gönder
         </button>
-        <button type="button" data-tab="users" id="navUsersBtn"
-          class="nav-tab rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-2 cursor-pointer">
+        <button type="button" data-tab="users" id="navUsersBtn" class="nav-tab portal-btn portal-btn-dark">
           ⚙️ Admin Paneli
         </button>
-        <button type="button" id="logoutBtn"
-          class="rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2 cursor-pointer">
+        <button type="button" id="logoutBtn" class="portal-btn" style="background:#ffffff;color:#334155;border:1px solid #cbd5e1;">
           Çıkış
         </button>
       </div>
@@ -189,17 +461,16 @@
   </header>
 
   <!-- Ana İçerik -->
-  <main class="max-w-[1440px] mx-auto p-4 space-y-4">
+  <main class="portal-main-shell">
 
     <!-- Sekme 1: Tesis & Antrenman Takvimi -->
     <section id="tab-calendar" class="tab-panel space-y-4">
       <!-- Filtre ve Araç Çubuğu -->
-      <div class="rounded-xl bg-white border border-orange-200/90 px-4 py-3 shadow-2xs flex flex-wrap items-center justify-between gap-3 no-print">
+      <div class="portal-card portal-toolbar no-print">
         <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700">
           <div class="flex items-center gap-2">
-            <label for="areaFilterSelect" class="font-semibold text-slate-700">Saha / Alan:</label>
-            <select id="areaFilterSelect"
-              class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:border-orange-500 focus:outline-none">
+            <label for="areaFilterSelect" style="font-weight:700;color:#334155;">Saha / Alan:</label>
+            <select id="areaFilterSelect" class="portal-select">
               <option value="all">Tüm Alanlar</option>
               <option value="main-court">Main Court / Ana Saha</option>
               <option value="training-court">Training Court / Antrenman</option>
@@ -208,9 +479,8 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <label for="teamFilterSelect" class="font-semibold text-slate-700">Takım Filtresi:</label>
-            <select id="teamFilterSelect"
-              class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:border-orange-500 focus:outline-none">
+            <label for="teamFilterSelect" style="font-weight:700;color:#334155;">Takım Filtresi:</label>
+            <select id="teamFilterSelect" class="portal-select">
               <option value="all">Tüm Takımlar</option>
               <option value="a-takimi">A Takımı</option>
               <option value="altyapi">Altyapı</option>
@@ -219,77 +489,66 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="openEventModalBtn"
-            class="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold px-3.5 py-2 cursor-pointer">
+          <button type="button" id="openEventModalBtn" class="portal-btn portal-btn-orange">
             + Yeni Etkinlik
           </button>
-          <button type="button" id="pullTvfMatchesBtn"
-            class="rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3 py-2 cursor-pointer">
+          <button type="button" id="pullTvfMatchesBtn" class="portal-btn portal-btn-sky">
             🏆 TVF Maçlarını Çek
           </button>
-          <button type="button" id="downloadPdfBtn"
-            class="rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 cursor-pointer">
+          <button type="button" id="downloadPdfBtn" class="portal-btn portal-btn-rose">
             📄 PDF İndir
           </button>
-          <button type="button" id="downloadImageBtn"
-            class="rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold px-3 py-2 cursor-pointer">
+          <button type="button" id="downloadImageBtn" class="portal-btn portal-btn-amber">
             📷 Resim İndir
           </button>
-          <button type="button" id="shareWhatsappBtn"
-            class="rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-2 cursor-pointer">
+          <button type="button" id="shareWhatsappBtn" class="portal-btn portal-btn-emerald">
             💬 WhatsApp
           </button>
         </div>
       </div>
 
       <!-- Tarih Gezinme & Günlük / Haftalık / Aylık Ana Planlama Kartı -->
-      <div class="rounded-xl bg-white border border-orange-200/90 shadow-2xs overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
+      <div class="portal-card overflow-hidden">
+        <div class="portal-schedule-head">
           <div class="flex items-center gap-1.5">
-            <button type="button" id="prevPeriodBtn"
-              class="rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 cursor-pointer">
+            <button type="button" id="prevPeriodBtn" class="portal-btn portal-btn-dark">
               &lt;
             </button>
-            <button type="button" id="nextPeriodBtn"
-              class="rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 cursor-pointer">
+            <button type="button" id="nextPeriodBtn" class="portal-btn portal-btn-dark">
               &gt;
             </button>
-            <button type="button" id="todayPeriodBtn"
-              class="rounded-lg bg-slate-600 hover:bg-slate-700 text-white text-xs font-semibold px-3.5 py-1.5 cursor-pointer">
+            <button type="button" id="todayPeriodBtn" class="portal-btn" style="background:#64748b;">
               Bugün
             </button>
           </div>
 
-          <div id="activeDateHeading" class="text-sm sm:text-base font-bold text-slate-900">
+          <div id="activeDateHeading" style="font-size:15px;font-weight:800;color:#0f172a;">
             2 Aralık 2026
           </div>
 
-          <div class="inline-flex rounded-lg overflow-hidden border border-slate-300 bg-slate-900 text-xs font-semibold">
-            <button type="button" data-view-mode="daily"
-              class="view-mode-btn bg-orange-600 text-white px-3.5 py-1.5 cursor-pointer">
+          <div class="portal-view-switch">
+            <button type="button" data-view-mode="daily" class="view-mode-btn bg-orange-600">
               Günlük
             </button>
-            <button type="button" data-view-mode="weekly"
-              class="view-mode-btn bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-1.5 cursor-pointer">
+            <button type="button" data-view-mode="weekly" class="view-mode-btn">
               Haftalık
             </button>
-            <button type="button" data-view-mode="monthly"
-              class="view-mode-btn bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-1.5 cursor-pointer">
+            <button type="button" data-view-mode="monthly" class="view-mode-btn">
               Aylık
             </button>
           </div>
         </div>
 
-        <!-- Günlük Görünüm: 3 Saha Sütunu (Main Court / Ana Saha, Training Court / Antrenman, Fitness Gym) -->
+        <!-- Günlük Görünüm: 3 Saha Sütunu -->
         <div id="dailyCourtsGrid" class="overflow-x-auto">
           <table class="w-full border-collapse text-xs">
             <thead>
-              <tr class="bg-orange-50/80 border-b border-slate-300 text-slate-900">
-                <th class="w-16 py-2.5 px-2 border-r border-slate-300 text-center font-bold">Saat</th>
-                <th id="colHeader-main-court" class="court-col py-2.5 px-3 border-r border-slate-300 text-center font-bold">
+              <tr style="background:#fff7ed;border-bottom:1px solid #fed7aa;color:#0f172a;">
+                <th class="w-16 py-2.5 px-2 border-r border-slate-200 text-center font-bold">Saat</th>
+                <th id="colHeader-main-court" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">
                   Main Court / Ana Saha
                 </th>
-                <th id="colHeader-training-court" class="court-col py-2.5 px-3 border-r border-slate-300 text-center font-bold">
+                <th id="colHeader-training-court" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">
                   Training Court / Antrenman
                 </th>
                 <th id="colHeader-fitness-gym" class="court-col py-2.5 px-3 text-center font-bold">
@@ -310,31 +569,27 @@
 
     <!-- Sekme 2: Oyuncu & Sağlık -->
     <section id="tab-players" class="tab-panel hidden space-y-4">
-      <div class="bg-white rounded-xl border border-orange-200/90 p-4 shadow-2xs">
-        <h3 class="text-lg font-bold text-slate-900">Oyuncu ve Sağlık Durumu</h3>
-        <p class="text-xs text-slate-600 mt-0.5">Kadro sağlık durumlarını yönetin ve Supabase <code class="text-orange-700">players</code> tablosuyla senkronize edin.</p>
+      <div class="portal-card p-4">
+        <h3 style="font-size:18px;font-weight:800;color:#0f172a;">Oyuncu ve Sağlık Durumu</h3>
+        <p style="font-size:12px;color:#64748b;margin-top:4px;">Kadro sağlık durumlarını yönetin ve Supabase <code style="color:#c2410c;">players</code> tablosuyla senkronize edin.</p>
       </div>
 
-      <form id="addPlayerForm" class="rounded-xl bg-white border border-orange-200/90 p-4 shadow-2xs grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <input id="playerNameInput" type="text" required placeholder="Oyuncu Adı Soyadı"
-          class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
-        <input id="playerPosInput" type="text" required placeholder="Pozisyon (Pasör, Smaçör...)"
-          class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
-        <select id="playerStatusInput"
-          class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none">
+      <form id="addPlayerForm" class="portal-card p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input id="playerNameInput" type="text" required placeholder="Oyuncu Adı Soyadı" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
+        <input id="playerPosInput" type="text" required placeholder="Pozisyon (Pasör, Smaçör...)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
+        <select id="playerStatusInput" class="portal-select" style="background:#ffffff;padding:10px 12px;">
           <option value="Hazır">Hazır</option>
           <option value="Tedavide">Tedavide</option>
           <option value="İzinli">İzinli</option>
         </select>
-        <button type="submit"
-          class="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold px-4 py-2 cursor-pointer">
+        <button type="submit" class="portal-btn portal-btn-orange justify-center">
           Oyuncu Kaydet
         </button>
       </form>
 
-      <div class="rounded-xl bg-white border border-orange-200/90 overflow-x-auto shadow-2xs">
+      <div class="portal-card overflow-x-auto">
         <table class="w-full text-left text-sm">
-          <thead class="border-b border-orange-100 bg-orange-50/70 text-slate-700 text-xs uppercase">
+          <thead style="border-bottom:1px solid #fed7aa;background:#fff7ed;color:#334155;font-size:11px;text-transform:uppercase;">
             <tr>
               <th class="py-3 px-4">Ad Soyad</th>
               <th class="py-3 px-4">Pozisyon</th>
@@ -349,25 +604,22 @@
 
     <!-- Sekme 3: Scout & Skor -->
     <section id="tab-scout" class="tab-panel hidden space-y-4">
-      <div class="bg-white rounded-xl border border-orange-200/90 p-4 shadow-2xs">
-        <h3 class="text-lg font-bold text-slate-900">Scout ve Maç Skor Kayıtları</h3>
-        <p class="text-xs text-slate-600 mt-0.5">Maç/antrenman bazlı set ve scout notlarını kaydedin.</p>
+      <div class="portal-card p-4">
+        <h3 style="font-size:18px;font-weight:800;color:#0f172a;">Scout ve Maç Skor Kayıtları</h3>
+        <p style="font-size:12px;color:#64748b;margin-top:4px;">Maç/antrenman bazlı set ve scout notlarını kaydedin.</p>
       </div>
 
-      <form id="scoutForm" class="rounded-xl bg-white border border-orange-200/90 p-4 shadow-2xs grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <input id="scoutEventIdInput" type="text" required placeholder="Etkinlik ID (ör. ev-tvf-1)"
-          class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
-        <input id="scoutScoreInput" type="text" required placeholder="Skor / Not (ör. 3-1 | Hücum %48)"
-          class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
-        <button type="submit"
-          class="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold px-4 py-2 cursor-pointer">
+      <form id="scoutForm" class="portal-card p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input id="scoutEventIdInput" type="text" required placeholder="Etkinlik ID (ör. ev-tvf-1)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
+        <input id="scoutScoreInput" type="text" required placeholder="Skor / Not (ör. 3-1 | Hücum %48)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
+        <button type="submit" class="portal-btn portal-btn-orange justify-center">
           Skor Kaydet
         </button>
       </form>
 
-      <div class="rounded-xl bg-white border border-orange-200/90 overflow-x-auto shadow-2xs">
+      <div class="portal-card overflow-x-auto">
         <table class="w-full text-left text-sm">
-          <thead class="border-b border-orange-100 bg-orange-50/70 text-slate-700 text-xs uppercase">
+          <thead style="border-bottom:1px solid #fed7aa;background:#fff7ed;color:#334155;font-size:11px;text-transform:uppercase;">
             <tr>
               <th class="py-3 px-4">Etkinlik ID</th>
               <th class="py-3 px-4">Skor / Scout Notu</th>
@@ -380,30 +632,26 @@
 
     <!-- Sekme 4: Kullanıcı & Rol Yönetimi -->
     <section id="tab-users" class="tab-panel hidden space-y-4">
-      <div class="bg-white rounded-xl border border-orange-200/90 p-4 shadow-2xs">
-        <h3 class="text-lg font-bold text-slate-900">Kullanıcı ve Rol Yönetimi</h3>
-        <p class="text-xs text-slate-600 mt-0.5">Yeni kullanıcılar Supabase <code class="text-orange-700">portal_users</code> tablosuna kaydedilir.</p>
+      <div class="portal-card p-4">
+        <h3 style="font-size:18px;font-weight:800;color:#0f172a;">Kullanıcı ve Rol Yönetimi</h3>
+        <p style="font-size:12px;color:#64748b;margin-top:4px;">Yeni kullanıcılar Supabase <code style="color:#c2410c;">portal_users</code> tablosuna kaydedilir.</p>
       </div>
 
-      <form id="addUserForm" class="rounded-xl bg-white border border-orange-200/90 p-4 shadow-2xs grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <input id="newUserName" type="text" required placeholder="Ad Soyad"
-          class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
-        <input id="newUserUsername" type="text" required placeholder="Kullanıcı Adı (ör. sametsancak)"
-          class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
-        <select id="newUserRole"
-          class="rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none">
+      <form id="addUserForm" class="portal-card p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input id="newUserName" type="text" required placeholder="Ad Soyad" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
+        <input id="newUserUsername" type="text" required placeholder="Kullanıcı Adı (ör. sametsancak)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
+        <select id="newUserRole" class="portal-select" style="background:#ffffff;padding:10px 12px;">
           <option value="ADMIN">ADMIN</option>
           <option value="A_TEAM_PLAYER">A_TEAM_PLAYER</option>
         </select>
-        <button type="submit"
-          class="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold px-4 py-2 cursor-pointer">
+        <button type="submit" class="portal-btn portal-btn-orange justify-center">
           Kullanıcı Ekle
         </button>
       </form>
 
-      <div class="rounded-xl bg-white border border-orange-200/90 overflow-x-auto shadow-2xs">
+      <div class="portal-card overflow-x-auto">
         <table class="w-full text-left text-sm">
-          <thead class="border-b border-orange-100 bg-orange-50/70 text-slate-700 text-xs uppercase">
+          <thead style="border-bottom:1px solid #fed7aa;background:#fff7ed;color:#334155;font-size:11px;text-transform:uppercase;">
             <tr>
               <th class="py-3 px-4">Ad Soyad</th>
               <th class="py-3 px-4">Kullanıcı Adı</th>
@@ -534,9 +782,9 @@
       const el = document.getElementById('syncStatusBadge');
       if (!el) return;
       el.textContent = text;
-      el.className = ok
-        ? 'ml-1 px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-300 text-[11px]'
-        : 'ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px]';
+      el.style.background = ok ? '#fff7ed' : '#fef3c7';
+      el.style.color = ok ? '#c2410c' : '#92400e';
+      el.style.borderColor = ok ? '#fdba74' : '#fcd34d';
     }
 
     async function testSupabaseConnection() {
@@ -682,6 +930,7 @@
       const isAdmin = canManagePortal();
       navUsersBtn?.classList.toggle('hidden', !isAdmin);
       document.getElementById('openEventModalBtn')?.classList.toggle('hidden', !isAdmin);
+      document.getElementById('pullTvfMatchesBtn')?.classList.toggle('hidden', !isAdmin);
       document.getElementById('deleteEventBtn')?.classList.toggle('hidden', !isAdmin);
       document.getElementById('addPlayerForm')?.classList.toggle('hidden', !isAdmin);
       document.getElementById('scoutForm')?.classList.toggle('hidden', !isAdmin);
@@ -849,12 +1098,22 @@
           slotStart.setHours(hour, 0, 0, 0);
           const slotEnd = new Date(slotStart.getTime() + 60 * 60 * 1000);
 
-          const itemsHtml = matching.map(ev => `
-            <button type="button" data-edit-event-id="${ev.id}"
-              class="w-full text-left rounded-md bg-orange-600 hover:bg-orange-700 text-white px-2.5 py-1.5 font-semibold shadow-2xs cursor-pointer">
-              ${ev.title}
-            </button>
-          `).join('');
+          const itemsHtml = matching.map(ev => {
+            const startDate = new Date(ev.start);
+            const endDate = ev.end ? new Date(ev.end) : null;
+            const fmt = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            const timeRange = endDate && !Number.isNaN(endDate.getTime())
+              ? `${fmt(startDate)} - ${fmt(endDate)}`
+              : fmt(startDate);
+
+            return `
+              <button type="button" data-edit-event-id="${ev.id}"
+                style="width:100%;text-align:left;border-radius:10px;background:linear-gradient(135deg,#ea580c 0%,#f97316 100%);color:#ffffff;padding:6px 10px;font-weight:700;border:none;cursor:pointer;box-shadow:0 4px 10px rgba(234,88,12,0.22);">
+                <div style="font-size:10px;opacity:0.92;font-weight:800;">${timeRange}</div>
+                <div class="truncate">${ev.title}</div>
+              </button>
+            `;
+          }).join('');
 
           return `
             <td data-slot-start="${slotStart.toISOString()}" data-slot-end="${slotEnd.toISOString()}" data-court="${court.id}"
@@ -917,9 +1176,7 @@
 
       document.querySelectorAll('.view-mode-btn').forEach(btn => {
         const active = btn.dataset.viewMode === viewMode;
-        btn.className = active
-          ? 'view-mode-btn bg-orange-600 text-white px-3.5 py-1.5 cursor-pointer'
-          : 'view-mode-btn bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-1.5 cursor-pointer';
+        btn.className = active ? 'view-mode-btn bg-orange-600' : 'view-mode-btn';
       });
 
       if (viewMode === 'daily') {
@@ -944,7 +1201,7 @@
           <td class="py-3 px-4 text-slate-700">${p.position}</td>
           <td class="py-3 px-4">
             <select data-action="status" data-id="${p.id}" ${isAdmin ? '' : 'disabled'}
-              class="rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-900 focus:border-orange-500 focus:outline-none">
+              class="portal-select" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;">
               <option value="Hazır" ${p.status === 'Hazır' ? 'selected' : ''}>Hazır</option>
               <option value="Tedavide" ${p.status === 'Tedavide' ? 'selected' : ''}>Tedavide</option>
               <option value="İzinli" ${p.status === 'İzinli' ? 'selected' : ''}>İzinli</option>
@@ -952,11 +1209,10 @@
           </td>
           <td class="py-3 px-4 text-right">
             ${isAdmin ? `
-              <button type="button" data-action="delete" data-id="${p.id}"
-                class="rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-1.5 cursor-pointer">
+              <button type="button" data-action="delete" data-id="${p.id}" class="portal-btn portal-btn-rose">
                 Sil
               </button>
-            ` : `<span class="text-xs text-slate-400">Salt Okunur</span>`}
+            ` : `<span style="font-size:12px;color:#94a3b8;">Salt Okunur</span>`}
           </td>
         </tr>
       `).join('');
@@ -968,7 +1224,7 @@
       const entries = Object.entries(scoutRecords);
       tbody.innerHTML = entries.map(([evId, info]) => `
         <tr>
-          <td class="py-3 px-4 font-mono text-xs font-semibold text-orange-700">${evId}</td>
+          <td class="py-3 px-4 font-mono text-xs font-semibold" style="color:#c2410c;">${evId}</td>
           <td class="py-3 px-4 text-slate-900">${info.score || ''}</td>
         </tr>
       `).join('');
@@ -981,7 +1237,7 @@
         <tr>
           <td class="py-3 px-4 font-semibold text-slate-900">${u.name}</td>
           <td class="py-3 px-4 text-slate-700">${u.username}</td>
-          <td class="py-3 px-4"><span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">${u.userRole}</span></td>
+          <td class="py-3 px-4"><span style="padding:3px 10px;border-radius:999px;background:#ffedd5;color:#9a3412;font-size:11px;font-weight:700;">${u.userRole}</span></td>
         </tr>
       `).join('');
     }
@@ -1140,11 +1396,12 @@
 
     document.getElementById('pullTvfMatchesBtn').addEventListener('click', async () => {
       if (!canManagePortal()) return;
+      const dayPrefix = `${activeDate.getFullYear()}-${String(activeDate.getMonth() + 1).padStart(2, '0')}-${String(activeDate.getDate()).padStart(2, '0')}`;
       const sampleMatch = {
         id: 'ev-tvf-' + Date.now(),
         title: '🏆 [TVF] Eczacıbaşı Dynavit vs Fenerbahçe Medicana',
-        start: '2026-12-02T17:00:00',
-        end: '2026-12-02T19:00:00',
+        start: `${dayPrefix}T17:00:00`,
+        end: `${dayPrefix}T19:00:00`,
         backgroundColor: '#EA580C',
         borderColor: '#EA580C',
         textColor: '#FFFFFF',
@@ -1160,16 +1417,50 @@
     document.getElementById('downloadPdfBtn').addEventListener('click', () => window.print());
 
     document.getElementById('downloadImageBtn').addEventListener('click', () => {
-      const summary = getFilteredEvents()
-        .map(ev => `${ev.title} (${new Date(ev.start).toLocaleString('tr-TR')})`)
-        .join('\n') || 'Seçili filtrede etkinlik bulunmuyor.';
-      const blob = new Blob([`Eczacıbaşı Tesis & Antrenman Takvimi\n\n${summary}`], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'eczacibasi-takvim-ozeti.txt';
-      a.click();
-      URL.revokeObjectURL(url);
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 680;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#ea580c';
+      ctx.fillRect(0, 0, canvas.width, 72);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText('Eczacıbaşı Spor Kulübü — Tesis & Antrenman Takvimi', 28, 45);
+
+      const dateTitle = document.getElementById('activeDateHeading')?.textContent || '';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText(`Tarih: ${dateTitle} | Saha: ${selectedArea} | Takım: ${selectedTeam}`, 28, 112);
+
+      const list = getFilteredEvents();
+      ctx.font = '15px sans-serif';
+      if (list.length === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('Seçili filtrede kayıtlı etkinlik bulunmuyor.', 28, 160);
+      } else {
+        list.forEach((ev, idx) => {
+          const y = 160 + idx * 38;
+          if (y > canvas.height - 40) return;
+          ctx.fillStyle = '#fff7ed';
+          ctx.fillRect(28, y - 22, canvas.width - 56, 30);
+          ctx.fillStyle = '#ea580c';
+          ctx.fillRect(28, y - 22, 6, 30);
+          ctx.fillStyle = '#0f172a';
+          const sTime = new Date(ev.start).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+          const eTime = ev.end ? new Date(ev.end).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
+          ctx.fillText(`${sTime}${eTime ? ' - ' + eTime : ''}  |  ${ev.title}`, 46, y - 2);
+        });
+      }
+
+      const link = document.createElement('a');
+      link.download = 'eczacibasi-takvim.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
     });
 
     document.getElementById('shareWhatsappBtn').addEventListener('click', () => {
