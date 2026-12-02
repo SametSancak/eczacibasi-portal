@@ -289,7 +289,7 @@
     }
 
     @media print {
-      .no-print, #loginOverlay, #eventModal, #editUserModal {
+      .no-print, #loginOverlay, #eventModal, #editUserModal, #notificationModal, #tvfMatchesModal, #liveToastContainer {
         display: none !important;
       }
       body {
@@ -448,7 +448,8 @@
           📊 İstatistik &amp; Scout
         </button>
         <button type="button" id="notifyBtn" class="portal-btn portal-btn-emerald">
-          🔔 Bildirim Gönder
+          <span>🔔 Bildirimler</span>
+          <span id="unreadBadge" style="background:#ffffff;color:#047857;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800;">0</span>
         </button>
         <button type="button" data-tab="users" id="navUsersBtn" class="nav-tab portal-btn portal-btn-dark">
           ⚙️ Admin Paneli
@@ -689,6 +690,17 @@
           class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
         <input id="eventEndInput" type="datetime-local" required
           class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none" />
+
+        <!-- Saat Çakışma Uyarı Kutusu -->
+        <div id="conflictWarningBox" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 space-y-2 text-xs text-amber-950">
+          <div class="font-bold text-amber-900">⚠️ Antrenman / Saha Saati Çakışması Tespit Edildi!</div>
+          <div id="conflictDetailsList" class="space-y-1 font-medium"></div>
+          <label class="flex items-center gap-2 pt-1 cursor-pointer font-semibold text-amber-900">
+            <input id="forceOverlapCheckbox" type="checkbox" class="rounded border-amber-400" />
+            <span>Çakışmaya rağmen yine de kaydet</span>
+          </label>
+        </div>
+
         <div class="flex items-center justify-between gap-2 pt-2">
           <button type="button" id="deleteEventBtn"
             class="hidden rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2 cursor-pointer">
@@ -752,9 +764,124 @@
     </div>
   </div>
 
+  <!-- Bildirim Merkezi & Duyuru Modalı -->
+  <div id="notificationModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
+    <div class="w-full max-w-xl rounded-2xl bg-white border-t-4 border-orange-600 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold uppercase tracking-wider">
+            Eczacıbaşı SK Bildirim Merkezi
+          </span>
+          <h4 class="text-lg font-bold text-slate-900 mt-1">Antrenman &amp; Tesis Bildirimleri</h4>
+        </div>
+        <button type="button" id="closeNotificationModalBtn"
+          class="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-1.5 cursor-pointer">
+          Kapat
+        </button>
+      </div>
+
+      <form id="notificationForm" class="rounded-xl border border-orange-200 bg-orange-50/50 p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="notifTargetSelect" class="block text-xs font-bold text-slate-700 mb-1">Hedef Grup</label>
+            <select id="notifTargetSelect"
+              class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-900 focus:border-orange-500 focus:outline-none">
+              <option value="Tüm Kadro">Tüm Kadro</option>
+              <option value="A Takımı">A Takımı</option>
+              <option value="Altyapı">Altyapı</option>
+              <option value="Teknik & Sağlık Ekibi">Teknik &amp; Sağlık Ekibi</option>
+            </select>
+          </div>
+          <div>
+            <label for="notifPrioritySelect" class="block text-xs font-bold text-slate-700 mb-1">Öncelik</label>
+            <select id="notifPrioritySelect"
+              class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-900 focus:border-orange-500 focus:outline-none">
+              <option value="Normal">Normal Duyuru</option>
+              <option value="Kritik">Kritik / Saat Değişikliği</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="notifMessageInput" class="block text-xs font-bold text-slate-700 mb-1">Bildirim Metni</label>
+          <textarea id="notifMessageInput" rows="2" required
+            class="w-full rounded-lg bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none"
+            placeholder="Örn: Bugünkü A Takımı antrenmanı 17:30'da Ana Saha'da başlayacaktır."></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="copyNotifBtn"
+              class="rounded-lg border border-orange-300 bg-white hover:bg-orange-100 text-orange-900 text-xs font-semibold px-3 py-2 cursor-pointer">
+              📋 Metni Kopyala
+            </button>
+            <button type="button" id="sendNotifWhatsappBtn"
+              class="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 cursor-pointer">
+              💬 WhatsApp'ta Paylaş
+            </button>
+          </div>
+          <button type="submit"
+            class="rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold px-4 py-2 cursor-pointer">
+            🔔 Bildirimi Yayınla
+          </button>
+        </div>
+      </form>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500">Son Bildirimler</h5>
+          <button type="button" id="clearNotificationsBtn" class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">
+            Tümünü Temizle
+          </button>
+        </div>
+        <div id="notificationsList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TVF Maçları Çekme & Aktarım Modalı -->
+  <div id="tvfMatchesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-white border-t-4 border-orange-600 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold uppercase tracking-wider">
+            TVF Fikstür Senkronizasyonu
+          </span>
+          <h4 class="text-lg font-bold text-slate-900 mt-1">TVF Maçlarını Çek &amp; Takvime Aktar</h4>
+        </div>
+        <button type="button" id="closeTvfModalBtn"
+          class="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-1.5 cursor-pointer">
+          Kapat
+        </button>
+      </div>
+
+      <div class="rounded-xl border border-orange-200 bg-orange-50/50 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="tvfSourceStatus" class="font-semibold text-slate-700">Kaynak kontrol ediliyor...</div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="refreshTvfListBtn"
+            class="rounded-lg border border-sky-300 bg-white hover:bg-sky-50 text-sky-800 font-semibold px-3 py-1.5 cursor-pointer">
+            🔄 Listeyi Yenile
+          </button>
+          <button type="button" id="importSelectedTvfBtn"
+            class="rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold px-3.5 py-1.5 cursor-pointer">
+            + Seçili Maçları Takvime Aktar
+          </button>
+        </div>
+      </div>
+
+      <div id="tvfMatchesList" class="space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Anlık Etkinlik Değişiklik Bildirimi (Toast) -->
+  <div id="liveToastContainer" class="no-print"
+    style="position:fixed;right:20px;bottom:20px;z-index:9998;display:flex;flex-direction:column;gap:10px;max-width:360px;pointer-events:none;">
+  </div>
+
   <script>
     const SUPABASE_URL = 'https://dcspybhbrxqsqhrmvzsg.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjc3B5Ymhicnhxc3Focm12enNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzY1NTAsImV4cCI6MjExMTcxMjU1MH0.K7YhDKAe0dCRkqI4U_klmdOtL9MXNzkvWkSs13PncCE';
+    const TVF_FEED_URL = ''; // İsteğe bağlı: kendi JSON/proxy endpoint adresinizi buraya yazabilirsiniz
 
     const sb = (window.supabase && SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith('BURAYA_'))
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -766,7 +893,14 @@
       events: 'ecz_portal_events_v1',
       players: 'ecz_portal_players_v1',
       scout: 'ecz_portal_scout_v1',
+      notifications: 'ecz_portal_notifications_v1',
       session: 'ecz_portal_session_v1'
+    };
+
+    const COURT_LABELS = {
+      'main-court': 'Main Court / Ana Saha',
+      'training-court': 'Training Court / Antrenman',
+      'fitness-gym': 'Fitness Gym'
     };
 
     const defaultUsers = [
@@ -784,6 +918,17 @@
         borderColor: '#EA580C',
         textColor: '#FFFFFF',
         extendedProps: { team: 'a-takimi', court: 'main-court', category: 'match' }
+      }
+    ];
+
+    const defaultNotifications = [
+      {
+        id: 'n-1',
+        target: 'A Takımı',
+        priority: 'Normal',
+        message: 'Kartal Tesisleri günlük saha ve antrenman programı yayında.',
+        createdAt: 'Bugün • 09:00',
+        read: false
       }
     ];
 
@@ -812,6 +957,7 @@
     let scoutRecords = readJson(KEYS.scout, {
       'ev-tvf-1': { score: '3-1 | Servis Karşılama %62' }
     });
+    let notificationsList = readJson(KEYS.notifications, defaultNotifications);
     let currentUser = readJson(KEYS.session, null);
     let calendarInstance = null;
     let editingEventId = null;
@@ -819,6 +965,7 @@
     let viewMode = 'daily';
     let selectedArea = 'all';
     let selectedTeam = 'all';
+    let candidateTvfMatches = [];
 
     function canManagePortal() {
       return currentUser?.userRole === 'ADMIN';
@@ -1027,6 +1174,54 @@
       return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
     }
 
+    function findConflictingEvents(startStr, endStr, court, ignoreEventId = null) {
+      const startMs = new Date(startStr).getTime();
+      const endMs = new Date(endStr).getTime();
+      if (Number.isNaN(startMs) || Number.isNaN(endMs)) return [];
+
+      return eventsList.filter(ev => {
+        if (ignoreEventId && String(ev.id) === String(ignoreEventId)) return false;
+        const evCourt = ev.extendedProps?.court || 'main-court';
+        if (evCourt !== court) return false;
+        const evStartMs = new Date(ev.start).getTime();
+        const evEndMs = ev.end ? new Date(ev.end).getTime() : (evStartMs + 60 * 60 * 1000);
+        return startMs < evEndMs && endMs > evStartMs;
+      });
+    }
+
+    function updateConflictWarningUI() {
+      const box = document.getElementById('conflictWarningBox');
+      const listEl = document.getElementById('conflictDetailsList');
+      const checkbox = document.getElementById('forceOverlapCheckbox');
+      if (!box || !listEl) return;
+
+      const startVal = document.getElementById('eventStartInput')?.value;
+      const endVal = document.getElementById('eventEndInput')?.value;
+      const courtVal = document.getElementById('eventCourtInput')?.value || 'main-court';
+
+      if (!startVal || !endVal || new Date(endVal) <= new Date(startVal)) {
+        box.classList.add('hidden');
+        listEl.innerHTML = '';
+        if (checkbox) checkbox.checked = false;
+        return;
+      }
+
+      const conflicts = findConflictingEvents(startVal, endVal, courtVal, editingEventId);
+      if (conflicts.length === 0) {
+        box.classList.add('hidden');
+        listEl.innerHTML = '';
+        if (checkbox) checkbox.checked = false;
+        return;
+      }
+
+      box.classList.remove('hidden');
+      listEl.innerHTML = conflicts.map(ev => {
+        const s = new Date(ev.start).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        const e = ev.end ? new Date(ev.end).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
+        return `<div>• <strong>${ev.title}</strong> (${s}${e ? ' - ' + e : ''} • ${COURT_LABELS[ev.extendedProps?.court || 'main-court'] || ''})</div>`;
+      }).join('');
+    }
+
     const eventModal = document.getElementById('eventModal');
 
     function openEventModalWithRange(startDate, endDate, defaultCourt = 'main-court') {
@@ -1055,6 +1250,7 @@
 
       eventModal.classList.remove('hidden');
       eventModal.classList.add('flex');
+      updateConflictWarningUI();
       titleInput?.focus();
     }
 
@@ -1072,6 +1268,7 @@
 
       eventModal.classList.remove('hidden');
       eventModal.classList.add('flex');
+      updateConflictWarningUI();
     }
 
     function closeEventModal() {
@@ -1079,6 +1276,7 @@
       eventModal.classList.add('hidden');
       eventModal.classList.remove('flex');
       document.getElementById('eventForm')?.reset();
+      document.getElementById('conflictWarningBox')?.classList.add('hidden');
     }
 
     function getFilteredEvents() {
@@ -1314,11 +1512,231 @@
       }).join('');
     }
 
+    function renderNotificationsUI() {
+      const badge = document.getElementById('unreadBadge');
+      const listEl = document.getElementById('notificationsList');
+      const unreadCount = notificationsList.filter(n => !n.read).length;
+
+      if (badge) {
+        badge.textContent = String(unreadCount);
+      }
+
+      if (!listEl) return;
+      if (notificationsList.length === 0) {
+        listEl.innerHTML = `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">Henüz kayıtlı bildirim bulunmuyor.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = notificationsList.map(n => {
+        const isCritical = n.priority === 'Kritik';
+        return `
+          <div class="rounded-xl border ${isCritical ? 'border-rose-200 bg-rose-50/60' : 'border-orange-200 bg-white'} p-3 flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                <span class="px-2 py-0.5 rounded-full ${isCritical ? 'bg-rose-600 text-white' : 'bg-orange-100 text-orange-800'}">${n.priority}</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${n.target}</span>
+                <span class="text-slate-400 font-medium">${n.createdAt}</span>
+              </div>
+              <p class="text-xs font-semibold text-slate-900">${n.message}</p>
+            </div>
+            <button type="button" data-notif-delete="${n.id}" class="text-xs font-bold text-slate-400 hover:text-red-600 cursor-pointer">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showLiveToast(title, bodyText, isCritical = false) {
+      const container = document.getElementById('liveToastContainer');
+      if (!container) return;
+
+      const card = document.createElement('div');
+      card.style.cssText = `
+        pointer-events: auto;
+        background: #ffffff;
+        border: 1px solid ${isCritical ? '#fda4af' : '#fdba74'};
+        border-left: 5px solid ${isCritical ? '#e11d48' : '#ea580c'};
+        border-radius: 14px;
+        padding: 12px 14px;
+        box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.25);
+        color: #0f172a;
+        font-size: 12px;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      `;
+      card.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+          <span style="font-weight:800;color:${isCritical ? '#be123c' : '#c2410c'};">🔔 ${title}</span>
+          <button type="button" style="border:none;background:transparent;color:#94a3b8;font-weight:700;cursor:pointer;">✕</button>
+        </div>
+        <div style="color:#334155;line-height:1.45;font-weight:500;">${bodyText}</div>
+      `;
+
+      const closeBtn = card.querySelector('button');
+      const removeCard = () => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(8px)';
+        setTimeout(() => card.remove(), 250);
+      };
+      closeBtn?.addEventListener('click', removeCard);
+
+      container.appendChild(card);
+      setTimeout(removeCard, 6500);
+    }
+
+    function formatEventSummary(ev) {
+      const d = new Date(ev.start);
+      const e = ev.end ? new Date(ev.end) : null;
+      const dateStr = !Number.isNaN(d.getTime())
+        ? d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+        : '';
+      const sTime = !Number.isNaN(d.getTime())
+        ? d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+        : '';
+      const eTime = e && !Number.isNaN(e.getTime())
+        ? e.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+        : '';
+      const courtName = COURT_LABELS[ev.extendedProps?.court || 'main-court'] || 'Ana Saha';
+      return `${dateStr} ${sTime}${eTime ? '-' + eTime : ''} • ${courtName}`;
+    }
+
+    function addNotificationItem(target, priority, message, showToast = true) {
+      const nowStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      notificationsList.unshift({
+        id: 'n-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        target,
+        priority,
+        message,
+        createdAt: `Bugün • ${nowStr}`,
+        read: false
+      });
+      writeJson(KEYS.notifications, notificationsList);
+      renderNotificationsUI();
+      if (showToast) {
+        showLiveToast(`${target} • ${priority}`, message, priority === 'Kritik');
+      }
+    }
+
+    function buildFallbackTvfMatches(baseDateObj) {
+      const d0 = new Date(baseDateObj.getFullYear(), baseDateObj.getMonth(), baseDateObj.getDate());
+      const toIsoDay = (offsetDays, hourStr) => {
+        const dt = new Date(d0.getTime() + offsetDays * 24 * 60 * 60 * 1000);
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const day = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}T${hourStr}:00`;
+      };
+
+      return [
+        {
+          id: 'tvf-match-1',
+          title: '🏆 [TVF Sultanlar Ligi] Eczacıbaşı Dynavit vs VakıfBank',
+          start: toIsoDay(0, '17:00'),
+          end: toIsoDay(0, '19:00'),
+          court: 'main-court',
+          team: 'a-takimi',
+          venue: 'Kartal / İstanbul'
+        },
+        {
+          id: 'tvf-match-2',
+          title: '🏆 [TVF Sultanlar Ligi] Fenerbahçe Medicana vs Eczacıbaşı Dynavit',
+          start: toIsoDay(3, '19:00'),
+          end: toIsoDay(3, '21:00'),
+          court: 'main-court',
+          team: 'a-takimi',
+          venue: 'TVF / İstanbul'
+        },
+        {
+          id: 'tvf-match-3',
+          title: '🏆 [TVF Gençler / Altyapı] Eczacıbaşı SK vs Galatasaray',
+          start: toIsoDay(5, '14:00'),
+          end: toIsoDay(5, '16:00'),
+          court: 'training-court',
+          team: 'altyapi',
+          venue: 'Kartal Tesisleri'
+        }
+      ];
+    }
+
+    async function loadTvfMatchesCandidateList() {
+      const statusEl = document.getElementById('tvfSourceStatus');
+      if (TVF_FEED_URL) {
+        try {
+          if (statusEl) statusEl.textContent = 'Uzak TVF veri kaynağından maçlar çekiliyor...';
+          const res = await fetch(TVF_FEED_URL, { cache: 'no-store' });
+          if (res.ok) {
+            const payload = await res.json();
+            const items = Array.isArray(payload) ? payload : (Array.isArray(payload.matches) ? payload.matches : []);
+            if (items.length > 0) {
+              if (statusEl) statusEl.textContent = `Uzak kaynaktan ${items.length} maç yüklendi.`;
+              return items.map((m, i) => ({
+                id: String(m.id || `tvf-remote-${i}`),
+                title: m.title || `🏆 [TVF] ${m.home || 'Eczacıbaşı'} vs ${m.away || 'Rakip'}`,
+                start: m.start || m.start_time,
+                end: m.end || m.end_time,
+                court: m.court || 'main-court',
+                team: m.team || 'a-takimi',
+                venue: m.venue || 'TVF Takvimi'
+              }));
+            }
+          }
+        } catch (err) {
+          console.warn('Uzak TVF kaynağına ulaşılamadı, yerel fikstür şablonu kullanılıyor:', err?.message || err);
+        }
+      }
+
+      if (statusEl) {
+        statusEl.textContent = 'Seçili tarihe göre TVF fikstür listesi hazırlandı (aktif kayıtlarla çakışma kontrolü yapılır).';
+      }
+      return buildFallbackTvfMatches(activeDate);
+    }
+
+    const tvfMatchesModal = document.getElementById('tvfMatchesModal');
+
+    async function openTvfMatchesModal() {
+      if (!canManagePortal()) return;
+      tvfMatchesModal?.classList.remove('hidden');
+      tvfMatchesModal?.classList.add('flex');
+
+      candidateTvfMatches = await loadTvfMatchesCandidateList();
+      const listEl = document.getElementById('tvfMatchesList');
+      if (!listEl) return;
+
+      listEl.innerHTML = candidateTvfMatches.map((m, idx) => {
+        const alreadyExists = eventsList.some(
+          ev => ev.title.trim().toLowerCase() === m.title.trim().toLowerCase() && String(ev.start).slice(0, 16) === String(m.start).slice(0, 16)
+        );
+        const conflicts = findConflictingEvents(m.start, m.end, m.court, null);
+        const dtLabel = new Date(m.start).toLocaleString('tr-TR', {
+          day: 'numeric',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        const endHour = m.end ? new Date(m.end).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
+
+        return `
+          <label class="flex items-start justify-between gap-3 rounded-xl border ${conflicts.length > 0 ? 'border-amber-300 bg-amber-50/70' : 'border-slate-200 bg-white'} p-3 cursor-pointer">
+            <div class="flex items-start gap-2.5">
+              <input type="checkbox" data-tvf-idx="${idx}" ${alreadyExists ? 'disabled' : 'checked'} class="mt-0.5 rounded border-slate-400" />
+              <div>
+                <div class="font-bold text-slate-900">${m.title}</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">
+                  📅 ${dtLabel}${endHour ? ' - ' + endHour : ''} • ${COURT_LABELS[m.court] || m.court} • ${m.venue || ''}
+                </div>
+                ${alreadyExists ? `<div class="text-[11px] font-semibold text-emerald-700 mt-1">✓ Zaten takvimde kayıtlı</div>` : ''}
+                ${!alreadyExists && conflicts.length > 0 ? `<div class="text-[11px] font-semibold text-amber-800 mt-1">⚠️ Bu saatte sahada çakışma var (${conflicts.length} kayıt)</div>` : ''}
+              </div>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
     function refreshAll() {
       renderSchedule();
       renderPlayersTable();
       renderScoutTable();
       renderUsersTable();
+      renderNotificationsUI();
     }
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -1402,6 +1820,11 @@
 
     document.getElementById('closeEventModalBtn').addEventListener('click', closeEventModal);
 
+    ['eventStartInput', 'eventEndInput', 'eventCourtInput'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', updateConflictWarningUI);
+      document.getElementById(id)?.addEventListener('input', updateConflictWarningUI);
+    });
+
     document.getElementById('eventForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!canManagePortal()) return;
@@ -1418,24 +1841,42 @@
         return;
       }
 
+      const conflicts = findConflictingEvents(start, end, court, editingEventId);
+      const allowOverlap = Boolean(document.getElementById('forceOverlapCheckbox')?.checked);
+      if (conflicts.length > 0 && !allowOverlap) {
+        updateConflictWarningUI();
+        alert('Bu saat ve sahada çakışan etkinlik bulunuyor. Saat/saha değiştirin veya "Çakışmaya rağmen yine de kaydet" kutusunu işaretleyin.');
+        return;
+      }
+
+      const targetGroup = team === 'altyapi' ? 'Altyapı' : 'A Takımı';
+
       if (editingEventId) {
         const idx = eventsList.findIndex(item => String(item.id) === String(editingEventId));
-        const existing = idx >= 0 ? eventsList[idx] : {};
+        const existing = idx >= 0 ? { ...eventsList[idx] } : null;
         const updatedEv = {
-          ...existing,
+          ...(existing || {}),
           id: String(editingEventId),
           title,
           start,
           end,
-          backgroundColor: existing.backgroundColor || '#EA580C',
-          borderColor: existing.borderColor || '#EA580C',
-          textColor: existing.textColor || '#FFFFFF',
-          extendedProps: { ...(existing.extendedProps || {}), court, team }
+          backgroundColor: existing?.backgroundColor || '#EA580C',
+          borderColor: existing?.borderColor || '#EA580C',
+          textColor: existing?.textColor || '#FFFFFF',
+          extendedProps: { ...(existing?.extendedProps || {}), court, team }
         };
         if (idx >= 0) eventsList[idx] = updatedEv;
         else eventsList.push(updatedEv);
         writeJson(KEYS.events, eventsList);
         await upsertEventSupabase(updatedEv);
+
+        const oldInfo = existing ? formatEventSummary(existing) : '';
+        const newInfo = formatEventSummary(updatedEv);
+        const changeText = oldInfo && oldInfo !== newInfo
+          ? `Program güncellendi: "${title}" (${oldInfo} → ${newInfo})`
+          : `Etkinlik güncellendi: "${title}" (${newInfo})`;
+
+        addNotificationItem(targetGroup, 'Kritik', changeText, true);
       } else {
         const newEv = {
           id: 'ev-' + Date.now(),
@@ -1450,6 +1891,22 @@
         eventsList.push(newEv);
         writeJson(KEYS.events, eventsList);
         await upsertEventSupabase(newEv);
+
+        addNotificationItem(
+          targetGroup,
+          'Normal',
+          `Yeni plan eklendi: "${title}" (${formatEventSummary(newEv)})`,
+          true
+        );
+      }
+
+      if (conflicts.length > 0) {
+        addNotificationItem(
+          targetGroup,
+          'Kritik',
+          `Çakışma notu: "${title}" (${COURT_LABELS[court] || court}) mevcut bir saat aralığıyla çakışacak şekilde kaydedildi.`,
+          true
+        );
       }
 
       renderSchedule();
@@ -1459,31 +1916,83 @@
     document.getElementById('deleteEventBtn').addEventListener('click', async () => {
       if (!canManagePortal() || !editingEventId) return;
       const targetId = String(editingEventId);
+      const removedEv = eventsList.find(item => String(item.id) === targetId);
       eventsList = eventsList.filter(item => String(item.id) !== targetId);
       writeJson(KEYS.events, eventsList);
       await deleteEventSupabase(targetId);
+
+      if (removedEv) {
+        const targetGroup = removedEv.extendedProps?.team === 'altyapi' ? 'Altyapı' : 'A Takımı';
+        addNotificationItem(
+          targetGroup,
+          'Kritik',
+          `Etkinlik iptal edildi / silindi: "${removedEv.title}" (${formatEventSummary(removedEv)})`,
+          true
+        );
+      }
+
       renderSchedule();
       closeEventModal();
     });
 
-    document.getElementById('pullTvfMatchesBtn').addEventListener('click', async () => {
+    document.getElementById('pullTvfMatchesBtn')?.addEventListener('click', openTvfMatchesModal);
+    document.getElementById('refreshTvfListBtn')?.addEventListener('click', openTvfMatchesModal);
+
+    document.getElementById('closeTvfModalBtn')?.addEventListener('click', () => {
+      tvfMatchesModal?.classList.add('hidden');
+      tvfMatchesModal?.classList.remove('flex');
+    });
+
+    document.getElementById('importSelectedTvfBtn')?.addEventListener('click', async () => {
       if (!canManagePortal()) return;
-      const dayPrefix = `${activeDate.getFullYear()}-${String(activeDate.getMonth() + 1).padStart(2, '0')}-${String(activeDate.getDate()).padStart(2, '0')}`;
-      const sampleMatch = {
-        id: 'ev-tvf-' + Date.now(),
-        title: '🏆 [TVF] Eczacıbaşı Dynavit vs Fenerbahçe Medicana',
-        start: `${dayPrefix}T17:00:00`,
-        end: `${dayPrefix}T19:00:00`,
-        backgroundColor: '#EA580C',
-        borderColor: '#EA580C',
-        textColor: '#FFFFFF',
-        extendedProps: { court: 'main-court', team: 'a-takimi', category: 'match' }
-      };
-      eventsList.push(sampleMatch);
-      writeJson(KEYS.events, eventsList);
-      await upsertEventSupabase(sampleMatch);
-      renderSchedule();
-      alert('TVF maç kaydı takvime eklendi.');
+      const checkedBoxes = Array.from(document.querySelectorAll('#tvfMatchesList input[type="checkbox"][data-tvf-idx]:checked:not(:disabled)'));
+      if (checkedBoxes.length === 0) {
+        alert('Aktarılacak yeni maç seçilmedi.');
+        return;
+      }
+
+      let addedCount = 0;
+      let skippedConflictCount = 0;
+
+      for (const box of checkedBoxes) {
+        const idx = Number(box.dataset.tvfIdx);
+        const item = candidateTvfMatches[idx];
+        if (!item) continue;
+
+        const conflicts = findConflictingEvents(item.start, item.end, item.court, null);
+        if (conflicts.length > 0) {
+          skippedConflictCount += 1;
+          continue;
+        }
+
+        const newEv = {
+          id: `ev-tvf-${Date.now()}-${idx}`,
+          title: item.title,
+          start: item.start,
+          end: item.end,
+          backgroundColor: '#EA580C',
+          borderColor: '#EA580C',
+          textColor: '#FFFFFF',
+          extendedProps: { court: item.court || 'main-court', team: item.team || 'a-takimi', category: 'match' }
+        };
+
+        eventsList.push(newEv);
+        await upsertEventSupabase(newEv);
+        addedCount += 1;
+      }
+
+      if (addedCount > 0) {
+        writeJson(KEYS.events, eventsList);
+        renderSchedule();
+        addNotificationItem('A Takımı', 'Normal', `${addedCount} TVF maçı takvime aktarıldı.`, true);
+      }
+
+      if (skippedConflictCount > 0) {
+        addNotificationItem('A Takımı', 'Kritik', `${skippedConflictCount} TVF maçı saat/saha çakışması nedeniyle atlandı.`, true);
+      }
+
+      tvfMatchesModal?.classList.add('hidden');
+      tvfMatchesModal?.classList.remove('flex');
     });
 
     document.getElementById('downloadPdfBtn').addEventListener('click', () => window.print());
@@ -1540,8 +2049,64 @@
       window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener');
     });
 
+    const notificationModal = document.getElementById('notificationModal');
+
     document.getElementById('notifyBtn').addEventListener('click', () => {
-      alert('Antrenman ve saha planı bildirimi ilgili kadro ile paylaşılmaya hazır.');
+      notificationsList = notificationsList.map(n => ({ ...n, read: true }));
+      writeJson(KEYS.notifications, notificationsList);
+      renderNotificationsUI();
+      notificationModal?.classList.remove('hidden');
+      notificationModal?.classList.add('flex');
+    });
+
+    document.getElementById('closeNotificationModalBtn')?.addEventListener('click', () => {
+      notificationModal?.classList.add('hidden');
+      notificationModal?.classList.remove('flex');
+    });
+
+    document.getElementById('notificationForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const target = document.getElementById('notifTargetSelect')?.value || 'Tüm Kadro';
+      const priority = document.getElementById('notifPrioritySelect')?.value || 'Normal';
+      const message = (document.getElementById('notifMessageInput')?.value || '').trim();
+      if (!message) return;
+
+      addNotificationItem(target, priority, message, true);
+      document.getElementById('notifMessageInput').value = '';
+    });
+
+    document.getElementById('copyNotifBtn')?.addEventListener('click', async () => {
+      const target = document.getElementById('notifTargetSelect')?.value || 'Tüm Kadro';
+      const message = (document.getElementById('notifMessageInput')?.value || '').trim();
+      const text = `Eczacıbaşı SK (${target}): ${message || 'Tesis ve antrenman programı güncellendi.'}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('Bildirim metni panoya kopyalandı.');
+      } catch {
+        alert(text);
+      }
+    });
+
+    document.getElementById('sendNotifWhatsappBtn')?.addEventListener('click', () => {
+      const target = document.getElementById('notifTargetSelect')?.value || 'Tüm Kadro';
+      const message = (document.getElementById('notifMessageInput')?.value || '').trim();
+      const text = encodeURIComponent(`Eczacıbaşı SK (${target}): ${message || 'Tesis ve antrenman programı güncellendi.'}`);
+      window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener');
+    });
+
+    document.getElementById('clearNotificationsBtn')?.addEventListener('click', () => {
+      notificationsList = [];
+      writeJson(KEYS.notifications, notificationsList);
+      renderNotificationsUI();
+    });
+
+    document.getElementById('notificationsList')?.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('button[data-notif-delete]');
+      if (!delBtn) return;
+      const id = String(delBtn.dataset.notifDelete);
+      notificationsList = notificationsList.filter(n => String(n.id) !== id);
+      writeJson(KEYS.notifications, notificationsList);
+      renderNotificationsUI();
     });
 
     document.getElementById('addPlayerForm').addEventListener('submit', async (e) => {
@@ -1718,6 +2283,21 @@
       await syncFromSupabase();
       applySessionUI();
       refreshAll();
+
+      if (sb) {
+        sb.channel('ecz-calendar-changes')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'calendar_events' }, async (payload) => {
+            await syncFromSupabase();
+            renderSchedule();
+            const row = payload.new || payload.old || {};
+            const title = row.title || 'Takvim Etkinliği';
+            const actionLabel = payload.eventType === 'INSERT'
+              ? 'Yeni etkinlik eklendi'
+              : (payload.eventType === 'DELETE' ? 'Etkinlik kaldırıldı' : 'Etkinlik saati/detayı güncellendi');
+            addNotificationItem('Tüm Kadro', 'Kritik', `${actionLabel}: "${title}"`, true);
+          })
+          .subscribe();
+      }
     });
   </script>
 </body>
