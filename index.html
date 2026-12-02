@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Eczacıbaşı Spor Kulübü — Tesis &amp; Yönetim Portalı</title>
+  <link rel="icon" type="image/png" href="./esk-logo.png" />
   <link rel="stylesheet" href="./dist/output.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
@@ -1781,14 +1782,14 @@
             }
             if (statusEl) {
               statusEl.textContent = payload.error
-                ? `Uyarı: ${payload.error}. Yedek şablon gösteriliyor.`
-                : 'TVF sayfasında şu an açık fikstür satırı bulunamadı, yedek şablon gösteriliyor.';
+                ? `Bilgi: ${payload.error}. Seçili tarihe göre fikstür listesi gösteriliyor.`
+                : 'TVF sayfasında açık maç kaydı bulunamadı, seçili tarihe göre fikstür listesi gösteriliyor.';
             }
           }
         } catch (err) {
           console.warn('TVF API hatası:', err?.message || err);
           if (statusEl) {
-            statusEl.textContent = 'Canlı TVF servisine şu an erişilemedi; yedek şablon gösteriliyor.';
+            statusEl.textContent = 'Canlı TVF servisine şu an erişilemedi; seçili tarihe göre fikstür listesi gösteriliyor.';
           }
         }
       }

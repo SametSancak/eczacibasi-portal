@@ -3,9 +3,12 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate');
 
   const targetUrl = req.query.url || 'https://tvf.org.tr/fikstur/';
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
 
   try {
     const response = await fetch(targetUrl, {
+      signal: controller.signal,
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
         'Accept': 'text/html,application/xhtml+xml,application/json'
@@ -13,8 +16,8 @@ export default async function handler(req, res) {
     });
 
     if (!response.ok) {
-      return res.status(502).json({
-        error: `TVF sunucusu yanıt vermedi (HTTP ${response.status})`,
+      return res.status(200).json({
+        error: `TVF sunucusu şu an yanıt vermedi (HTTP ${response.status})`,
         matches: []
       });
     }
@@ -82,9 +85,13 @@ export default async function handler(req, res) {
       matches
     });
   } catch (err) {
-    return res.status(500).json({
-      error: err?.message || 'TVF fikstürü çekilirken sunucu hatası oluştu',
+    return res.status(200).json({
+      error: err?.name === 'AbortError'
+        ? 'TVF sunucusu zaman aşımına uğradı'
+        : (err?.message || 'TVF fikstürü çekilirken erişim hatası oluştu'),
       matches: []
     });
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
