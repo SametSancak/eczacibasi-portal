@@ -243,7 +243,6 @@
       }
     }
 
-    #tvfMatchesModal,
     #notificationModal,
     #eventModal,
     #editUserModal {
@@ -261,14 +260,12 @@
       overflow-y: auto !important;
     }
 
-    #tvfMatchesModal.hidden,
     #notificationModal.hidden,
     #eventModal.hidden,
     #editUserModal.hidden {
       display: none !important;
     }
 
-    .tvf-modal-card,
     .notif-modal-card {
       width: 100%;
       max-width: 760px;
@@ -284,7 +281,6 @@
       gap: 16px;
     }
 
-    .tvf-modal-top,
     .notif-modal-top,
     .event-modal-head {
       display: flex;
@@ -293,43 +289,6 @@
       gap: 12px;
       padding-bottom: 12px;
       border-bottom: 1px solid #fed7aa;
-    }
-
-    .tvf-action-bar {
-      background: #fff7ed;
-      border: 1px solid #fed7aa;
-      border-radius: 16px;
-      padding: 12px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .tvf-match-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid #e2e8f0;
-      background: #ffffff;
-      cursor: pointer;
-    }
-
-    .tvf-match-row.has-conflict {
-      border-color: #fdba74;
-      background: #fff7ed;
-    }
-
-    .tvf-match-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      margin-top: 2px;
-      accent-color: #ea580c;
-      flex-shrink: 0;
-      cursor: pointer;
     }
 
     .notif-form-box {
@@ -541,7 +500,7 @@
     }
 
     @media print {
-      .no-print, #loginOverlay, #eventModal, #editUserModal, #notificationModal, #tvfMatchesModal, #liveToastContainer {
+      .no-print, #loginOverlay, #eventModal, #editUserModal, #notificationModal, #liveToastContainer {
         display: none !important;
       }
       body {
@@ -579,7 +538,7 @@
           </div>
 
           <p style="margin-top:20px;font-size:14px;line-height:1.6;color:#fff7ed;">
-            Antrenman sahası planlaması, TVF maç takvimi, oyuncu sağlık durumları ve scout kayıtları için merkezi kulüp yönetim platformu.
+            Antrenman sahası planlaması, maç takvimi, oyuncu sağlık durumları ve scout kayıtları için merkezi kulüp yönetim platformu.
           </p>
         </div>
 
@@ -745,9 +704,6 @@
           <button type="button" id="openEventModalBtn" class="portal-btn portal-btn-orange">
             + Yeni Etkinlik
           </button>
-          <button type="button" id="pullTvfMatchesBtn" class="portal-btn portal-btn-sky">
-            🏆 TVF Maçlarını Çek
-          </button>
           <button type="button" id="downloadPdfBtn" class="portal-btn portal-btn-rose">
             📄 PDF İndir
           </button>
@@ -776,7 +732,7 @@
           </div>
 
           <div id="activeDateHeading" style="font-size:15px;font-weight:800;color:#0f172a;">
-            2 Aralık 2026
+            3 Aralık 2026
           </div>
 
           <div class="portal-view-switch">
@@ -863,7 +819,7 @@
       </div>
 
       <form id="scoutForm" class="portal-card p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <input id="scoutEventIdInput" type="text" required placeholder="Etkinlik ID (ör. ev-tvf-1)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
+        <input id="scoutEventIdInput" type="text" required placeholder="Etkinlik ID (ör. ev-1)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
         <input id="scoutScoreInput" type="text" required placeholder="Skor / Not (ör. 3-1 | Hücum %48)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
         <button type="submit" class="portal-btn portal-btn-orange justify-center">
           Skor Kaydet
@@ -939,8 +895,8 @@
 
       <form id="eventForm" style="display:flex;flex-direction:column;gap:12px;">
         <div>
-          <label for="eventTitleInput" class="event-field-label">Etkinlik / Maç Başlığı</label>
-          <input id="eventTitleInput" type="text" required placeholder="Örn: [TVF] Eczacıbaşı Dynavit vs VakıfBank"
+          <label for="eventTitleInput" class="event-field-label">Etkinlik / Antrenman Başlığı</label>
+          <input id="eventTitleInput" type="text" required placeholder="Örn: A Takımı Top Antrenmanı"
             class="event-field-control" />
         </div>
 
@@ -1125,41 +1081,6 @@
     </div>
   </div>
 
-  <!-- TVF Maçları Çekme & Aktarım Modalı -->
-  <div id="tvfMatchesModal" class="hidden">
-    <div class="tvf-modal-card">
-      <div class="tvf-modal-top">
-        <div>
-          <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">
-            TVF Fikstür Senkronizasyonu
-          </span>
-          <h4 style="font-size:18px;font-weight:800;color:#0f172a;margin-top:6px;">
-            TVF Maçlarını Çek &amp; Takvime Aktar
-          </h4>
-        </div>
-        <button type="button" id="closeTvfModalBtn" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">
-          Kapat
-        </button>
-      </div>
-
-      <div class="tvf-action-bar">
-        <div id="tvfSourceStatus" style="font-size:12px;font-weight:600;color:#475569;">
-          Kaynak kontrol ediliyor...
-        </div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-          <button type="button" id="refreshTvfListBtn" class="portal-btn portal-btn-sky">
-            🔄 Listeyi Yenile
-          </button>
-          <button type="button" id="importSelectedTvfBtn" class="portal-btn portal-btn-orange">
-            + Seçili Maçları Takvime Aktar
-          </button>
-        </div>
-      </div>
-
-      <div id="tvfMatchesList" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-  </div>
-
   <!-- Anlık Etkinlik Değişiklik Bildirimi (Toast) -->
   <div id="liveToastContainer" class="no-print"
     style="position:fixed;right:20px;bottom:20px;z-index:9998;display:flex;flex-direction:column;gap:10px;max-width:360px;pointer-events:none;">
@@ -1168,7 +1089,6 @@
   <script>
     const SUPABASE_URL = 'https://dcspybhbrxqsqhrmvzsg.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjc3B5Ymhicnhxc3Focm12enNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzY1NTAsImV4cCI6MjExMTcxMjU1MH0.K7YhDKAe0dCRkqI4U_klmdOtL9MXNzkvWkSs13PncCE';
-    const TVF_FEED_URL = '/api/tvf';
 
     const sb = (window.supabase && SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith('BURAYA_'))
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -1197,14 +1117,14 @@
 
     const defaultEvents = [
       {
-        id: 'ev-tvf-1',
-        title: '🏆 [TVF] Eczacıbaşı Dynavit vs VakıfBank',
-        start: '2026-12-02T10:00:00',
-        end: '2026-12-02T12:00:00',
+        id: 'ev-1',
+        title: 'A Takımı Top Antrenmanı',
+        start: '2026-12-03T10:00:00',
+        end: '2026-12-03T12:00:00',
         backgroundColor: '#EA580C',
         borderColor: '#EA580C',
         textColor: '#FFFFFF',
-        extendedProps: { team: 'a-takimi', court: 'main-court', category: 'match' }
+        extendedProps: { team: 'a-takimi', court: 'main-court', category: 'training' }
       }
     ];
 
@@ -1242,17 +1162,16 @@
       { id: 'p-1', name: 'Hande Baladın', position: 'Smaçör', status: 'Hazır' }
     ]);
     let scoutRecords = readJson(KEYS.scout, {
-      'ev-tvf-1': { score: '3-1 | Servis Karşılama %62' }
+      'ev-1': { score: '3-1 | Servis Karşılama %62' }
     });
     let notificationsList = readJson(KEYS.notifications, defaultNotifications);
     let currentUser = readJson(KEYS.session, null);
     let calendarInstance = null;
     let editingEventId = null;
-    let activeDate = new Date('2026-12-02T08:00:00');
+    let activeDate = new Date('2026-12-03T08:00:00');
     let viewMode = 'daily';
     let selectedArea = 'all';
     let selectedTeam = 'all';
-    let candidateTvfMatches = [];
 
     function canManagePortal() {
       return currentUser?.userRole === 'ADMIN';
@@ -1416,7 +1335,6 @@
       const isAdmin = canManagePortal();
       navUsersBtn?.classList.toggle('hidden', !isAdmin);
       document.getElementById('openEventModalBtn')?.classList.toggle('hidden', !isAdmin);
-      document.getElementById('pullTvfMatchesBtn')?.classList.toggle('hidden', !isAdmin);
       document.getElementById('deleteEventBtn')?.classList.toggle('hidden', !isAdmin);
       document.getElementById('addPlayerForm')?.classList.toggle('hidden', !isAdmin);
       document.getElementById('scoutForm')?.classList.toggle('hidden', !isAdmin);
@@ -1906,147 +1824,6 @@
       }
     }
 
-    function buildFallbackTvfMatches(baseDateObj) {
-      const d0 = new Date(baseDateObj.getFullYear(), baseDateObj.getMonth(), baseDateObj.getDate());
-      const toIsoSlot = (offsetDays, hourStr) => {
-        const dt = new Date(d0.getTime() + offsetDays * 24 * 60 * 60 * 1000);
-        const y = dt.getFullYear();
-        const m = String(dt.getMonth() + 1).padStart(2, '0');
-        const day = String(dt.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}T${hourStr}:00`;
-      };
-
-      const candidates = [
-        {
-          id: 'tvf-sultanlar-1',
-          title: '🏆 [TVF Sultanlar Ligi] Eczacıbaşı Dynavit vs VakıfBank',
-          start: toIsoSlot(0, '17:00'),
-          end: toIsoSlot(0, '19:00'),
-          court: 'main-court',
-          team: 'a-takimi',
-          venue: 'Kartal / İstanbul'
-        },
-        {
-          id: 'tvf-sultanlar-2',
-          title: '🏆 [TVF Sultanlar Ligi] Fenerbahçe Medicana vs Eczacıbaşı Dynavit',
-          start: toIsoSlot(2, '19:00'),
-          end: toIsoSlot(2, '21:00'),
-          court: 'main-court',
-          team: 'a-takimi',
-          venue: 'TVF / İstanbul'
-        },
-        {
-          id: 'tvf-kupa-1',
-          title: '🏆 [TVF Kupa Voley] Eczacıbaşı Dynavit vs THY',
-          start: toIsoSlot(4, '16:00'),
-          end: toIsoSlot(4, '18:00'),
-          court: 'main-court',
-          team: 'a-takimi',
-          venue: 'Kartal Tesisleri'
-        },
-        {
-          id: 'tvf-altyapi-1',
-          title: '🏆 [TVF Altyapı Ligi] Eczacıbaşı SK vs Galatasaray',
-          start: toIsoSlot(1, '14:00'),
-          end: toIsoSlot(1, '16:00'),
-          court: 'training-court',
-          team: 'altyapi',
-          venue: 'Kartal Tesisleri'
-        }
-      ];
-
-      if (selectedTeam !== 'all') {
-        return candidates.filter(c => c.team === selectedTeam);
-      }
-      return candidates;
-    }
-
-    async function loadTvfMatchesCandidateList() {
-      const statusEl = document.getElementById('tvfSourceStatus');
-
-      if (window.location.protocol === 'file:') {
-        if (statusEl) {
-          statusEl.textContent = 'Yerel dosya modunda çalışılıyor; /api/tvf isteği atlandı, seçili tarihe göre fikstür gösteriliyor.';
-        }
-        return buildFallbackTvfMatches(activeDate);
-      }
-
-      if (TVF_FEED_URL) {
-        try {
-          if (statusEl) statusEl.textContent = 'TVF resmi fikstür kaynağından Eczacıbaşı maçları çekiliyor...';
-          const res = await fetch(TVF_FEED_URL, { cache: 'no-store' });
-          if (res.ok) {
-            const payload = await res.json();
-            const items = Array.isArray(payload) ? payload : (Array.isArray(payload.matches) ? payload.matches : []);
-            if (items.length > 0) {
-              if (statusEl) statusEl.textContent = `TVF kaynağından ${items.length} gerçek Eczacıbaşı maçı çekildi.`;
-              return items.map((m, i) => ({
-                id: String(m.id || `tvf-remote-${i}`),
-                title: m.title || `🏆 [TVF] ${m.home || 'Eczacıbaşı'} vs ${m.away || 'Rakip'}`,
-                start: m.start || m.start_time,
-                end: m.end || m.end_time,
-                court: m.court || 'main-court',
-                team: m.team || 'a-takimi',
-                venue: m.venue || 'TVF Fikstür'
-              }));
-            }
-            if (statusEl) {
-              statusEl.textContent = payload.error
-                ? `Bilgi: ${payload.error}. Seçili tarihe göre fikstür listesi gösteriliyor.`
-                : 'TVF sayfasında açık maç kaydı bulunamadı, seçili tarihe göre fikstür listesi gösteriliyor.';
-            }
-          }
-        } catch (err) {
-          console.warn('TVF API hatası:', err?.message || err);
-          if (statusEl) {
-            statusEl.textContent = 'Canlı TVF servisine şu an erişilemedi; seçili tarihe göre fikstür listesi gösteriliyor.';
-          }
-        }
-      }
-
-      return buildFallbackTvfMatches(activeDate);
-    }
-
-    const tvfMatchesModal = document.getElementById('tvfMatchesModal');
-
-    async function openTvfMatchesModal() {
-      if (!canManagePortal()) return;
-      tvfMatchesModal?.classList.remove('hidden');
-      tvfMatchesModal?.classList.add('flex');
-
-      candidateTvfMatches = await loadTvfMatchesCandidateList();
-      const listEl = document.getElementById('tvfMatchesList');
-      if (!listEl) return;
-
-      listEl.innerHTML = candidateTvfMatches.map((m, idx) => {
-        const alreadyExists = eventsList.some(
-          ev => ev.title.trim().toLowerCase() === m.title.trim().toLowerCase() && String(ev.start).slice(0, 16) === String(m.start).slice(0, 16)
-        );
-        const conflicts = findConflictingEvents(m.start, m.end, m.court, null);
-        const dtLabel = new Date(m.start).toLocaleString('tr-TR', {
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit'
-        });
-        const endHour = m.end ? new Date(m.end).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
-
-        return `
-          <label class="tvf-match-row ${conflicts.length > 0 ? 'has-conflict' : ''}">
-            <input type="checkbox" data-tvf-idx="${idx}" ${alreadyExists ? 'disabled' : 'checked'} />
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:13px;font-weight:700;color:#0f172a;">${m.title}</div>
-              <div style="font-size:11px;color:#64748b;margin-top:3px;">
-                📅 ${dtLabel}${endHour ? ' - ' + endHour : ''} • ${COURT_LABELS[m.court] || m.court} • ${m.venue || ''}
-              </div>
-              ${alreadyExists ? `<div style="font-size:11px;font-weight:700;color:#059669;margin-top:4px;">✓ Zaten takvimde kayıtlı</div>` : ''}
-              ${!alreadyExists && conflicts.length > 0 ? `<div style="font-size:11px;font-weight:700;color:#c2410c;margin-top:4px;">⚠️ Bu saatte sahada çakışma var (${conflicts.length} kayıt)</div>` : ''}
-            </div>
-          </label>
-        `;
-      }).join('');
-    }
-
     function refreshAll() {
       renderSchedule();
       renderPlayersTable();
@@ -2106,7 +1883,7 @@
     });
 
     document.getElementById('todayPeriodBtn').addEventListener('click', () => {
-      activeDate = new Date('2026-12-02T08:00:00');
+      activeDate = new Date('2026-12-03T08:00:00');
       renderSchedule();
     });
 
@@ -2250,71 +2027,6 @@
 
       renderSchedule();
       closeEventModal();
-    });
-
-    document.getElementById('pullTvfMatchesBtn')?.addEventListener('click', openTvfMatchesModal);
-    document.getElementById('refreshTvfListBtn')?.addEventListener('click', openTvfMatchesModal);
-
-    document.getElementById('closeTvfModalBtn')?.addEventListener('click', () => {
-      tvfMatchesModal?.classList.add('hidden');
-      tvfMatchesModal?.classList.remove('flex');
-    });
-
-    document.getElementById('importSelectedTvfBtn')?.addEventListener('click', async () => {
-      if (!canManagePortal()) return;
-      const checkedBoxes = Array.from(document.querySelectorAll('#tvfMatchesList input[type="checkbox"][data-tvf-idx]:checked:not(:disabled)'));
-      if (checkedBoxes.length === 0) {
-        alert('Aktarılacak yeni maç seçilmedi.');
-        return;
-      }
-
-      let addedCount = 0;
-      let skippedConflictCount = 0;
-
-      for (const box of checkedBoxes) {
-        const idx = Number(box.dataset.tvfIdx);
-        const item = candidateTvfMatches[idx];
-        if (!item) continue;
-
-        const conflicts = findConflictingEvents(item.start, item.end, item.court, null);
-        if (conflicts.length > 0) {
-          skippedConflictCount += 1;
-          continue;
-        }
-
-        const newEv = {
-          id: `ev-tvf-${Date.now()}-${idx}`,
-          title: item.title,
-          start: item.start,
-          end: item.end,
-          backgroundColor: '#EA580C',
-          borderColor: '#EA580C',
-          textColor: '#FFFFFF',
-          extendedProps: { court: item.court || 'main-court', team: item.team || 'a-takimi', category: 'match' }
-        };
-
-        eventsList.push(newEv);
-        await upsertEventSupabase(newEv);
-        addedCount += 1;
-      }
-
-      if (addedCount > 0) {
-        writeJson(KEYS.events, eventsList);
-        const firstCheckedIdx = Number(checkedBoxes[0].dataset.tvfIdx);
-        const firstImported = candidateTvfMatches[firstCheckedIdx];
-        if (firstImported?.start) {
-          activeDate = new Date(firstImported.start);
-        }
-        renderSchedule();
-        addNotificationItem('A Takımı', 'Normal', `${addedCount} TVF maçı takvime aktarıldı.`, true);
-      }
-
-      if (skippedConflictCount > 0) {
-        addNotificationItem('A Takımı', 'Kritik', `${skippedConflictCount} TVF maçı saat/saha çakışması nedeniyle atlandı.`, true);
-      }
-
-      tvfMatchesModal?.classList.add('hidden');
-      tvfMatchesModal?.classList.remove('flex');
     });
 
     document.getElementById('downloadPdfBtn').addEventListener('click', () => window.print());
