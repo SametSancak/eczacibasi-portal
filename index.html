@@ -19,6 +19,15 @@
       --ecz-ink: #0f172a;
     }
 
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     .portal-page-bg {
       background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 42%, #f8fafc 100%) !important;
       min-height: 100vh;
@@ -116,6 +125,7 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       white-space: nowrap;
       transition: transform 0.12s ease, opacity 0.15s ease;
@@ -233,16 +243,6 @@
       padding: 0.7rem;
     }
 
-    @media (max-width: 820px) {
-      .login-shell-card {
-        grid-template-columns: 1fr;
-      }
-      .login-brand-side,
-      .login-form-side {
-        padding: 1.75rem;
-      }
-    }
-
     #notificationModal,
     #eventModal,
     #editUserModal {
@@ -306,13 +306,6 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-    }
-
-    @media (max-width: 640px) {
-      .notif-grid-2,
-      .event-grid-2 {
-        grid-template-columns: 1fr;
-      }
     }
 
     .notif-label,
@@ -451,6 +444,226 @@
 
     .btn-danger-solid.hidden {
       display: none !important;
+    }
+
+    /* Mobil & Tablet Duyarlı Düzenlemeler */
+    @media (max-width: 820px) {
+      .login-shell-card {
+        grid-template-columns: 1fr;
+      }
+      .login-brand-side,
+      .login-form-side {
+        padding: 1.5rem;
+      }
+      .login-badge-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.45rem;
+        margin-top: 1.25rem;
+        padding-top: 1rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .portal-topbar-inner {
+        padding: 10px 12px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .portal-brand-row {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .portal-status-pill {
+        width: 100%;
+        justify-content: space-between;
+        font-size: 11px !important;
+      }
+
+      .portal-nav-bar {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px !important;
+        width: 100%;
+      }
+
+      .portal-user-chip {
+        grid-column: 1 / -1;
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      .portal-nav-bar .portal-btn {
+        width: 100%;
+        padding: 9px 10px;
+        font-size: 12px;
+      }
+
+      .portal-main-shell {
+        padding: 12px 10px 24px;
+        gap: 12px;
+      }
+
+      .portal-card {
+        border-radius: 16px;
+      }
+
+      .portal-toolbar {
+        padding: 12px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .portal-filter-group {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px !important;
+        width: 100%;
+      }
+
+      .portal-filter-item {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 4px !important;
+      }
+
+      .portal-filter-item .portal-select {
+        width: 100%;
+        font-size: 13px;
+        padding: 8px 10px;
+      }
+
+      .portal-action-group {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px !important;
+        width: 100%;
+      }
+
+      .portal-action-group .portal-btn {
+        width: 100%;
+        padding: 9px 10px;
+      }
+
+      .portal-schedule-head {
+        padding: 12px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .portal-date-nav-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      #activeDateHeading {
+        text-align: center;
+        font-size: 14px !important;
+      }
+
+      .portal-view-switch {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .portal-view-switch .view-mode-btn {
+        width: 100%;
+        padding: 8px 6px;
+        text-align: center;
+      }
+
+      #dailyCourtsGrid {
+        -webkit-overflow-scrolling: touch;
+      }
+
+      #dailyCourtsGrid table {
+        min-width: 600px;
+      }
+
+      #dailyCourtsGrid th:first-child,
+      #dailyCourtsGrid td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background: #fff7ed;
+        min-width: 48px;
+        width: 48px;
+      }
+
+      #dailyCourtsGrid td:first-child {
+        background: #f8fafc;
+      }
+
+      #dailyCourtsGrid .court-col {
+        min-width: 175px;
+      }
+
+      .notif-grid-2,
+      .event-grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      #notificationModal,
+      #eventModal,
+      #editUserModal {
+        padding: 10px !important;
+        align-items: flex-end !important;
+      }
+
+      .notif-modal-card,
+      .event-modal-card {
+        padding: 18px 16px;
+        border-radius: 20px;
+        max-height: 92vh;
+      }
+
+      .notif-actions-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .notif-actions-row > div,
+      .notif-actions-row > button {
+        width: 100%;
+      }
+
+      .notif-actions-row > div > button {
+        flex: 1;
+      }
+
+      .event-modal-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+
+      .event-modal-footer > div {
+        width: 100%;
+        margin-left: 0 !important;
+      }
+
+      .event-modal-footer > div > button,
+      .btn-danger-solid {
+        flex: 1;
+        width: 100%;
+      }
+
+      #liveToastContainer {
+        left: 12px !important;
+        right: 12px !important;
+        bottom: 12px !important;
+        max-width: none !important;
+      }
+
+      input, select, textarea {
+        font-size: 16px !important;
+      }
     }
 
     .fc {
@@ -620,7 +833,7 @@
   <!-- Üst Başlık Çubuğu -->
   <header class="portal-topbar">
     <div class="portal-topbar-inner">
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="portal-brand-row flex flex-wrap items-center gap-3">
         <button type="button" data-tab="calendar" class="nav-tab-brand flex items-center gap-3 text-left cursor-pointer">
           <div class="portal-brand-badge">
             <img src="./esk-logo.png" alt="Eczacıbaşı SK Logo" />
@@ -635,7 +848,7 @@
           </div>
         </button>
 
-        <div style="display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:#fff7ed;border:1px solid #fed7aa;padding:5px 12px;font-size:12px;font-weight:600;color:#9a3412;">
+        <div class="portal-status-pill" style="display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:#fff7ed;border:1px solid #fed7aa;padding:5px 12px;font-size:12px;font-weight:600;color:#9a3412;">
           <span>📍 Kartal Tesisleri: ☀️ 25°C</span>
           <span id="syncStatusBadge" style="padding:2px 8px;border-radius:999px;background:#ffffff;border:1px solid #fdba74;font-size:11px;color:#c2410c;">
             Senkronize bekleniyor
@@ -643,8 +856,8 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 no-print">
-        <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;font-size:12px;">
+      <div class="portal-nav-bar flex flex-wrap items-center gap-2 no-print">
+        <div class="portal-user-chip" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;font-size:12px;">
           <span id="activeUserLabel" style="font-weight:700;color:#0f172a;">Misafir</span>
           <span id="activeRoleLabel" style="padding:2px 7px;border-radius:8px;background:#ea580c;color:#ffffff;font-weight:700;font-size:10px;">-</span>
         </div>
@@ -679,8 +892,8 @@
     <section id="tab-calendar" class="tab-panel space-y-4">
       <!-- Filtre ve Araç Çubuğu -->
       <div class="portal-card portal-toolbar no-print">
-        <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700">
-          <div class="flex items-center gap-2">
+        <div class="portal-filter-group flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700">
+          <div class="portal-filter-item flex items-center gap-2">
             <label for="areaFilterSelect" style="font-weight:700;color:#334155;">Saha / Alan:</label>
             <select id="areaFilterSelect" class="portal-select">
               <option value="all">Tüm Alanlar</option>
@@ -690,7 +903,7 @@
             </select>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="portal-filter-item flex items-center gap-2">
             <label for="teamFilterSelect" style="font-weight:700;color:#334155;">Takım Filtresi:</label>
             <select id="teamFilterSelect" class="portal-select">
               <option value="all">Tüm Takımlar</option>
@@ -700,7 +913,7 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="portal-action-group flex flex-wrap items-center gap-2">
           <button type="button" id="openEventModalBtn" class="portal-btn portal-btn-orange">
             + Yeni Etkinlik
           </button>
@@ -719,7 +932,7 @@
       <!-- Tarih Gezinme & Günlük / Haftalık / Aylık Ana Planlama Kartı -->
       <div class="portal-card overflow-hidden">
         <div class="portal-schedule-head">
-          <div class="flex items-center gap-1.5">
+          <div class="portal-date-nav-row flex items-center gap-1.5">
             <button type="button" id="prevPeriodBtn" class="portal-btn portal-btn-dark">
               &lt;
             </button>
@@ -732,7 +945,7 @@
           </div>
 
           <div id="activeDateHeading" style="font-size:15px;font-weight:800;color:#0f172a;">
-            3 Aralık 2026
+            4 Aralık 2026
           </div>
 
           <div class="portal-view-switch">
@@ -1119,8 +1332,8 @@
       {
         id: 'ev-1',
         title: 'A Takımı Top Antrenmanı',
-        start: '2026-12-03T10:00:00',
-        end: '2026-12-03T12:00:00',
+        start: '2026-12-04T10:00:00',
+        end: '2026-12-04T12:00:00',
         backgroundColor: '#EA580C',
         borderColor: '#EA580C',
         textColor: '#FFFFFF',
@@ -1168,7 +1381,7 @@
     let currentUser = readJson(KEYS.session, null);
     let calendarInstance = null;
     let editingEventId = null;
-    let activeDate = new Date('2026-12-03T08:00:00');
+    let activeDate = new Date('2026-12-04T08:00:00');
     let viewMode = 'daily';
     let selectedArea = 'all';
     let selectedTeam = 'all';
@@ -1883,7 +2096,7 @@
     });
 
     document.getElementById('todayPeriodBtn').addEventListener('click', () => {
-      activeDate = new Date('2026-12-03T08:00:00');
+      activeDate = new Date('2026-12-04T08:00:00');
       renderSchedule();
     });
 
