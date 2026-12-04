@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --ecz-orange: #ea580c;
@@ -245,7 +246,8 @@
 
     #notificationModal,
     #eventModal,
-    #editUserModal {
+    #editUserModal,
+    #excelImportModal {
       position: fixed !important;
       inset: 0 !important;
       z-index: 9998 !important;
@@ -262,7 +264,8 @@
 
     #notificationModal.hidden,
     #eventModal.hidden,
-    #editUserModal.hidden {
+    #editUserModal.hidden,
+    #excelImportModal.hidden {
       display: none !important;
     }
 
@@ -450,6 +453,38 @@
       display: none !important;
     }
 
+    .excel-drop-zone {
+      border: 2px dashed #fdba74;
+      background: #fff7ed;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .excel-drop-zone:hover {
+      background: #ffedd5;
+      border-color: #ea580c;
+    }
+
+    .excel-preview-row {
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .excel-preview-row.has-conflict {
+      border-color: #fdba74;
+      background: #fff7ed;
+    }
+
     @media (max-width: 820px) {
       .login-shell-card {
         grid-template-columns: 1fr;
@@ -615,7 +650,8 @@
 
       #notificationModal,
       #eventModal,
-      #editUserModal {
+      #editUserModal,
+      #excelImportModal {
         padding: 10px !important;
         align-items: flex-end !important;
       }
@@ -716,7 +752,7 @@
     }
 
     @media print {
-      .no-print, #loginOverlay, #eventModal, #editUserModal, #notificationModal, #liveToastContainer {
+      .no-print, #loginOverlay, #eventModal, #editUserModal, #notificationModal, #excelImportModal, #liveToastContainer {
         display: none !important;
       }
       body {
@@ -754,7 +790,7 @@
           </div>
 
           <p style="margin-top:20px;font-size:14px;line-height:1.6;color:#fff7ed;">
-            Antrenman sahası planlaması, maç takvimi, oyuncu sağlık durumları ve scout kayıtları için merkezi kulüp yönetim platformu.
+            Antrenman sahası planlaması, 2026–2027 sezon takvimi, oyuncu sağlık durumları ve scout kayıtları için merkezi kulüp yönetim platformu.
           </p>
         </div>
 
@@ -764,8 +800,8 @@
             <div style="font-size:11px;color:#ffedd5;margin-top:2px;">Ana, Antrenman, Gym</div>
           </div>
           <div class="login-mini-stat">
-            <div style="font-size:12px;font-weight:700;">Canlı Veri</div>
-            <div style="font-size:11px;color:#ffedd5;margin-top:2px;">Supabase Senkron</div>
+            <div style="font-size:12px;font-weight:700;">Excel Aktarım</div>
+            <div style="font-size:11px;color:#ffedd5;margin-top:2px;">2026–2027 Fikstür</div>
           </div>
           <div class="login-mini-stat">
             <div style="font-size:12px;font-weight:700;">Rol Yetkisi</div>
@@ -781,7 +817,7 @@
         </span>
         <h1 style="font-size:24px;font-weight:800;color:#0f172a;margin-top:10px;">Portal Girişi</h1>
         <p style="font-size:12px;color:#64748b;margin-top:4px;">
-          Hesabınızla giriş yapın. Test şifresi: <strong>1234</strong> (<strong>admin</strong>, <strong>ateam_teknik</strong>, <strong>ateam_oyuncu</strong>, <strong>altyapi_teknik</strong>, <strong>altyapi_oyuncu</strong>, <strong>tesis</strong>)
+          Hesabınızla giriş yapın. Test şifresi: <strong>1234</strong>
         </p>
 
         <form id="loginForm" style="margin-top:20px;display:flex;flex-direction:column;gap:14px;">
@@ -935,6 +971,9 @@
         <div class="portal-action-group flex flex-wrap items-center gap-2">
           <button type="button" id="openEventModalBtn" class="portal-btn portal-btn-orange">
             + Yeni Etkinlik
+          </button>
+          <button type="button" id="openExcelModalBtn" class="portal-btn portal-btn-sky">
+            📥 Excel Yükle
           </button>
           <button type="button" id="downloadPdfBtn" class="portal-btn portal-btn-rose">
             📄 PDF İndir
@@ -1112,6 +1151,69 @@
     </section>
   </main>
 
+  <!-- Excel / CSV Sezon Takvimi Yükleme Modalı -->
+  <div id="excelImportModal" class="hidden">
+    <div class="notif-modal-card" style="max-width:740px;">
+      <div class="notif-modal-top">
+        <div>
+          <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">
+            2026–2027 Sezon Programı Aktarımı
+          </span>
+          <h4 style="font-size:18px;font-weight:800;color:#0f172a;margin-top:6px;">
+            Excel / CSV Dosyasından Takvimi Doldur
+          </h4>
+        </div>
+        <button type="button" id="closeExcelModalBtn" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">
+          Kapat
+        </button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;font-size:12px;color:#334155;">
+        <div>
+          <strong>Desteklenen sütunlar:</strong> <code>Başlık</code>, <code>Takım</code>, <code>Saha</code>, <code>Tarih</code> (veya <code>Başlangıç</code> / <code>Bitiş</code>)
+        </div>
+        <button type="button" id="downloadExcelTemplateBtn" class="portal-btn" style="background:#ffffff;color:#0369a1;border:1px solid #7dd3fc;">
+          📄 Örnek Excel Şablonu İndir (.xlsx)
+        </button>
+      </div>
+
+      <label for="excelFileInput" class="excel-drop-zone">
+        <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" style="display:none;" />
+        <div style="font-size:14px;font-weight:800;color:#c2410c;">
+          📂 Bilgisayardan Excel (.xlsx / .xls) veya CSV Dosyası Seçin
+        </div>
+        <div id="excelSelectedFileLabel" style="font-size:12px;color:#64748b;margin-top:4px;">
+          Henüz dosya seçilmedi
+        </div>
+      </label>
+
+      <div id="excelPreviewSummary" class="hidden" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px 14px;">
+        <div id="excelSummaryText" style="font-size:12px;font-weight:700;color:#9a3412;"></div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#7c2d12;cursor:pointer;">
+          <input id="excelIncludeConflictsCheckbox" type="checkbox" style="accent-color:#ea580c;width:15px;height:15px;" />
+          <span>Çakışan satırları da aktar</span>
+        </label>
+      </div>
+
+      <div id="excelPreviewList" style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;"></div>
+
+      <div class="event-modal-footer">
+        <div style="font-size:11px;color:#64748b;">
+          Aktarılan tüm kayıtlar otomatik olarak Supabase ile senkronize edilir.
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+          <button type="button" id="cancelExcelImportBtn"
+            style="border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;color:#334155;font-size:13px;font-weight:700;padding:10px 16px;cursor:pointer;">
+            Vazgeç
+          </button>
+          <button type="button" id="confirmExcelImportBtn" class="portal-btn portal-btn-orange" style="padding:10px 18px;font-size:13px;">
+            + Takvime Aktar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Etkinlik Ekleme & Düzenleme Modalı -->
   <div id="eventModal" class="hidden">
     <div class="event-modal-card">
@@ -1131,7 +1233,7 @@
 
       <form id="eventForm" style="display:flex;flex-direction:column;gap:12px;">
         <div>
-          <label for="eventTitleInput" class="event-field-label">Etkinlik / Antrenman Başlığı</label>
+          <label for="eventTitleInput" class="event-field-label">Etkinlik / Maç / Antrenman Başlığı</label>
           <input id="eventTitleInput" type="text" required placeholder="Örn: A Takımı Top Antrenmanı"
             class="event-field-control" />
         </div>
@@ -1447,6 +1549,7 @@
     let viewMode = 'daily';
     let selectedArea = 'all';
     let selectedTeam = 'all';
+    let parsedExcelRows = [];
 
     function getRole() {
       return normalizeRole(currentUser?.userRole);
@@ -1677,6 +1780,7 @@
 
       const canSched = canManageSchedule();
       document.getElementById('openEventModalBtn')?.classList.toggle('hidden', !canSched);
+      document.getElementById('openExcelModalBtn')?.classList.toggle('hidden', !canSched);
       document.getElementById('deleteEventBtn')?.classList.toggle('hidden', !canSched);
       document.getElementById('addPlayerForm')?.classList.toggle('hidden', !canEditPlayers());
       document.getElementById('scoutForm')?.classList.toggle('hidden', !canEditScout());
@@ -2202,6 +2306,182 @@
       }
     }
 
+    /* Excel / CSV Sezon Programı Ayrıştırıcı & İçe Aktarıcı */
+    function normalizeCourtValue(raw) {
+      const v = String(raw || '').toLowerCase();
+      if (v.includes('training') || v.includes('antrenman')) return 'training-court';
+      if (v.includes('fitness') || v.includes('gym') || v.includes('kondisyon')) return 'fitness-gym';
+      return 'main-court';
+    }
+
+    function normalizeTeamValue(raw) {
+      const locked = getLockedTeamForRole();
+      if (locked) return locked;
+      const v = String(raw || '').toLowerCase();
+      if (v.includes('altyap') || v.includes('youth') || v.includes('genç')) return 'altyapi';
+      return 'a-takimi';
+    }
+
+    function parseDatePart(rawDate) {
+      if (rawDate instanceof Date && !Number.isNaN(rawDate.getTime())) {
+        const y = rawDate.getFullYear();
+        const m = String(rawDate.getMonth() + 1).padStart(2, '0');
+        const d = String(rawDate.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      if (typeof rawDate === 'number' && window.XLSX) {
+        const parsed = XLSX.SSF.parse_date_code(rawDate);
+        if (parsed && parsed.y && parsed.m && parsed.d) {
+          return `${parsed.y}-${String(parsed.m).padStart(2, '0')}-${String(parsed.d).padStart(2, '0')}`;
+        }
+      }
+      const str = String(rawDate || '').trim();
+      const isoMatch = str.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+      }
+      const trMatch = str.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+      if (trMatch) {
+        return `${trMatch[3]}-${trMatch[2].padStart(2, '0')}-${trMatch[1].padStart(2, '0')}`;
+      }
+      return '';
+    }
+
+    function parseTimePart(rawTime, fallback = '10:00') {
+      if (rawTime instanceof Date && !Number.isNaN(rawTime.getTime())) {
+        return `${String(rawTime.getHours()).padStart(2, '0')}:${String(rawTime.getMinutes()).padStart(2, '0')}`;
+      }
+      if (typeof rawTime === 'number' && rawTime >= 0 && rawTime < 1) {
+        const totalMinutes = Math.round(rawTime * 24 * 60);
+        const h = Math.floor(totalMinutes / 60);
+        const m = totalMinutes % 60;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+      const str = String(rawTime || '').trim();
+      const timeMatch = str.match(/(\d{1,2}):(\d{2})/);
+      if (timeMatch) {
+        return `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}`;
+      }
+      return fallback;
+    }
+
+    function parseExcelRecordRow(rowObj) {
+      const entries = Object.entries(rowObj || {});
+      const findVal = (keywords) => {
+        for (const [k, v] of entries) {
+          const kl = k.toLowerCase().trim();
+          if (keywords.some(kw => kl.includes(kw))) return v;
+        }
+        return '';
+      };
+
+      const title = String(findVal(['başlık', 'baslik', 'etkinlik', 'maç', 'mac', 'title', 'program', 'açıklama']) || '').trim();
+      if (!title) return null;
+
+      const courtRaw = findVal(['saha', 'alan', 'court', 'salon']);
+      const teamRaw = findVal(['takım', 'takim', 'team', 'kategori']);
+      const startRaw = findVal(['başlangıç', 'baslangic', 'start']);
+      const endRaw = findVal(['bitiş', 'bitis', 'end']);
+      const dateRaw = findVal(['tarih', 'date', 'gün', 'gun']);
+
+      let startIso = '';
+      let endIso = '';
+
+      if (startRaw && parseDatePart(startRaw)) {
+        const dPart = parseDatePart(startRaw);
+        const tPart = parseTimePart(startRaw, '10:00');
+        startIso = `${dPart}T${tPart}:00`;
+
+        if (endRaw) {
+          const endDatePart = parseDatePart(endRaw) || dPart;
+          const endTimePart = parseTimePart(endRaw, '');
+          if (endTimePart) {
+            endIso = `${endDatePart}T${endTimePart}:00`;
+          }
+        }
+      } else if (dateRaw && parseDatePart(dateRaw)) {
+        const dPart = parseDatePart(dateRaw);
+        const sTime = parseTimePart(startRaw, '10:00');
+        startIso = `${dPart}T${sTime}:00`;
+        if (endRaw) {
+          const eTime = parseTimePart(endRaw, '');
+          if (eTime) endIso = `${dPart}T${eTime}:00`;
+        }
+      }
+
+      if (!startIso) return null;
+      if (!endIso || new Date(endIso) <= new Date(startIso)) {
+        const sDate = new Date(startIso);
+        const eDate = new Date(sDate.getTime() + 2 * 60 * 60 * 1000);
+        endIso = `${toDatetimeLocalValue(eDate)}:00`;
+      }
+
+      const court = normalizeCourtValue(courtRaw);
+      const team = normalizeTeamValue(teamRaw);
+      const conflicts = findConflictingEvents(startIso, endIso, court, null);
+
+      return {
+        title,
+        start: startIso,
+        end: endIso,
+        court,
+        team,
+        hasConflict: conflicts.length > 0
+      };
+    }
+
+    function renderExcelPreview() {
+      const summaryBox = document.getElementById('excelPreviewSummary');
+      const summaryText = document.getElementById('excelSummaryText');
+      const listEl = document.getElementById('excelPreviewList');
+      if (!summaryBox || !summaryText || !listEl) return;
+
+      if (parsedExcelRows.length === 0) {
+        summaryBox.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      const conflictCount = parsedExcelRows.filter(r => r.hasConflict).length;
+      summaryBox.classList.remove('hidden');
+      summaryText.textContent = `${parsedExcelRows.length} geçerli kayıt bulundu${conflictCount > 0 ? ` (${conflictCount} çakışmalı)` : ''}.`;
+
+      listEl.innerHTML = parsedExcelRows.slice(0, 60).map(r => {
+        const dt = new Date(r.start).toLocaleString('tr-TR', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        const endT = new Date(r.end).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="excel-preview-row ${r.hasConflict ? 'has-conflict' : ''}">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;color:#0f172a;">${r.title}</div>
+              <div style="font-size:11px;color:#64748b;margin-top:2px;">
+                📅 ${dt} - ${endT} • ${COURT_LABELS[r.court] || r.court} • ${r.team === 'altyapi' ? 'Altyapı' : 'A Takımı'}
+              </div>
+            </div>
+            ${r.hasConflict ? `<span style="font-size:11px;font-weight:800;color:#c2410c;">⚠️ Çakışma</span>` : `<span style="font-size:11px;font-weight:800;color:#059669;">✓ Hazır</span>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    const excelImportModal = document.getElementById('excelImportModal');
+
+    function closeExcelModal() {
+      excelImportModal?.classList.add('hidden');
+      excelImportModal?.classList.remove('flex');
+      parsedExcelRows = [];
+      const inputEl = document.getElementById('excelFileInput');
+      if (inputEl) inputEl.value = '';
+      const lbl = document.getElementById('excelSelectedFileLabel');
+      if (lbl) lbl.textContent = 'Henüz dosya seçilmedi';
+      renderExcelPreview();
+    }
+
     function refreshAll() {
       renderSchedule();
       renderPlayersTable();
@@ -2295,6 +2575,144 @@
       const start = new Date(activeDate);
       start.setHours(9, 0, 0, 0);
       openEventModalWithRange(start, new Date(start.getTime() + 60 * 60 * 1000));
+    });
+
+    document.getElementById('openExcelModalBtn')?.addEventListener('click', () => {
+      if (!canManageSchedule()) return;
+      excelImportModal?.classList.remove('hidden');
+      excelImportModal?.classList.add('flex');
+    });
+
+    document.getElementById('closeExcelModalBtn')?.addEventListener('click', closeExcelModal);
+    document.getElementById('cancelExcelImportBtn')?.addEventListener('click', closeExcelModal);
+
+    document.getElementById('downloadExcelTemplateBtn')?.addEventListener('click', () => {
+      const sampleRows = [
+        {
+          'Başlık': 'A Takımı Top Antrenmanı',
+          'Takım': 'A Takımı',
+          'Saha': 'Ana Saha',
+          'Tarih': '05.12.2026',
+          'Başlangıç': '10:00',
+          'Bitiş': '12:00'
+        },
+        {
+          'Başlık': '🏆 [TVF] Eczacıbaşı Dynavit vs VakıfBank',
+          'Takım': 'A Takımı',
+          'Saha': 'Ana Saha',
+          'Tarih': '06.12.2026',
+          'Başlangıç': '17:00',
+          'Bitiş': '19:00'
+        },
+        {
+          'Başlık': 'Altyapı Gelişim Antrenmanı',
+          'Takım': 'Altyapı',
+          'Saha': 'Antrenman',
+          'Tarih': '06.12.2026',
+          'Başlangıç': '14:00',
+          'Bitiş': '16:00'
+        }
+      ];
+
+      if (window.XLSX) {
+        const ws = XLSX.utils.json_to_sheet(sampleRows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '2026-2027_Program');
+        XLSX.writeFile(wb, 'eczacibasi-2026-2027-sablon.xlsx');
+      } else {
+        const csv = 'Başlık;Takım;Saha;Tarih;Başlangıç;Bitiş\nA Takımı Top Antrenmanı;A Takımı;Ana Saha;05.12.2026;10:00;12:00\n';
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'eczacibasi-2026-2027-sablon.csv';
+        a.click();
+      }
+    });
+
+    document.getElementById('excelFileInput')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const lbl = document.getElementById('excelSelectedFileLabel');
+      if (lbl) lbl.textContent = `Seçilen dosya: ${file.name}`;
+
+      try {
+        const buffer = await file.arrayBuffer();
+        if (!window.XLSX) {
+          alert('Excel okuyucu modülü yüklenemedi. Lütfen internet bağlantınızı kontrol edip sayfayı yenileyin.');
+          return;
+        }
+        const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+        parsedExcelRows = rawRows
+          .map(parseExcelRecordRow)
+          .filter(Boolean);
+
+        if (parsedExcelRows.length === 0) {
+          alert('Dosyada uygun formatta satır bulunamadı. Başlık, Tarih ve Başlangıç/Bitiş sütunlarını kontrol edin.');
+        }
+        renderExcelPreview();
+      } catch (err) {
+        console.error('Excel okuma hatası:', err);
+        alert('Dosya okunurken hata oluştu. Lütfen geçerli bir .xlsx, .xls veya .csv dosyası seçin.');
+      }
+    });
+
+    document.getElementById('confirmExcelImportBtn')?.addEventListener('click', async () => {
+      if (!canManageSchedule()) return;
+      if (parsedExcelRows.length === 0) {
+        alert('Önce geçerli bir Excel veya CSV dosyası seçin.');
+        return;
+      }
+
+      const includeConflicts = Boolean(document.getElementById('excelIncludeConflictsCheckbox')?.checked);
+      let addedCount = 0;
+      let skippedCount = 0;
+      let firstDate = null;
+
+      for (let i = 0; i < parsedExcelRows.length; i++) {
+        const row = parsedExcelRows[i];
+        if (row.hasConflict && !includeConflicts) {
+          skippedCount += 1;
+          continue;
+        }
+
+        const newEv = {
+          id: `ev-xl-${Date.now()}-${i}`,
+          title: row.title,
+          start: row.start,
+          end: row.end,
+          backgroundColor: '#EA580C',
+          borderColor: '#EA580C',
+          textColor: '#FFFFFF',
+          extendedProps: { court: row.court, team: row.team, category: 'schedule' }
+        };
+
+        eventsList.push(newEv);
+        await upsertEventSupabase(newEv);
+        if (!firstDate) firstDate = new Date(row.start);
+        addedCount += 1;
+      }
+
+      if (addedCount > 0) {
+        writeJson(KEYS.events, eventsList);
+        if (firstDate && !Number.isNaN(firstDate.getTime())) {
+          activeDate = firstDate;
+        }
+        renderSchedule();
+        addNotificationItem(
+          'Tüm Kadro',
+          'Normal',
+          `Excel programından ${addedCount} etkinlik takvime aktarıldı${skippedCount > 0 ? ` (${skippedCount} çakışan satır atlandı)` : ''}.`,
+          true
+        );
+      } else {
+        alert('Aktarılacak yeni satır bulunamadı (çakışan satırları da eklemek için ilgili kutuyu işaretleyebilirsiniz).');
+      }
+
+      closeExcelModal();
     });
 
     document.getElementById('closeEventModalBtn').addEventListener('click', closeEventModal);
