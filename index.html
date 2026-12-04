@@ -1452,6 +1452,23 @@
       return normalizeRole(currentUser?.userRole);
     }
 
+    function getMenuPermissionsForRole(role) {
+      switch (role) {
+        case 'ADMIN':
+          return { calendar: true, players: true, scout: true, notifications: true, users: true };
+        case 'A_TEAM_STAFF':
+        case 'YOUTH_STAFF':
+          return { calendar: true, players: true, scout: true, notifications: true, users: false };
+        case 'A_TEAM_PLAYER':
+        case 'YOUTH_PLAYER':
+          return { calendar: true, players: true, scout: true, notifications: true, users: false };
+        case 'FACILITY_STAFF':
+          return { calendar: true, players: false, scout: false, notifications: false, users: false };
+        default:
+          return { calendar: true, players: false, scout: false, notifications: true, users: false };
+      }
+    }
+
     function isAdminRole() {
       return getRole() === 'ADMIN';
     }
@@ -1462,8 +1479,7 @@
     }
 
     function canAccessPlayersTab() {
-      const r = getRole();
-      return ['ADMIN', 'A_TEAM_STAFF', 'A_TEAM_PLAYER', 'YOUTH_STAFF', 'YOUTH_PLAYER'].includes(r);
+      return Boolean(getMenuPermissionsForRole(getRole()).players);
     }
 
     function canEditPlayers() {
@@ -1472,8 +1488,7 @@
     }
 
     function canAccessScoutTab() {
-      const r = getRole();
-      return ['ADMIN', 'A_TEAM_STAFF', 'A_TEAM_PLAYER', 'YOUTH_STAFF', 'YOUTH_PLAYER'].includes(r);
+      return Boolean(getMenuPermissionsForRole(getRole()).scout);
     }
 
     function canEditScout() {
@@ -1649,25 +1664,24 @@
 
       overlay.classList.add('hidden');
       const role = getRole();
+      const menuPerms = getMenuPermissionsForRole(role);
+
       activeUserLabel.textContent = currentUser.name || currentUser.username;
       activeRoleLabel.textContent = ROLE_LABELS[role] || role;
 
-      const isAdmin = isAdminRole();
+      document.getElementById('navCalendarBtn')?.classList.toggle('hidden', !menuPerms.calendar);
+      document.getElementById('navPlayersBtn')?.classList.toggle('hidden', !menuPerms.players);
+      document.getElementById('navScoutBtn')?.classList.toggle('hidden', !menuPerms.scout);
+      document.getElementById('notifyBtn')?.classList.toggle('hidden', !menuPerms.notifications);
+      document.getElementById('navUsersBtn')?.classList.toggle('hidden', !menuPerms.users);
+
       const canSched = canManageSchedule();
-      const showPlayers = canAccessPlayersTab();
-      const showScout = canAccessScoutTab();
-      const canNotifPost = canPostNotifications();
-
-      document.getElementById('navUsersBtn')?.classList.toggle('hidden', !isAdmin);
-      document.getElementById('navPlayersBtn')?.classList.toggle('hidden', !showPlayers);
-      document.getElementById('navScoutBtn')?.classList.toggle('hidden', !showScout);
-
       document.getElementById('openEventModalBtn')?.classList.toggle('hidden', !canSched);
       document.getElementById('deleteEventBtn')?.classList.toggle('hidden', !canSched);
       document.getElementById('addPlayerForm')?.classList.toggle('hidden', !canEditPlayers());
       document.getElementById('scoutForm')?.classList.toggle('hidden', !canEditScout());
-      document.getElementById('notificationForm')?.classList.toggle('hidden', !canNotifPost);
-      document.getElementById('clearNotificationsBtn')?.classList.toggle('hidden', !canNotifPost);
+      document.getElementById('notificationForm')?.classList.toggle('hidden', !canPostNotifications());
+      document.getElementById('clearNotificationsBtn')?.classList.toggle('hidden', !canPostNotifications());
 
       const lockedTeam = getLockedTeamForRole();
       const teamSelect = document.getElementById('teamFilterSelect');
@@ -1681,15 +1695,13 @@
         teamSelect.disabled = false;
       }
 
-      if (!isAdmin && !document.getElementById('tab-users').classList.contains('hidden')) {
-        switchTab('calendar');
-      }
-      if (!showPlayers && !document.getElementById('tab-players').classList.contains('hidden')) {
-        switchTab('calendar');
-      }
-      if (!showScout && !document.getElementById('tab-scout').classList.contains('hidden')) {
-        switchTab('calendar');
-      }
+      const activeSection = Array.from(document.querySelectorAll('.tab-panel'))
+        .find(el => !el.classList.contains('hidden'));
+      const currentTabId = activeSection ? activeSection.id.replace('tab-', '') : 'calendar';
+
+      if (currentTabId === 'users' && !menuPerms.users) switchTab('calendar');
+      if (currentTabId === 'players' && !menuPerms.players) switchTab('calendar');
+      if (currentTabId === 'scout' && !menuPerms.scout) switchTab('calendar');
     }
 
     async function attemptLogin(username, password) {
@@ -1713,9 +1725,10 @@
     }
 
     function switchTab(tabName) {
-      if (tabName === 'users' && !isAdminRole()) tabName = 'calendar';
-      if (tabName === 'players' && !canAccessPlayersTab()) tabName = 'calendar';
-      if (tabName === 'scout' && !canAccessScoutTab()) tabName = 'calendar';
+      const perms = getMenuPermissionsForRole(getRole());
+      if (tabName === 'users' && !perms.users) tabName = 'calendar';
+      if (tabName === 'players' && !perms.players) tabName = 'calendar';
+      if (tabName === 'scout' && !perms.scout) tabName = 'calendar';
 
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tabName)?.classList.remove('hidden');
