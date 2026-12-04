@@ -301,6 +301,10 @@
       gap: 12px;
     }
 
+    .notif-form-box.hidden {
+      display: none !important;
+    }
+
     .notif-grid-2,
     .event-grid-2 {
       display: grid;
@@ -446,7 +450,6 @@
       display: none !important;
     }
 
-    /* Mobil & Tablet Duyarlı Düzenlemeler */
     @media (max-width: 820px) {
       .login-shell-card {
         grid-template-columns: 1fr;
@@ -766,7 +769,7 @@
           </div>
           <div class="login-mini-stat">
             <div style="font-size:12px;font-weight:700;">Rol Yetkisi</div>
-            <div style="font-size:11px;color:#ffedd5;margin-top:2px;">Admin &amp; Oyuncu</div>
+            <div style="font-size:11px;color:#ffedd5;margin-top:2px;">5 Yetki Seviyesi</div>
           </div>
         </div>
       </div>
@@ -778,7 +781,7 @@
         </span>
         <h1 style="font-size:24px;font-weight:800;color:#0f172a;margin-top:10px;">Portal Girişi</h1>
         <p style="font-size:12px;color:#64748b;margin-top:4px;">
-          Hesabınızla giriş yapın. Test: <strong>admin</strong> / <strong>1234</strong> veya <strong>oyuncu</strong> / <strong>1234</strong>
+          Hesabınızla giriş yapın. Test şifresi: <strong>1234</strong> (<strong>admin</strong>, <strong>ateam_teknik</strong>, <strong>ateam_oyuncu</strong>, <strong>altyapi_teknik</strong>, <strong>altyapi_oyuncu</strong>, <strong>tesis</strong>)
         </p>
 
         <form id="loginForm" style="margin-top:20px;display:flex;flex-direction:column;gap:14px;">
@@ -788,7 +791,7 @@
             </label>
             <input id="loginUsername" type="text" required autocomplete="username"
               style="width:100%;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;padding:10px 14px;font-size:14px;color:#0f172a;outline:none;"
-              placeholder="admin veya oyuncu" />
+              placeholder="kullanıcı adı" />
           </div>
 
           <div>
@@ -810,18 +813,34 @@
           </button>
         </form>
 
-        <div style="margin-top:20px;padding-top:16px;border-top:1px solid #e2e8f0;">
-          <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;text-align:center;margin-bottom:10px;">
-            Hızlı Test Girişi
+        <div style="margin-top:18px;padding-top:14px;border-top:1px solid #e2e8f0;">
+          <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;text-align:center;margin-bottom:8px;">
+            Hızlı Test Girişi (Şifre: 1234)
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <button type="button" id="quickLoginAdmin"
-              style="border-radius:10px;background:#ea580c;color:#ffffff;font-size:12px;font-weight:600;padding:10px;border:none;cursor:pointer;">
-              Hızlı Giriş: ADMIN
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+            <button type="button" data-quick-user="admin"
+              style="border-radius:10px;background:#ea580c;color:#ffffff;font-size:11px;font-weight:700;padding:8px;border:none;cursor:pointer;">
+              ADMIN
             </button>
-            <button type="button" id="quickLoginPlayer"
-              style="border-radius:10px;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;font-size:12px;font-weight:600;padding:10px;cursor:pointer;">
-              Hızlı Giriş: OYUNCU
+            <button type="button" data-quick-user="ateam_teknik"
+              style="border-radius:10px;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;font-size:11px;font-weight:700;padding:8px;cursor:pointer;">
+              A Takımı Teknik Ekibi
+            </button>
+            <button type="button" data-quick-user="ateam_oyuncu"
+              style="border-radius:10px;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;font-size:11px;font-weight:700;padding:8px;cursor:pointer;">
+              A Takımı Oyuncuları
+            </button>
+            <button type="button" data-quick-user="altyapi_teknik"
+              style="border-radius:10px;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;font-size:11px;font-weight:700;padding:8px;cursor:pointer;">
+              Altyapı Teknik Ekibi
+            </button>
+            <button type="button" data-quick-user="altyapi_oyuncu"
+              style="border-radius:10px;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;font-size:11px;font-weight:700;padding:8px;cursor:pointer;">
+              Altyapı Oyuncuları
+            </button>
+            <button type="button" data-quick-user="tesis"
+              style="border-radius:10px;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;font-size:11px;font-weight:700;padding:8px;cursor:pointer;">
+              Tesis Personeli
             </button>
           </div>
         </div>
@@ -862,13 +881,13 @@
           <span id="activeRoleLabel" style="padding:2px 7px;border-radius:8px;background:#ea580c;color:#ffffff;font-weight:700;font-size:10px;">-</span>
         </div>
 
-        <button type="button" data-tab="calendar" class="nav-tab portal-btn portal-btn-orange">
+        <button type="button" data-tab="calendar" id="navCalendarBtn" class="nav-tab portal-btn portal-btn-orange">
           📅 Takvim
         </button>
-        <button type="button" data-tab="players" class="nav-tab portal-btn portal-btn-rose">
+        <button type="button" data-tab="players" id="navPlayersBtn" class="nav-tab portal-btn portal-btn-rose">
           🚑 Sağlık Sayfası
         </button>
-        <button type="button" data-tab="scout" class="nav-tab portal-btn portal-btn-indigo">
+        <button type="button" data-tab="scout" id="navScoutBtn" class="nav-tab portal-btn portal-btn-indigo">
           📊 İstatistik &amp; Scout
         </button>
         <button type="button" id="notifyBtn" class="portal-btn portal-btn-emerald">
@@ -903,7 +922,7 @@
             </select>
           </div>
 
-          <div class="portal-filter-item flex items-center gap-2">
+          <div class="portal-filter-item flex items-center gap-2" id="teamFilterWrapper">
             <label for="teamFilterSelect" style="font-weight:700;color:#334155;">Takım Filtresi:</label>
             <select id="teamFilterSelect" class="portal-select">
               <option value="all">Tüm Takımlar</option>
@@ -1056,16 +1075,20 @@
     <section id="tab-users" class="tab-panel hidden space-y-4">
       <div class="portal-card p-4">
         <h3 style="font-size:18px;font-weight:800;color:#0f172a;">Kullanıcı ve Rol Yönetimi</h3>
-        <p style="font-size:12px;color:#64748b;margin-top:4px;">Kullanıcı ekleyin, şifre belirleyin, yetki verin ve mevcut hesapları düzenleyin veya silin.</p>
+        <p style="font-size:12px;color:#64748b;margin-top:4px;">Kullanıcı ekleyin, şifre belirleyin, 5 yetki grubundan birini atayın ve mevcut hesapları düzenleyin veya silin.</p>
       </div>
 
       <form id="addUserForm" class="portal-card p-4 grid grid-cols-1 sm:grid-cols-5 gap-3">
         <input id="newUserName" type="text" required placeholder="Ad Soyad" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
-        <input id="newUserUsername" type="text" required placeholder="Kullanıcı Adı (ör. sametsancak)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
+        <input id="newUserUsername" type="text" required placeholder="Kullanıcı Adı (ör. ahmet)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
         <input id="newUserPass" type="password" required placeholder="Şifre (ör. 1234)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
         <select id="newUserRole" class="portal-select" style="background:#ffffff;padding:10px 12px;">
           <option value="ADMIN">ADMIN</option>
-          <option value="A_TEAM_PLAYER">A_TEAM_PLAYER</option>
+          <option value="A_TEAM_STAFF">A Takımı Teknik Ekibi</option>
+          <option value="A_TEAM_PLAYER">A Takımı Oyuncuları</option>
+          <option value="YOUTH_STAFF">Altyapı Teknik Ekibi</option>
+          <option value="YOUTH_PLAYER">Altyapı Oyuncuları</option>
+          <option value="FACILITY_STAFF">Tesis Personeli</option>
         </select>
         <button type="submit" class="portal-btn portal-btn-orange justify-center">
           Kullanıcı Ekle
@@ -1203,8 +1226,12 @@
         <div>
           <label for="editUserRole" class="event-field-label">Yetki / Rol</label>
           <select id="editUserRole" class="event-field-control">
-            <option value="ADMIN">ADMIN (Tam Yönetim Yetkisi)</option>
-            <option value="A_TEAM_PLAYER">A_TEAM_PLAYER (Salt Okunur / Oyuncu)</option>
+            <option value="ADMIN">ADMIN</option>
+            <option value="A_TEAM_STAFF">A Takımı Teknik Ekibi</option>
+            <option value="A_TEAM_PLAYER">A Takımı Oyuncuları</option>
+            <option value="YOUTH_STAFF">Altyapı Teknik Ekibi</option>
+            <option value="YOUTH_PLAYER">Altyapı Oyuncuları</option>
+            <option value="FACILITY_STAFF">Tesis Personeli</option>
           </select>
         </div>
         <div class="event-modal-footer" style="justify-content:flex-end;">
@@ -1247,6 +1274,7 @@
               <option value="A Takımı">A Takımı</option>
               <option value="Altyapı">Altyapı</option>
               <option value="Teknik & Sağlık Ekibi">Teknik &amp; Sağlık Ekibi</option>
+              <option value="Tesis Personeli">Tesis Personeli</option>
             </select>
           </div>
           <div>
@@ -1309,13 +1337,24 @@
     window.sb = sb;
 
     const KEYS = {
-      users: 'ecz_portal_users_v1',
+      users: 'ecz_portal_users_v2',
       events: 'ecz_portal_events_v1',
       players: 'ecz_portal_players_v1',
       scout: 'ecz_portal_scout_v1',
       notifications: 'ecz_portal_notifications_v1',
-      session: 'ecz_portal_session_v1'
+      session: 'ecz_portal_session_v2'
     };
+
+    const ROLE_LABELS = {
+      ADMIN: 'ADMIN',
+      A_TEAM_STAFF: 'A Takımı Teknik Ekibi',
+      A_TEAM_PLAYER: 'A Takımı Oyuncuları',
+      YOUTH_STAFF: 'Altyapı Teknik Ekibi',
+      YOUTH_PLAYER: 'Altyapı Oyuncuları',
+      FACILITY_STAFF: 'Tesis Personeli'
+    };
+
+    const VALID_ROLES = Object.keys(ROLE_LABELS);
 
     const COURT_LABELS = {
       'main-court': 'Main Court / Ana Saha',
@@ -1325,7 +1364,11 @@
 
     const defaultUsers = [
       { id: 'u-1', username: 'admin', pass: '1234', name: 'BT Yöneticisi', userRole: 'ADMIN' },
-      { id: 'u-2', username: 'oyuncu', pass: '1234', name: 'A Takımı Oyuncusu', userRole: 'A_TEAM_PLAYER' }
+      { id: 'u-2', username: 'ateam_teknik', pass: '1234', name: 'A Takımı Teknik Sorumlusu', userRole: 'A_TEAM_STAFF' },
+      { id: 'u-3', username: 'ateam_oyuncu', pass: '1234', name: 'A Takımı Oyuncusu', userRole: 'A_TEAM_PLAYER' },
+      { id: 'u-4', username: 'altyapi_teknik', pass: '1234', name: 'Altyapı Teknik Sorumlusu', userRole: 'YOUTH_STAFF' },
+      { id: 'u-5', username: 'altyapi_oyuncu', pass: '1234', name: 'Altyapı Oyuncusu', userRole: 'YOUTH_PLAYER' },
+      { id: 'u-6', username: 'tesis', pass: '1234', name: 'Tesis Operasyon Sorumlusu', userRole: 'FACILITY_STAFF' }
     ];
 
     const defaultEvents = [
@@ -1338,19 +1381,34 @@
         borderColor: '#EA580C',
         textColor: '#FFFFFF',
         extendedProps: { team: 'a-takimi', court: 'main-court', category: 'training' }
+      },
+      {
+        id: 'ev-2',
+        title: 'Altyapı Gelişim Antrenmanı',
+        start: '2026-12-04T14:00:00',
+        end: '2026-12-04T16:00:00',
+        backgroundColor: '#EA580C',
+        borderColor: '#EA580C',
+        textColor: '#FFFFFF',
+        extendedProps: { team: 'altyapi', court: 'training-court', category: 'training' }
       }
     ];
 
     const defaultNotifications = [
       {
         id: 'n-1',
-        target: 'A Takımı',
+        target: 'Tüm Kadro',
         priority: 'Normal',
         message: 'Kartal Tesisleri günlük saha ve antrenman programı yayında.',
         createdAt: 'Bugün • 09:00',
         read: false
       }
     ];
+
+    function normalizeRole(roleVal) {
+      const r = String(roleVal || '').trim().toUpperCase();
+      return VALID_ROLES.includes(r) ? r : 'A_TEAM_PLAYER';
+    }
 
     function readJson(key, fallback) {
       try {
@@ -1369,7 +1427,7 @@
       }
     }
 
-    let usersList = readJson(KEYS.users, defaultUsers);
+    let usersList = readJson(KEYS.users, defaultUsers).map(u => ({ ...u, userRole: normalizeRole(u.userRole) }));
     let eventsList = readJson(KEYS.events, defaultEvents);
     let playersList = readJson(KEYS.players, [
       { id: 'p-1', name: 'Hande Baladın', position: 'Smaçör', status: 'Hazır' }
@@ -1379,6 +1437,10 @@
     });
     let notificationsList = readJson(KEYS.notifications, defaultNotifications);
     let currentUser = readJson(KEYS.session, null);
+    if (currentUser) {
+      currentUser = { ...currentUser, userRole: normalizeRole(currentUser.userRole) };
+    }
+
     let calendarInstance = null;
     let editingEventId = null;
     let activeDate = new Date('2026-12-04T08:00:00');
@@ -1386,8 +1448,49 @@
     let selectedArea = 'all';
     let selectedTeam = 'all';
 
-    function canManagePortal() {
-      return currentUser?.userRole === 'ADMIN';
+    function getRole() {
+      return normalizeRole(currentUser?.userRole);
+    }
+
+    function isAdminRole() {
+      return getRole() === 'ADMIN';
+    }
+
+    function canManageSchedule() {
+      const r = getRole();
+      return ['ADMIN', 'A_TEAM_STAFF', 'YOUTH_STAFF', 'FACILITY_STAFF'].includes(r);
+    }
+
+    function canAccessPlayersTab() {
+      const r = getRole();
+      return ['ADMIN', 'A_TEAM_STAFF', 'A_TEAM_PLAYER', 'YOUTH_STAFF', 'YOUTH_PLAYER'].includes(r);
+    }
+
+    function canEditPlayers() {
+      const r = getRole();
+      return ['ADMIN', 'A_TEAM_STAFF', 'YOUTH_STAFF'].includes(r);
+    }
+
+    function canAccessScoutTab() {
+      const r = getRole();
+      return ['ADMIN', 'A_TEAM_STAFF', 'A_TEAM_PLAYER', 'YOUTH_STAFF', 'YOUTH_PLAYER'].includes(r);
+    }
+
+    function canEditScout() {
+      const r = getRole();
+      return ['ADMIN', 'A_TEAM_STAFF', 'YOUTH_STAFF'].includes(r);
+    }
+
+    function canPostNotifications() {
+      const r = getRole();
+      return ['ADMIN', 'A_TEAM_STAFF', 'YOUTH_STAFF', 'FACILITY_STAFF'].includes(r);
+    }
+
+    function getLockedTeamForRole() {
+      const r = getRole();
+      if (r === 'A_TEAM_STAFF' || r === 'A_TEAM_PLAYER') return 'a-takimi';
+      if (r === 'YOUTH_STAFF' || r === 'YOUTH_PLAYER') return 'altyapi';
+      return null;
     }
 
     function setSyncBadge(text, ok = true) {
@@ -1426,7 +1529,7 @@
         sb.from('scout_records').select('*')
       ]);
 
-      if (!evRes.error && Array.isArray(evRes.data)) {
+      if (!evRes.error && Array.isArray(evRes.data) && evRes.data.length > 0) {
         eventsList = evRes.data.map(row => ({
           id: row.id,
           title: row.title,
@@ -1446,17 +1549,17 @@
           username: u.username,
           pass: u.password,
           name: u.full_name,
-          userRole: u.role === 'ADMIN' ? 'ADMIN' : 'A_TEAM_PLAYER'
+          userRole: normalizeRole(u.role)
         }));
         writeJson(KEYS.users, usersList);
       }
 
-      if (!plRes.error && Array.isArray(plRes.data)) {
+      if (!plRes.error && Array.isArray(plRes.data) && plRes.data.length > 0) {
         playersList = plRes.data;
         writeJson(KEYS.players, playersList);
       }
 
-      if (!scRes.error && Array.isArray(scRes.data)) {
+      if (!scRes.error && Array.isArray(scRes.data) && scRes.data.length > 0) {
         const map = {};
         scRes.data.forEach(s => { map[s.event_id] = { score: s.score || '' }; });
         scoutRecords = map;
@@ -1471,7 +1574,7 @@
         username: userObj.username,
         password: String(userObj.pass || '1234'),
         full_name: userObj.name || userObj.username,
-        role: userObj.userRole === 'ADMIN' ? 'ADMIN' : 'A_TEAM_PLAYER',
+        role: normalizeRole(userObj.userRole),
         allowed_team: 'a-takimi'
       }, { onConflict: 'id' });
       if (error) console.error('Supabase kullanıcı kayıt hatası:', error.message);
@@ -1534,7 +1637,6 @@
       const overlay = document.getElementById('loginOverlay');
       const activeUserLabel = document.getElementById('activeUserLabel');
       const activeRoleLabel = document.getElementById('activeRoleLabel');
-      const navUsersBtn = document.getElementById('navUsersBtn');
 
       if (!currentUser) {
         overlay.classList.remove('hidden');
@@ -1542,17 +1644,46 @@
       }
 
       overlay.classList.add('hidden');
+      const role = getRole();
       activeUserLabel.textContent = currentUser.name || currentUser.username;
-      activeRoleLabel.textContent = currentUser.userRole;
+      activeRoleLabel.textContent = ROLE_LABELS[role] || role;
 
-      const isAdmin = canManagePortal();
-      navUsersBtn?.classList.toggle('hidden', !isAdmin);
-      document.getElementById('openEventModalBtn')?.classList.toggle('hidden', !isAdmin);
-      document.getElementById('deleteEventBtn')?.classList.toggle('hidden', !isAdmin);
-      document.getElementById('addPlayerForm')?.classList.toggle('hidden', !isAdmin);
-      document.getElementById('scoutForm')?.classList.toggle('hidden', !isAdmin);
+      const isAdmin = isAdminRole();
+      const canSched = canManageSchedule();
+      const showPlayers = canAccessPlayersTab();
+      const showScout = canAccessScoutTab();
+      const canNotifPost = canPostNotifications();
+
+      document.getElementById('navUsersBtn')?.classList.toggle('hidden', !isAdmin);
+      document.getElementById('navPlayersBtn')?.classList.toggle('hidden', !showPlayers);
+      document.getElementById('navScoutBtn')?.classList.toggle('hidden', !showScout);
+
+      document.getElementById('openEventModalBtn')?.classList.toggle('hidden', !canSched);
+      document.getElementById('deleteEventBtn')?.classList.toggle('hidden', !canSched);
+      document.getElementById('addPlayerForm')?.classList.toggle('hidden', !canEditPlayers());
+      document.getElementById('scoutForm')?.classList.toggle('hidden', !canEditScout());
+      document.getElementById('notificationForm')?.classList.toggle('hidden', !canNotifPost);
+      document.getElementById('clearNotificationsBtn')?.classList.toggle('hidden', !canNotifPost);
+
+      const lockedTeam = getLockedTeamForRole();
+      const teamSelect = document.getElementById('teamFilterSelect');
+      if (lockedTeam) {
+        selectedTeam = lockedTeam;
+        if (teamSelect) {
+          teamSelect.value = lockedTeam;
+          teamSelect.disabled = true;
+        }
+      } else if (teamSelect) {
+        teamSelect.disabled = false;
+      }
 
       if (!isAdmin && !document.getElementById('tab-users').classList.contains('hidden')) {
+        switchTab('calendar');
+      }
+      if (!showPlayers && !document.getElementById('tab-players').classList.contains('hidden')) {
+        switchTab('calendar');
+      }
+      if (!showScout && !document.getElementById('tab-scout').classList.contains('hidden')) {
         switchTab('calendar');
       }
     }
@@ -1570,7 +1701,7 @@
         return false;
       }
       errEl.classList.add('hidden');
-      currentUser = found;
+      currentUser = { ...found, userRole: normalizeRole(found.userRole) };
       writeJson(KEYS.session, currentUser);
       applySessionUI();
       refreshAll();
@@ -1578,6 +1709,10 @@
     }
 
     function switchTab(tabName) {
+      if (tabName === 'users' && !isAdminRole()) tabName = 'calendar';
+      if (tabName === 'players' && !canAccessPlayersTab()) tabName = 'calendar';
+      if (tabName === 'scout' && !canAccessScoutTab()) tabName = 'calendar';
+
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tabName)?.classList.remove('hidden');
 
@@ -1642,8 +1777,15 @@
 
     const eventModal = document.getElementById('eventModal');
 
+    function getDefaultTeamForForm() {
+      const r = getRole();
+      if (r === 'A_TEAM_STAFF') return 'a-takimi';
+      if (r === 'YOUTH_STAFF') return 'altyapi';
+      return selectedTeam !== 'all' ? selectedTeam : 'a-takimi';
+    }
+
     function openEventModalWithRange(startDate, endDate, defaultCourt = 'main-court') {
-      if (!canManagePortal()) return;
+      if (!canManageSchedule()) return;
       editingEventId = null;
       document.getElementById('eventModalTitle').textContent = 'Yeni Etkinlik Ekle';
       document.getElementById('deleteEventBtn')?.classList.add('hidden');
@@ -1655,7 +1797,7 @@
       const teamInput = document.getElementById('eventTeamInput');
 
       if (courtInput) courtInput.value = selectedArea !== 'all' ? selectedArea : defaultCourt;
-      if (teamInput) teamInput.value = selectedTeam !== 'all' ? selectedTeam : 'a-takimi';
+      if (teamInput) teamInput.value = getDefaultTeamForForm();
 
       if (startInput && startDate) {
         startInput.value = toDatetimeLocalValue(startDate);
@@ -1673,7 +1815,7 @@
     }
 
     function openEventModalForEdit(evObj) {
-      if (!canManagePortal()) return;
+      if (!canManageSchedule()) return;
       editingEventId = evObj.id;
       document.getElementById('eventModalTitle').textContent = 'Etkinliği Düzenle';
       document.getElementById('deleteEventBtn')?.classList.remove('hidden');
@@ -1698,11 +1840,14 @@
     }
 
     function getFilteredEvents() {
+      const lockedTeam = getLockedTeamForRole();
+      const effectiveTeam = lockedTeam || selectedTeam;
+
       return eventsList.filter(ev => {
         const court = ev.extendedProps?.court || 'main-court';
         const team = ev.extendedProps?.team || 'a-takimi';
         const areaOk = selectedArea === 'all' || court === selectedArea;
-        const teamOk = selectedTeam === 'all' || team === selectedTeam;
+        const teamOk = effectiveTeam === 'all' || team === effectiveTeam;
         return areaOk && teamOk;
       });
     }
@@ -1808,7 +1953,7 @@
         calendarInstance.destroy();
       }
 
-      const isAdmin = canManagePortal();
+      const canSched = canManageSchedule();
       const fcView = viewMode === 'monthly' ? 'dayGridMonth' : 'timeGridWeek';
 
       calendarInstance = new FullCalendar.Calendar(calEl, {
@@ -1816,8 +1961,8 @@
         initialDate: activeDate.toISOString().slice(0, 10),
         locale: 'tr',
         firstDay: 1,
-        selectable: isAdmin,
-        selectMirror: isAdmin,
+        selectable: canSched,
+        selectMirror: canSched,
         slotMinTime: '08:00:00',
         slotMaxTime: '22:00:00',
         headerToolbar: false,
@@ -1861,14 +2006,14 @@
     function renderPlayersTable() {
       const tbody = document.getElementById('playersTableBody');
       if (!tbody) return;
-      const isAdmin = canManagePortal();
+      const canEdit = canEditPlayers();
 
       tbody.innerHTML = playersList.map(p => `
         <tr data-player-id="${p.id}">
           <td class="py-3 px-4 font-semibold text-slate-900">${p.name}</td>
           <td class="py-3 px-4 text-slate-700">${p.position}</td>
           <td class="py-3 px-4">
-            <select data-action="status" data-id="${p.id}" ${isAdmin ? '' : 'disabled'}
+            <select data-action="status" data-id="${p.id}" ${canEdit ? '' : 'disabled'}
               class="portal-select" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;">
               <option value="Hazır" ${p.status === 'Hazır' ? 'selected' : ''}>Hazır</option>
               <option value="Tedavide" ${p.status === 'Tedavide' ? 'selected' : ''}>Tedavide</option>
@@ -1876,7 +2021,7 @@
             </select>
           </td>
           <td class="py-3 px-4 text-right">
-            ${isAdmin ? `
+            ${canEdit ? `
               <button type="button" data-action="delete" data-id="${p.id}" class="portal-btn portal-btn-rose">
                 Sil
               </button>
@@ -1902,6 +2047,10 @@
       const tbody = document.getElementById('adminUsersTableBody');
       if (!tbody) return;
 
+      const roleOptionsHtml = (selectedRole) => VALID_ROLES.map(rk =>
+        `<option value="${rk}" ${normalizeRole(selectedRole) === rk ? 'selected' : ''}>${ROLE_LABELS[rk]}</option>`
+      ).join('');
+
       tbody.innerHTML = usersList.map(u => {
         const isCurrentSessionUser = currentUser && String(currentUser.id) === String(u.id);
         return `
@@ -1911,8 +2060,7 @@
             <td class="py-3 px-4 font-mono text-xs text-slate-700">${u.pass || '1234'}</td>
             <td class="py-3 px-4">
               <select data-user-action="role" data-id="${u.id}" class="portal-select" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;">
-                <option value="ADMIN" ${u.userRole === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
-                <option value="A_TEAM_PLAYER" ${u.userRole === 'A_TEAM_PLAYER' ? 'selected' : ''}>A_TEAM_PLAYER</option>
+                ${roleOptionsHtml(u.userRole)}
               </select>
             </td>
             <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
@@ -2053,8 +2201,9 @@
       );
     });
 
-    document.getElementById('quickLoginAdmin').addEventListener('click', () => attemptLogin('admin', '1234'));
-    document.getElementById('quickLoginPlayer').addEventListener('click', () => attemptLogin('oyuncu', '1234'));
+    document.querySelectorAll('button[data-quick-user]').forEach(btn => {
+      btn.addEventListener('click', () => attemptLogin(btn.dataset.quickUser, '1234'));
+    });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
       currentUser = null;
@@ -2072,6 +2221,11 @@
     });
 
     document.getElementById('teamFilterSelect').addEventListener('change', (e) => {
+      if (getLockedTeamForRole()) {
+        selectedTeam = getLockedTeamForRole();
+        e.target.value = selectedTeam;
+        return;
+      }
       selectedTeam = e.target.value;
       renderSchedule();
     });
@@ -2103,13 +2257,14 @@
     document.getElementById('dailyCourtsBody').addEventListener('click', (e) => {
       const editBtn = e.target.closest('button[data-edit-event-id]');
       if (editBtn) {
+        if (!canManageSchedule()) return;
         const ev = eventsList.find(item => String(item.id) === String(editBtn.dataset.editEventId));
         if (ev) openEventModalForEdit(ev);
         return;
       }
 
       const td = e.target.closest('td[data-slot-start]');
-      if (td && canManagePortal()) {
+      if (td && canManageSchedule()) {
         openEventModalWithRange(
           new Date(td.dataset.slotStart),
           new Date(td.dataset.slotEnd),
@@ -2119,6 +2274,7 @@
     });
 
     document.getElementById('openEventModalBtn').addEventListener('click', () => {
+      if (!canManageSchedule()) return;
       const start = new Date(activeDate);
       start.setHours(9, 0, 0, 0);
       openEventModalWithRange(start, new Date(start.getTime() + 60 * 60 * 1000));
@@ -2134,7 +2290,7 @@
 
     document.getElementById('eventForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!canManagePortal()) return;
+      if (!canManageSchedule()) return;
 
       const title = document.getElementById('eventTitleInput').value.trim();
       const start = document.getElementById('eventStartInput').value;
@@ -2221,7 +2377,7 @@
     });
 
     document.getElementById('deleteEventBtn').addEventListener('click', async () => {
-      if (!canManagePortal() || !editingEventId) return;
+      if (!canManageSchedule() || !editingEventId) return;
       const targetId = String(editingEventId);
       const removedEv = eventsList.find(item => String(item.id) === targetId);
       eventsList = eventsList.filter(item => String(item.id) !== targetId);
@@ -2313,6 +2469,7 @@
 
     document.getElementById('notificationForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!canPostNotifications()) return;
       const target = document.getElementById('notifTargetSelect')?.value || 'Tüm Kadro';
       const priority = document.getElementById('notifPrioritySelect')?.value || 'Normal';
       const message = (document.getElementById('notifMessageInput')?.value || '').trim();
@@ -2342,6 +2499,7 @@
     });
 
     document.getElementById('clearNotificationsBtn')?.addEventListener('click', () => {
+      if (!canPostNotifications()) return;
       notificationsList = [];
       writeJson(KEYS.notifications, notificationsList);
       renderNotificationsUI();
@@ -2349,7 +2507,7 @@
 
     document.getElementById('notificationsList')?.addEventListener('click', (e) => {
       const delBtn = e.target.closest('button[data-notif-delete]');
-      if (!delBtn) return;
+      if (!delBtn || !canPostNotifications()) return;
       const id = String(delBtn.dataset.notifDelete);
       notificationsList = notificationsList.filter(n => String(n.id) !== id);
       writeJson(KEYS.notifications, notificationsList);
@@ -2358,7 +2516,7 @@
 
     document.getElementById('addPlayerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!canManagePortal()) return;
+      if (!canEditPlayers()) return;
       const p = {
         id: 'p-' + Date.now(),
         name: document.getElementById('playerNameInput').value.trim(),
@@ -2375,7 +2533,7 @@
 
     document.getElementById('playersTableBody').addEventListener('change', async (e) => {
       const target = e.target;
-      if (target?.dataset?.action !== 'status' || !canManagePortal()) return;
+      if (target?.dataset?.action !== 'status' || !canEditPlayers()) return;
       const playerId = String(target.dataset.id);
       const newStatus = target.value;
       const idx = playersList.findIndex(item => String(item.id) === playerId);
@@ -2388,7 +2546,7 @@
 
     document.getElementById('playersTableBody').addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-action="delete"]');
-      if (!btn || !canManagePortal()) return;
+      if (!btn || !canEditPlayers()) return;
       const playerId = String(btn.dataset.id);
       playersList = playersList.filter(item => String(item.id) !== playerId);
       writeJson(KEYS.players, playersList);
@@ -2398,7 +2556,7 @@
 
     document.getElementById('scoutForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!canManagePortal()) return;
+      if (!canEditScout()) return;
       const evId = document.getElementById('scoutEventIdInput').value.trim();
       const score = document.getElementById('scoutScoreInput').value.trim();
       if (!evId || !score) return;
@@ -2421,11 +2579,11 @@
 
     document.getElementById('addUserForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!canManagePortal()) return;
+      if (!isAdminRole()) return;
       const name = document.getElementById('newUserName').value.trim();
       const username = document.getElementById('newUserUsername').value.trim();
       const pass = (document.getElementById('newUserPass')?.value || '1234').trim() || '1234';
-      const userRole = document.getElementById('newUserRole').value;
+      const userRole = normalizeRole(document.getElementById('newUserRole').value);
       if (!name || !username) return;
       if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) {
         alert('Bu kullanıcı adı zaten mevcut.');
@@ -2436,7 +2594,7 @@
         name,
         username,
         pass,
-        userRole: userRole === 'ADMIN' ? 'ADMIN' : 'A_TEAM_PLAYER'
+        userRole
       };
       usersList.push(newUser);
       writeJson(KEYS.users, usersList);
@@ -2447,9 +2605,9 @@
 
     document.getElementById('adminUsersTableBody').addEventListener('change', async (e) => {
       const target = e.target;
-      if (target?.dataset?.userAction !== 'role' || !canManagePortal()) return;
+      if (target?.dataset?.userAction !== 'role' || !isAdminRole()) return;
       const userId = String(target.dataset.id);
-      const nextRole = target.value === 'ADMIN' ? 'ADMIN' : 'A_TEAM_PLAYER';
+      const nextRole = normalizeRole(target.value);
       const idx = usersList.findIndex(item => String(item.id) === userId);
       if (idx < 0) return;
 
@@ -2467,7 +2625,7 @@
 
     document.getElementById('adminUsersTableBody').addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-user-action]');
-      if (!btn || !canManagePortal()) return;
+      if (!btn || !isAdminRole()) return;
       const action = btn.dataset.userAction;
       const userId = String(btn.dataset.id);
       const targetUser = usersList.find(item => String(item.id) === userId);
@@ -2478,7 +2636,7 @@
         document.getElementById('editUserName').value = targetUser.name || '';
         document.getElementById('editUserUsername').value = targetUser.username || '';
         document.getElementById('editUserPass').value = targetUser.pass || '1234';
-        document.getElementById('editUserRole').value = targetUser.userRole === 'ADMIN' ? 'ADMIN' : 'A_TEAM_PLAYER';
+        document.getElementById('editUserRole').value = normalizeRole(targetUser.userRole);
         editUserModal?.classList.remove('hidden');
         editUserModal?.classList.add('flex');
       } else if (action === 'delete') {
@@ -2495,12 +2653,12 @@
 
     document.getElementById('editUserForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!canManagePortal()) return;
+      if (!isAdminRole()) return;
       const userId = String(document.getElementById('editUserId').value || '');
       const name = document.getElementById('editUserName').value.trim();
       const username = document.getElementById('editUserUsername').value.trim();
       const pass = document.getElementById('editUserPass').value.trim() || '1234';
-      const userRole = document.getElementById('editUserRole').value === 'ADMIN' ? 'ADMIN' : 'A_TEAM_PLAYER';
+      const userRole = normalizeRole(document.getElementById('editUserRole').value);
       if (!userId || !name || !username) return;
 
       if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase() && String(u.id) !== userId)) {
