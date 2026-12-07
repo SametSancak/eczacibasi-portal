@@ -1,0 +1,9 @@
+{
+  "appId": "com.eczacibasi.sporportali",
+  "appName": "Eczacıbaşı SK",
+  "webDir": "www",
+  "server": {
+    "url": "https://eczacibasi-portal.vercel.app",
+    "cleartext": true
+  }
+}
