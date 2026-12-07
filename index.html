@@ -2,10 +2,14 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#ea580c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Eczacıbaşı SK" />
   <title>Eczacıbaşı Spor Kulübü — Tesis &amp; Yönetim Portalı</title>
   <link rel="icon" type="image/png" href="./esk-logo.png" />
+  <link rel="apple-touch-icon" href="./esk-logo.png" />
   <link rel="stylesheet" href="./dist/output.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
@@ -198,6 +202,7 @@
       vertical-align: top;
       user-select: none;
       -webkit-user-select: none;
+      touch-action: pan-y;
     }
 
     .daily-slot-hit {
@@ -393,7 +398,8 @@
       margin-top: 6px;
     }
 
-    .mobile-app-strip {
+    .mobile-app-strip,
+    .mobile-bottom-nav {
       display: none;
     }
 
@@ -726,14 +732,18 @@
 
     @media (max-width: 768px) {
       .portal-topbar {
-        position: static;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        border-bottom-left-radius: 18px;
+        border-bottom-right-radius: 18px;
       }
 
       .portal-topbar-inner {
         padding: 10px 12px;
         flex-direction: column;
         align-items: stretch;
-        gap: 10px;
+        gap: 8px;
       }
 
       .portal-brand-row {
@@ -748,22 +758,7 @@
       }
 
       .portal-nav-bar {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 7px !important;
-        width: 100%;
-      }
-
-      .portal-user-chip {
-        grid-column: 1 / -1;
-        justify-content: space-between;
-        width: 100%;
-      }
-
-      .portal-nav-bar .portal-btn {
-        width: 100%;
-        padding: 10px;
-        font-size: 12px;
+        display: none !important;
       }
 
       .mobile-app-strip {
@@ -771,18 +766,82 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        background: #fff7ed;
+        background: #ffffff;
         border: 1px solid #fed7aa;
         border-radius: 16px;
         padding: 10px 12px;
         font-size: 11px;
-        font-weight: 700;
+        font-weight: 800;
         color: #9a3412;
+        box-shadow: 0 8px 18px -12px rgba(234, 88, 12, 0.25);
+      }
+
+      .mobile-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 60;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 4px;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid #fed7aa;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.12);
+      }
+
+      .mobile-bottom-nav.hidden {
+        display: none !important;
+      }
+
+      .mobile-bottom-btn {
+        border: none;
+        background: transparent;
+        border-radius: 12px;
+        padding: 6px 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-size: 10px;
+        font-weight: 800;
+        color: #475569;
+        cursor: pointer;
+        position: relative;
+      }
+
+      .mobile-bottom-btn.is-active {
+        background: #fff7ed;
+        color: #ea580c;
+      }
+
+      .mobile-bottom-btn.hidden {
+        display: none !important;
+      }
+
+      .mobile-bottom-dot {
+        position: absolute;
+        top: 3px;
+        right: 12px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: #10b981;
+        color: #ffffff;
+        font-size: 9px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
 
       .portal-main-shell {
-        padding: 12px 10px 84px;
-        gap: 12px;
+        padding: 10px 10px 88px;
+        gap: 10px;
       }
 
       .portal-card {
@@ -920,7 +979,7 @@
       .notif-modal-card,
       .event-modal-card {
         padding: 18px 16px;
-        border-radius: 20px;
+        border-radius: 22px;
         max-height: 92vh;
       }
 
@@ -957,7 +1016,7 @@
       #liveToastContainer {
         left: 12px !important;
         right: 12px !important;
-        bottom: 12px !important;
+        bottom: 74px !important;
         max-width: none !important;
       }
 
@@ -1013,7 +1072,7 @@
     }
 
     @media print {
-      .no-print, #loginOverlay, #eventModal, #editUserModal, #notificationModal, #excelImportModal, #playerDetailModal, #liveToastContainer {
+      .no-print, .mobile-bottom-nav, #loginOverlay, #eventModal, #editUserModal, #notificationModal, #excelImportModal, #playerDetailModal, #liveToastContainer {
         display: none !important;
       }
       body {
@@ -1172,10 +1231,13 @@
   <!-- Ana İçerik -->
   <main class="portal-main-shell">
 
-    <!-- Mobil Uygulama Durum & Hızlı İşlem Şeridi -->
+    <!-- Mobil Uygulama Hızlı Şeridi -->
     <div class="mobile-app-strip no-print">
-      <span>📱 Eczacıbaşı Mobil Saha Modu</span>
-      <span>Saat satırlarını sürükleyerek plan oluşturun</span>
+      <span id="mobileUserSummary">📱 Eczacıbaşı Mobil</span>
+      <button type="button" id="mobileLogoutBtn"
+        style="border:1px solid #fdba74;border-radius:999px;background:#fff7ed;color:#c2410c;font-size:10px;font-weight:800;padding:4px 10px;cursor:pointer;">
+        Çıkış Yap
+      </button>
     </div>
 
     <!-- Sekme 1: Tesis & Antrenman Takvimi -->
@@ -1407,6 +1469,31 @@
       </div>
     </section>
   </main>
+
+  <!-- Mobil Alt Uygulama Navigasyonu -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav no-print" aria-label="Mobil Uygulama Menüsü">
+    <button type="button" data-mobile-tab="calendar" id="mNavCalendar" class="mobile-bottom-btn is-active">
+      <span>📅</span>
+      <span>Takvim</span>
+    </button>
+    <button type="button" data-mobile-tab="players" id="mNavPlayers" class="mobile-bottom-btn">
+      <span>🏐</span>
+      <span>Kadro</span>
+    </button>
+    <button type="button" data-mobile-tab="scout" id="mNavScout" class="mobile-bottom-btn">
+      <span>📊</span>
+      <span>Scout</span>
+    </button>
+    <button type="button" id="mNavNotify" class="mobile-bottom-btn">
+      <span id="mobileUnreadBadge" class="mobile-bottom-dot">0</span>
+      <span>🔔</span>
+      <span>Duyuru</span>
+    </button>
+    <button type="button" data-mobile-tab="users" id="mNavUsers" class="mobile-bottom-btn">
+      <span>⚙️</span>
+      <span>Admin</span>
+    </button>
+  </nav>
 
   <!-- Sporcu Kartı Detay & Düzenleme Modalı -->
   <div id="playerDetailModal" class="hidden">
@@ -2262,10 +2349,17 @@
       }
     }
 
+    function syncActiveNavIndicators(currentTabId) {
+      document.querySelectorAll('#mobileBottomNav button[data-mobile-tab]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.mobileTab === currentTabId);
+      });
+    }
+
     function applySessionUI() {
       const overlay = document.getElementById('loginOverlay');
       const activeUserLabel = document.getElementById('activeUserLabel');
       const activeRoleLabel = document.getElementById('activeRoleLabel');
+      const mobileUserSummary = document.getElementById('mobileUserSummary');
 
       if (!currentUser) {
         overlay.classList.remove('hidden');
@@ -2276,14 +2370,24 @@
       const role = getRole();
       const menuPerms = getMenuPermissionsForRole(role);
 
-      activeUserLabel.textContent = currentUser.name || currentUser.username;
+      const displayName = currentUser.name || currentUser.username;
+      activeUserLabel.textContent = displayName;
       activeRoleLabel.textContent = ROLE_LABELS[role] || role;
+      if (mobileUserSummary) {
+        mobileUserSummary.textContent = `📱 ${displayName} • ${ROLE_LABELS[role] || role}`;
+      }
 
       document.getElementById('navCalendarBtn')?.classList.toggle('hidden', !menuPerms.calendar);
       document.getElementById('navPlayersBtn')?.classList.toggle('hidden', !menuPerms.players);
       document.getElementById('navScoutBtn')?.classList.toggle('hidden', !menuPerms.scout);
       document.getElementById('notifyBtn')?.classList.toggle('hidden', !menuPerms.notifications);
       document.getElementById('navUsersBtn')?.classList.toggle('hidden', !menuPerms.users);
+
+      document.getElementById('mNavCalendar')?.classList.toggle('hidden', !menuPerms.calendar);
+      document.getElementById('mNavPlayers')?.classList.toggle('hidden', !menuPerms.players);
+      document.getElementById('mNavScout')?.classList.toggle('hidden', !menuPerms.scout);
+      document.getElementById('mNavNotify')?.classList.toggle('hidden', !menuPerms.notifications);
+      document.getElementById('mNavUsers')?.classList.toggle('hidden', !menuPerms.users);
 
       const canSched = canManageSchedule();
       document.getElementById('openEventModalBtn')?.classList.toggle('hidden', !canSched);
@@ -2303,6 +2407,7 @@
       if (currentTabId === 'users' && !menuPerms.users) switchTab('calendar');
       if (currentTabId === 'players' && !menuPerms.players) switchTab('calendar');
       if (currentTabId === 'scout' && !menuPerms.scout) switchTab('calendar');
+      syncActiveNavIndicators(currentTabId);
     }
 
     async function attemptLogin(username, password) {
@@ -2333,6 +2438,7 @@
 
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tabName)?.classList.remove('hidden');
+      syncActiveNavIndicators(tabName);
 
       if (tabName === 'calendar') {
         renderSchedule();
@@ -2869,11 +2975,14 @@
 
     function renderNotificationsUI() {
       const badge = document.getElementById('unreadBadge');
+      const mobileBadge = document.getElementById('mobileUnreadBadge');
       const listEl = document.getElementById('notificationsList');
       const unreadCount = notificationsList.filter(n => !n.read).length;
 
-      if (badge) {
-        badge.textContent = String(unreadCount);
+      if (badge) badge.textContent = String(unreadCount);
+      if (mobileBadge) {
+        mobileBadge.textContent = String(unreadCount);
+        mobileBadge.style.display = unreadCount > 0 ? 'inline-flex' : 'none';
       }
 
       if (!listEl) return;
@@ -3168,6 +3277,12 @@
       renderNotificationsUI();
     }
 
+    function performLogout() {
+      currentUser = null;
+      localStorage.removeItem(KEYS.session);
+      applySessionUI();
+    }
+
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       await attemptLogin(
@@ -3176,14 +3291,19 @@
       );
     });
 
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      currentUser = null;
-      localStorage.removeItem(KEYS.session);
-      applySessionUI();
-    });
+    document.getElementById('logoutBtn').addEventListener('click', performLogout);
+    document.getElementById('mobileLogoutBtn')?.addEventListener('click', performLogout);
 
     document.querySelectorAll('.nav-tab, .nav-tab-brand').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab || 'calendar'));
+    });
+
+    document.querySelectorAll('#mobileBottomNav button[data-mobile-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.mobileTab || 'calendar'));
+    });
+
+    document.getElementById('mNavNotify')?.addEventListener('click', () => {
+      document.getElementById('notifyBtn')?.click();
     });
 
     document.getElementById('areaFilterSelect').addEventListener('change', (e) => {
