@@ -1003,7 +1003,7 @@
           </div>
 
           <div id="activeDateHeading" style="font-size:15px;font-weight:800;color:#0f172a;">
-            4 Aralık 2026
+            7 Aralık 2026
           </div>
 
           <div class="portal-view-switch">
@@ -1477,8 +1477,8 @@
       {
         id: 'ev-1',
         title: 'A Takımı Top Antrenmanı',
-        start: '2026-12-04T10:00:00',
-        end: '2026-12-04T12:00:00',
+        start: '2026-12-07T10:00:00',
+        end: '2026-12-07T12:00:00',
         backgroundColor: '#EA580C',
         borderColor: '#EA580C',
         textColor: '#FFFFFF',
@@ -1487,8 +1487,8 @@
       {
         id: 'ev-2',
         title: 'Altyapı Gelişim Antrenmanı',
-        start: '2026-12-04T14:00:00',
-        end: '2026-12-04T16:00:00',
+        start: '2026-12-07T14:00:00',
+        end: '2026-12-07T16:00:00',
         backgroundColor: '#EA580C',
         borderColor: '#EA580C',
         textColor: '#FFFFFF',
@@ -1545,7 +1545,7 @@
 
     let calendarInstance = null;
     let editingEventId = null;
-    let activeDate = new Date('2026-12-04T08:00:00');
+    let activeDate = new Date('2026-12-07T08:00:00');
     let viewMode = 'daily';
     let selectedArea = 'all';
     let selectedTeam = 'all';
@@ -2306,7 +2306,6 @@
       }
     }
 
-    /* Excel / CSV Sezon Programı Ayrıştırıcı & İçe Aktarıcı */
     function normalizeCourtValue(raw) {
       const v = String(raw || '').toLowerCase();
       if (v.includes('training') || v.includes('antrenman')) return 'training-court';
@@ -2547,7 +2546,7 @@
     });
 
     document.getElementById('todayPeriodBtn').addEventListener('click', () => {
-      activeDate = new Date('2026-12-04T08:00:00');
+      activeDate = new Date('2026-12-07T08:00:00');
       renderSchedule();
     });
 
@@ -2592,7 +2591,7 @@
           'Başlık': 'A Takımı Top Antrenmanı',
           'Takım': 'A Takımı',
           'Saha': 'Ana Saha',
-          'Tarih': '05.12.2026',
+          'Tarih': '08.12.2026',
           'Başlangıç': '10:00',
           'Bitiş': '12:00'
         },
@@ -2600,7 +2599,7 @@
           'Başlık': '🏆 [TVF] Eczacıbaşı Dynavit vs VakıfBank',
           'Takım': 'A Takımı',
           'Saha': 'Ana Saha',
-          'Tarih': '06.12.2026',
+          'Tarih': '09.12.2026',
           'Başlangıç': '17:00',
           'Bitiş': '19:00'
         },
@@ -2608,7 +2607,7 @@
           'Başlık': 'Altyapı Gelişim Antrenmanı',
           'Takım': 'Altyapı',
           'Saha': 'Antrenman',
-          'Tarih': '06.12.2026',
+          'Tarih': '09.12.2026',
           'Başlangıç': '14:00',
           'Bitiş': '16:00'
         }
@@ -2620,7 +2619,7 @@
         XLSX.utils.book_append_sheet(wb, ws, '2026-2027_Program');
         XLSX.writeFile(wb, 'eczacibasi-2026-2027-sablon.xlsx');
       } else {
-        const csv = 'Başlık;Takım;Saha;Tarih;Başlangıç;Bitiş\nA Takımı Top Antrenmanı;A Takımı;Ana Saha;05.12.2026;10:00;12:00\n';
+        const csv = 'Başlık;Takım;Saha;Tarih;Başlangıç;Bitiş\nA Takımı Top Antrenmanı;A Takımı;Ana Saha;08.12.2026;10:00;12:00\n';
         const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
