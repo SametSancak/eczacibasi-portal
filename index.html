@@ -2,7 +2,8 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ea580c" />
   <title>Eczacıbaşı Spor Kulübü — Tesis &amp; Yönetim Portalı</title>
   <link rel="icon" type="image/png" href="./esk-logo.png" />
   <link rel="stylesheet" href="./dist/output.css" />
@@ -39,6 +40,9 @@
       background: #ffffff;
       border-bottom: 1px solid #fed7aa;
       box-shadow: 0 10px 25px -12px rgba(234, 88, 12, 0.16);
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
 
     .portal-topbar-inner {
@@ -78,7 +82,7 @@
     .portal-main-shell {
       max-width: 1440px;
       margin: 0 auto;
-      padding: 18px 20px 32px;
+      padding: 18px 20px 36px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -192,6 +196,8 @@
       padding: 0;
       position: relative;
       vertical-align: top;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .daily-slot-hit {
@@ -200,6 +206,13 @@
       height: 100%;
       min-height: 44px;
       padding: 2px 6px;
+      cursor: crosshair;
+    }
+
+    .daily-hour-cell.is-drag-selecting {
+      background: rgba(234, 88, 12, 0.16) !important;
+      outline: 1px dashed #ea580c;
+      outline-offset: -1px;
     }
 
     .daily-event-span-block {
@@ -216,6 +229,172 @@
       justify-content: flex-start;
       gap: 2px;
       overflow: hidden;
+    }
+
+    .roster-showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+      padding: 18px;
+    }
+
+    .roster-player-card {
+      position: relative;
+      min-height: 330px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 35% 22%, #3b264a 0%, #1c1424 56%, #110c16 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+      color: #ffffff;
+      box-shadow: 0 16px 28px -14px rgba(15, 23, 42, 0.45);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .roster-player-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(249, 115, 22, 0.65);
+    }
+
+    .roster-player-card.is-selected {
+      border: 2px solid #ea580c;
+      box-shadow: 0 18px 34px -12px rgba(234, 88, 12, 0.4);
+    }
+
+    .roster-bg-number {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      font-size: 104px;
+      font-weight: 900;
+      line-height: 0.9;
+      color: rgba(234, 88, 12, 0.28);
+      letter-spacing: -0.04em;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+    }
+
+    .roster-photo-layer {
+      position: absolute;
+      inset: 8px 8px 82px 8px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
+      -webkit-mask-image: linear-gradient(to bottom, #000000 72%, rgba(0, 0, 0, 0) 100%);
+      mask-image: linear-gradient(to bottom, #000000 72%, rgba(0, 0, 0, 0) 100%);
+    }
+
+    .roster-photo-layer img {
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      mix-blend-mode: lighten;
+      filter: contrast(1.04) saturate(1.06);
+    }
+
+    .roster-meta-overlay {
+      position: relative;
+      z-index: 3;
+      background: linear-gradient(180deg, rgba(17, 12, 22, 0) 0%, rgba(17, 12, 22, 0.78) 28%, rgba(17, 12, 22, 0.97) 68%, #110c16 100%);
+      margin: -16px;
+      padding: 34px 16px 14px;
+    }
+
+    .roster-stat-line {
+      font-size: 11px;
+      font-weight: 800;
+      color: #f97316;
+      letter-spacing: 0.03em;
+    }
+
+    .roster-name-line {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.08;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .roster-pos-line {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .roster-launch-badge {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 4;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: #ea580c;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.45);
+    }
+
+    .roster-modal-preview-card {
+      position: relative;
+      border-radius: 18px;
+      background: radial-gradient(circle at 35% 22%, #3b264a 0%, #1c1424 58%, #110c16 100%);
+      border: 2px solid #ea580c;
+      padding: 18px;
+      color: #ffffff;
+      overflow: hidden;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .roster-modal-photo-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      flex: 1;
+      margin: 8px 0 10px;
+      -webkit-mask-image: linear-gradient(to bottom, #000000 75%, rgba(0, 0, 0, 0) 100%);
+      mask-image: linear-gradient(to bottom, #000000 75%, rgba(0, 0, 0, 0) 100%);
+    }
+
+    .roster-modal-photo-wrap img {
+      max-height: 155px;
+      max-width: 100%;
+      object-fit: contain;
+      mix-blend-mode: lighten;
+    }
+
+    .photo-picker-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .mobile-app-strip {
+      display: none;
     }
 
     #loginOverlay {
@@ -282,7 +461,8 @@
     #notificationModal,
     #eventModal,
     #editUserModal,
-    #excelImportModal {
+    #excelImportModal,
+    #playerDetailModal {
       position: fixed !important;
       inset: 0 !important;
       z-index: 9998 !important;
@@ -300,7 +480,8 @@
     #notificationModal.hidden,
     #eventModal.hidden,
     #editUserModal.hidden,
-    #excelImportModal.hidden {
+    #excelImportModal.hidden,
+    #playerDetailModal.hidden {
       display: none !important;
     }
 
@@ -381,6 +562,13 @@
       border-color: #ea580c;
     }
 
+    .password-rule-hint {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+
     .notif-actions-row {
       display: flex;
       flex-wrap: wrap;
@@ -416,7 +604,7 @@
 
     .event-modal-card {
       width: 100%;
-      max-width: 520px;
+      max-width: 560px;
       max-height: 90vh;
       overflow-y: auto;
       background: #ffffff;
@@ -537,6 +725,10 @@
     }
 
     @media (max-width: 768px) {
+      .portal-topbar {
+        position: static;
+      }
+
       .portal-topbar-inner {
         padding: 10px 12px;
         flex-direction: column;
@@ -570,17 +762,50 @@
 
       .portal-nav-bar .portal-btn {
         width: 100%;
-        padding: 9px 10px;
+        padding: 10px;
         font-size: 12px;
       }
 
+      .mobile-app-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        border-radius: 16px;
+        padding: 10px 12px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #9a3412;
+      }
+
       .portal-main-shell {
-        padding: 12px 10px 24px;
+        padding: 12px 10px 84px;
         gap: 12px;
       }
 
       .portal-card {
-        border-radius: 16px;
+        border-radius: 18px;
+      }
+
+      .roster-showcase-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .roster-player-card {
+        min-height: 270px;
+        padding: 12px;
+      }
+
+      .roster-bg-number {
+        font-size: 74px;
+      }
+
+      .roster-name-line {
+        font-size: 14px;
       }
 
       .portal-toolbar {
@@ -618,7 +843,7 @@
 
       .portal-action-group .portal-btn {
         width: 100%;
-        padding: 9px 10px;
+        padding: 10px;
       }
 
       .portal-schedule-head {
@@ -657,7 +882,7 @@
       }
 
       #dailyCourtsGrid table {
-        min-width: 820px;
+        min-width: 920px;
       }
 
       #dailyCourtsGrid th:first-child,
@@ -675,7 +900,7 @@
       }
 
       #dailyCourtsGrid .court-col {
-        min-width: 155px;
+        min-width: 165px;
       }
 
       .notif-grid-2,
@@ -686,7 +911,8 @@
       #notificationModal,
       #eventModal,
       #editUserModal,
-      #excelImportModal {
+      #excelImportModal,
+      #playerDetailModal {
         padding: 10px !important;
         align-items: flex-end !important;
       }
@@ -787,7 +1013,7 @@
     }
 
     @media print {
-      .no-print, #loginOverlay, #eventModal, #editUserModal, #notificationModal, #excelImportModal, #liveToastContainer {
+      .no-print, #loginOverlay, #eventModal, #editUserModal, #notificationModal, #excelImportModal, #playerDetailModal, #liveToastContainer {
         display: none !important;
       }
       body {
@@ -825,36 +1051,44 @@
           </div>
 
           <p style="margin-top:20px;font-size:14px;line-height:1.6;color:#fff7ed;">
-            Antrenman sahası planlaması, 2026–2027 sezon takvimi, oyuncu sağlık durumları ve scout kayıtları için merkezi kulüp yönetim platformu.
+            Antrenman sahası planlaması, 2026–2027 sezon takvimi, sporcu kadroları ve scout kayıtları için merkezi kulüp yönetim platformu.
           </p>
         </div>
 
         <div class="login-badge-row">
           <div class="login-mini-stat">
-            <div style="font-size:12px;font-weight:700;">5 Saha</div>
-            <div style="font-size:11px;color:#ffedd5;margin-top:2px;">Kort 1–3 &amp; Gym</div>
+            <div style="font-size:12px;font-weight:700;">6 Alan</div>
+            <div style="font-size:11px;color:#ffedd5;margin-top:2px;">Kort 1–3, Gym, Basın</div>
           </div>
           <div class="login-mini-stat">
             <div style="font-size:12px;font-weight:700;">7 Takım Grubu</div>
             <div style="font-size:11px;color:#ffedd5;margin-top:2px;">A Takımı &amp; Altyapı</div>
           </div>
           <div class="login-mini-stat">
-            <div style="font-size:12px;font-weight:700;">Rol Yetkisi</div>
-            <div style="font-size:11px;color:#ffedd5;margin-top:2px;">5 Yetki Seviyesi</div>
+            <div style="font-size:12px;font-weight:700;">Mobil &amp; Web</div>
+            <div style="font-size:11px;color:#ffedd5;margin-top:2px;">Sürükle-Bırak Takvim</div>
           </div>
         </div>
       </div>
 
       <!-- Sağ Giriş Formu Paneli -->
       <div class="login-form-side">
+        <span style="display:inline-block;width:fit-content;padding:4px 12px;border-radius:999px;background:#fff7ed;border:1px solid #fed7aa;color:#c2410c;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">
+          Güvenli Erişim
+        </span>
         <h1 style="font-size:24px;font-weight:800;color:#0f172a;margin-top:10px;">Portal Girişi</h1>
+        <p style="font-size:12px;color:#64748b;margin-top:4px;">
+          Kurumsal kullanıcı bilgilerinizle giriş yapın.
+        </p>
+
         <form id="loginForm" style="margin-top:20px;display:flex;flex-direction:column;gap:14px;">
           <div>
             <label for="loginUsername" style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:6px;">
               Kullanıcı Adı
             </label>
             <input id="loginUsername" type="text" required autocomplete="username"
-              style="width:100%;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;padding:10px 14px;font-size:14px;color:#0f172a;outline:none;" />
+              style="width:100%;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;padding:10px 14px;font-size:14px;color:#0f172a;outline:none;"
+              placeholder="kullanıcı adı" />
           </div>
 
           <div>
@@ -862,7 +1096,8 @@
               Şifre
             </label>
             <input id="loginPassword" type="password" required autocomplete="current-password"
-              style="width:100%;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;padding:10px 14px;font-size:14px;color:#0f172a;outline:none;" />
+              style="width:100%;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;padding:10px 14px;font-size:14px;color:#0f172a;outline:none;"
+              placeholder="••••••••" />
           </div>
 
           <p id="loginError" class="hidden" style="font-size:12px;font-weight:600;color:#dc2626;">
@@ -875,6 +1110,7 @@
           </button>
         </form>
       </div>
+
     </div>
   </div>
 
@@ -914,7 +1150,7 @@
           📅 Takvim
         </button>
         <button type="button" data-tab="players" id="navPlayersBtn" class="nav-tab portal-btn portal-btn-rose">
-          🚑 Sağlık Sayfası
+          🏐 Sporcu Kadrosu
         </button>
         <button type="button" data-tab="scout" id="navScoutBtn" class="nav-tab portal-btn portal-btn-indigo">
           📊 İstatistik &amp; Scout
@@ -936,6 +1172,12 @@
   <!-- Ana İçerik -->
   <main class="portal-main-shell">
 
+    <!-- Mobil Uygulama Durum & Hızlı İşlem Şeridi -->
+    <div class="mobile-app-strip no-print">
+      <span>📱 Eczacıbaşı Mobil Saha Modu</span>
+      <span>Saat satırlarını sürükleyerek plan oluşturun</span>
+    </div>
+
     <!-- Sekme 1: Tesis & Antrenman Takvimi -->
     <section id="tab-calendar" class="tab-panel space-y-4">
       <!-- Filtre ve Araç Çubuğu -->
@@ -950,6 +1192,7 @@
               <option value="kort-2">Antreman Salonu / Kort 2</option>
               <option value="kort-3">Antreman Salonu / Kort 3</option>
               <option value="fitness-salonu">Fitness Salonu</option>
+              <option value="basin-odasi">Basın Odası</option>
             </select>
           </div>
 
@@ -1019,7 +1262,7 @@
           </div>
         </div>
 
-        <!-- Günlük Görünüm: 5 Saha Sütunu -->
+        <!-- Günlük Görünüm: 6 Alan Sütunu -->
         <div id="dailyCourtsGrid" class="overflow-x-auto">
           <table class="w-full border-collapse text-xs">
             <thead>
@@ -1037,8 +1280,11 @@
                 <th id="colHeader-kort-3" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">
                   Antreman Salonu / Kort 3
                 </th>
-                <th id="colHeader-fitness-salonu" class="court-col py-2.5 px-3 text-center font-bold">
+                <th id="colHeader-fitness-salonu" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">
                   Fitness Salonu
+                </th>
+                <th id="colHeader-basin-odasi" class="court-col py-2.5 px-3 text-center font-bold">
+                  Basın Odası
                 </th>
               </tr>
             </thead>
@@ -1053,38 +1299,40 @@
       </div>
     </section>
 
-    <!-- Sekme 2: Oyuncu & Sağlık -->
+    <!-- Sekme 2: Sporcu Kadrosu -->
     <section id="tab-players" class="tab-panel hidden space-y-4">
       <div class="portal-card p-4">
-        <h3 style="font-size:18px;font-weight:800;color:#0f172a;">Oyuncu ve Sağlık Durumu</h3>
-        <p style="font-size:12px;color:#64748b;margin-top:4px;">Kadro sağlık durumlarını yönetin ve Supabase <code style="color:#c2410c;">players</code> tablosuyla senkronize edin.</p>
+        <h3 style="font-size:18px;font-weight:800;color:#0f172a;">Sporcu Kadro Yönetimi</h3>
+        <p style="font-size:12px;color:#64748b;margin-top:4px;">Sporcuları takım, pozisyon ve forma numarası bilgileriyle kaydedin; kartlara tıklayarak modal üzerinden düzenleyin.</p>
       </div>
 
-      <form id="addPlayerForm" class="portal-card p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <input id="playerNameInput" type="text" required placeholder="Oyuncu Adı Soyadı" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
-        <input id="playerPosInput" type="text" required placeholder="Pozisyon (Pasör, Smaçör...)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
-        <select id="playerStatusInput" class="portal-select" style="background:#ffffff;padding:10px 12px;">
-          <option value="Hazır">Hazır</option>
-          <option value="Tedavide">Tedavide</option>
-          <option value="İzinli">İzinli</option>
+      <form id="addPlayerForm" class="portal-card p-4 grid grid-cols-1 sm:grid-cols-6 gap-3">
+        <input id="playerNameInput" type="text" required placeholder="Sporcu Adı Soyadı" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
+        <select id="playerTeamInput" class="portal-select" style="background:#ffffff;padding:10px 12px;">
+          <option value="a-takimi">A Takımı</option>
+          <option value="genc-takim">Genç Takım</option>
+          <option value="yildiz-takim">Yıldız Takım</option>
+          <option value="kucuk-takim">Küçük Takım</option>
+          <option value="midi-takim">Midi Takım</option>
+          <option value="minik-takim">Minik Takım</option>
+          <option value="spor-okulu">Spor Okulu</option>
         </select>
+        <select id="playerPosInput" class="portal-select" style="background:#ffffff;padding:10px 12px;">
+          <option value="Pasör">Pasör</option>
+          <option value="Smaçör">Smaçör</option>
+          <option value="Orta Oyuncu">Orta Oyuncu</option>
+          <option value="Pasör Çaprazı">Pasör Çaprazı</option>
+          <option value="Libero">Libero</option>
+        </select>
+        <input id="playerJerseyInput" type="number" min="1" max="99" required placeholder="Forma No (ör. 3)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
+        <input id="playerHeightInput" type="text" placeholder="Boy (ör. 1.70 M)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
         <button type="submit" class="portal-btn portal-btn-orange justify-center">
-          Oyuncu Kaydet
+          + Sporcu Ekle
         </button>
       </form>
 
-      <div class="portal-card overflow-x-auto">
-        <table class="w-full text-left text-sm">
-          <thead style="border-bottom:1px solid #fed7aa;background:#fff7ed;color:#334155;font-size:11px;text-transform:uppercase;">
-            <tr>
-              <th class="py-3 px-4">Ad Soyad</th>
-              <th class="py-3 px-4">Pozisyon</th>
-              <th class="py-3 px-4">Durum</th>
-              <th class="py-3 px-4 text-right">İşlemler</th>
-            </tr>
-          </thead>
-          <tbody id="playersTableBody" class="divide-y divide-slate-100"></tbody>
-        </table>
+      <div class="portal-card overflow-hidden">
+        <div id="playersRosterGrid" class="roster-showcase-grid"></div>
       </div>
     </section>
 
@@ -1120,13 +1368,16 @@
     <section id="tab-users" class="tab-panel hidden space-y-4">
       <div class="portal-card p-4">
         <h3 style="font-size:18px;font-weight:800;color:#0f172a;">Kullanıcı ve Rol Yönetimi</h3>
-        <p style="font-size:12px;color:#64748b;margin-top:4px;">Kullanıcı ekleyin, şifre belirleyin, yetki grubunu atayın ve mevcut hesapları düzenleyin veya silin.</p>
+        <p style="font-size:12px;color:#64748b;margin-top:4px;">Kullanıcı ekleyin, güçlü şifre belirleyin, yetki grubunu atayın ve mevcut hesapları düzenleyin veya silin.</p>
       </div>
 
       <form id="addUserForm" class="portal-card p-4 grid grid-cols-1 sm:grid-cols-5 gap-3">
         <input id="newUserName" type="text" required placeholder="Ad Soyad" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
         <input id="newUserUsername" type="text" required placeholder="Kullanıcı Adı (ör. ahmet)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
-        <input id="newUserPass" type="password" required placeholder="Şifre (ör. 1234)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
+        <div>
+          <input id="newUserPass" type="password" required placeholder="Güçlü Şifre" class="portal-select" style="background:#ffffff;padding:10px 12px;width:100%;" />
+          <div class="password-rule-hint">En az 8 karakter, büyük/küçük harf, rakam ve özel karakter (!@#$%^&amp;*)</div>
+        </div>
         <select id="newUserRole" class="portal-select" style="background:#ffffff;padding:10px 12px;">
           <option value="ADMIN">ADMIN</option>
           <option value="A_TEAM_STAFF">A Takımı Teknik Ekibi</option>
@@ -1156,6 +1407,101 @@
       </div>
     </section>
   </main>
+
+  <!-- Sporcu Kartı Detay & Düzenleme Modalı -->
+  <div id="playerDetailModal" class="hidden">
+    <div class="event-modal-card" style="max-width:680px;">
+      <div class="event-modal-head">
+        <div>
+          <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#ffedd5;color:#c2410c;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">
+            Eczacıbaşı SK Kadro Kartı
+          </span>
+          <h4 id="playerModalHeading" style="font-size:18px;font-weight:800;color:#0f172a;margin-top:6px;">
+            Sporcu Profili
+          </h4>
+        </div>
+        <button type="button" id="closePlayerModalTopBtn" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">
+          ✕
+        </button>
+      </div>
+
+      <div class="event-grid-2" style="align-items:stretch;">
+        <div id="playerModalShowcase" class="roster-modal-preview-card"></div>
+
+        <form id="editPlayerModalForm" style="display:flex;flex-direction:column;gap:10px;">
+          <input id="modalPlayerId" type="hidden" />
+          <div>
+            <label for="modalPlayerName" class="event-field-label">Ad Soyad</label>
+            <input id="modalPlayerName" type="text" required class="event-field-control" />
+          </div>
+          <div class="event-grid-2">
+            <div>
+              <label for="modalPlayerJersey" class="event-field-label">Forma No</label>
+              <input id="modalPlayerJersey" type="number" min="1" max="99" required class="event-field-control" />
+            </div>
+            <div>
+              <label for="modalPlayerHeight" class="event-field-label">Boy</label>
+              <input id="modalPlayerHeight" type="text" placeholder="1.70 M" class="event-field-control" />
+            </div>
+          </div>
+          <div>
+            <label for="modalPlayerTeam" class="event-field-label">Takım</label>
+            <select id="modalPlayerTeam" class="event-field-control">
+              <option value="a-takimi">A Takımı</option>
+              <option value="genc-takim">Genç Takım</option>
+              <option value="yildiz-takim">Yıldız Takım</option>
+              <option value="kucuk-takim">Küçük Takım</option>
+              <option value="midi-takim">Midi Takım</option>
+              <option value="minik-takim">Minik Takım</option>
+              <option value="spor-okulu">Spor Okulu</option>
+            </select>
+          </div>
+          <div>
+            <label for="modalPlayerPos" class="event-field-label">Pozisyon</label>
+            <select id="modalPlayerPos" class="event-field-control">
+              <option value="Pasör">Pasör</option>
+              <option value="Smaçör">Smaçör</option>
+              <option value="Orta Oyuncu">Orta Oyuncu</option>
+              <option value="Pasör Çaprazı">Pasör Çaprazı</option>
+              <option value="Libero">Libero</option>
+            </select>
+          </div>
+          <div>
+            <label class="event-field-label">Sporcu Fotoğrafı (PC'den Seç)</label>
+            <input id="modalPlayerPhotoFileInput" type="file" accept="image/*" style="display:none;" />
+            <div class="photo-picker-toolbar">
+              <button type="button" id="pickPlayerPhotoPcBtn" class="portal-btn portal-btn-sky">
+                💻 PC'den Fotoğraf Seç
+              </button>
+              <button type="button" id="clearPlayerPhotoBtn" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">
+                Temizle
+              </button>
+            </div>
+            <div id="modalPlayerPhotoStatus" style="font-size:11px;color:#64748b;margin-top:5px;">
+              Görsel seçilmedi
+            </div>
+            <input id="modalPlayerPhoto" type="hidden" />
+          </div>
+
+          <div class="event-modal-footer" style="margin-top:auto;">
+            <button type="button" id="modalDeletePlayerBtn" class="btn-danger-solid">
+              Sil
+            </button>
+            <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+              <button type="button" id="closePlayerModalBtn"
+                style="border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;color:#334155;font-size:13px;font-weight:700;padding:10px 14px;cursor:pointer;">
+                Kapat
+              </button>
+              <button type="submit" id="savePlayerModalBtn"
+                style="border:none;border-radius:12px;background:linear-gradient(135deg,#ea580c 0%,#f97316 100%);color:#ffffff;font-size:13px;font-weight:700;padding:10px 16px;cursor:pointer;">
+                Kaydet
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 
   <!-- Excel / CSV Sezon Takvimi Yükleme Modalı -->
   <div id="excelImportModal" class="hidden">
@@ -1253,6 +1599,7 @@
               <option value="kort-2">Antreman Salonu / Kort 2</option>
               <option value="kort-3">Antreman Salonu / Kort 3</option>
               <option value="fitness-salonu">Fitness Salonu</option>
+              <option value="basin-odasi">Basın Odası</option>
             </select>
           </div>
           <div>
@@ -1337,6 +1684,7 @@
         <div>
           <label for="editUserPass" class="event-field-label">Yeni Şifre</label>
           <input id="editUserPass" type="text" required class="event-field-control" />
+          <div class="password-rule-hint">En az 8 karakter, büyük/küçük harf, rakam ve özel karakter (!@#$%^&amp;*)</div>
         </div>
         <div>
           <label for="editUserRole" class="event-field-label">Yetki / Rol</label>
@@ -1457,12 +1805,12 @@
     window.sb = sb;
 
     const KEYS = {
-      users: 'ecz_portal_users_v2',
-      events: 'ecz_portal_events_v2',
-      players: 'ecz_portal_players_v1',
+      users: 'ecz_portal_users_v3',
+      events: 'ecz_portal_events_v3',
+      players: 'ecz_portal_players_v3',
       scout: 'ecz_portal_scout_v1',
       notifications: 'ecz_portal_notifications_v1',
-      session: 'ecz_portal_session_v2'
+      session: 'ecz_portal_session_v3'
     };
 
     const ROLE_LABELS = {
@@ -1503,18 +1851,19 @@
       'kort-1': 'Antreman Salonu / Kort 1',
       'kort-2': 'Antreman Salonu / Kort 2',
       'kort-3': 'Antreman Salonu / Kort 3',
-      'fitness-salonu': 'Fitness Salonu'
+      'fitness-salonu': 'Fitness Salonu',
+      'basin-odasi': 'Basın Odası'
     };
 
     const VALID_COURT_IDS = Object.keys(COURT_LABELS);
 
     const defaultUsers = [
-      { id: 'u-1', username: 'admin', pass: '1234', name: 'BT Yöneticisi', userRole: 'ADMIN' },
-      { id: 'u-2', username: 'ateam_teknik', pass: '1234', name: 'A Takımı Teknik Sorumlusu', userRole: 'A_TEAM_STAFF' },
-      { id: 'u-3', username: 'ateam_oyuncu', pass: '1234', name: 'A Takımı Oyuncusu', userRole: 'A_TEAM_PLAYER' },
-      { id: 'u-4', username: 'altyapi_teknik', pass: '1234', name: 'Altyapı Teknik Sorumlusu', userRole: 'YOUTH_STAFF' },
-      { id: 'u-5', username: 'altyapi_oyuncu', pass: '1234', name: 'Altyapı Oyuncusu', userRole: 'YOUTH_PLAYER' },
-      { id: 'u-6', username: 'tesis', pass: '1234', name: 'Tesis Operasyon Sorumlusu', userRole: 'FACILITY_STAFF' }
+      { id: 'u-1', username: 'admin', pass: 'Eczacibasi1966!', name: 'BT Yöneticisi', userRole: 'ADMIN' },
+      { id: 'u-2', username: 'ateam_teknik', pass: 'ATeam2026!', name: 'A Takımı Teknik Sorumlusu', userRole: 'A_TEAM_STAFF' },
+      { id: 'u-3', username: 'ateam_oyuncu', pass: 'APlayer2026!', name: 'A Takımı Oyuncusu', userRole: 'A_TEAM_PLAYER' },
+      { id: 'u-4', username: 'altyapi_teknik', pass: 'YStaff2026!', name: 'Altyapı Teknik Sorumlusu', userRole: 'YOUTH_STAFF' },
+      { id: 'u-5', username: 'altyapi_oyuncu', pass: 'YPlayer2026!', name: 'Altyapı Oyuncusu', userRole: 'YOUTH_PLAYER' },
+      { id: 'u-6', username: 'tesis', pass: 'Tesis2026!', name: 'Tesis Operasyon Sorumlusu', userRole: 'FACILITY_STAFF' }
     ];
 
     const defaultEvents = [
@@ -1540,6 +1889,13 @@
       }
     ];
 
+    const defaultPlayers = [
+      { id: 'p-1', name: 'Simge Aköz', team: 'a-takimi', position: 'Libero', jerseyNumber: 2, height: '1.68 M', photoUrl: '' },
+      { id: 'p-2', name: 'Selin Adalı', team: 'a-takimi', position: 'Libero', jerseyNumber: 3, height: '1.70 M', photoUrl: '' },
+      { id: 'p-3', name: 'Mayu Ishikawa', team: 'a-takimi', position: 'Smaçör', jerseyNumber: 4, height: '1.74 M', photoUrl: '' },
+      { id: 'p-4', name: 'Dilay Özdemir', team: 'a-takimi', position: 'Pasör', jerseyNumber: 6, height: '1.87 M', photoUrl: '' }
+    ];
+
     const defaultNotifications = [
       {
         id: 'n-1',
@@ -1550,6 +1906,16 @@
         read: false
       }
     ];
+
+    function validatePasswordComplexity(pass) {
+      const val = String(pass || '');
+      if (val.length < 8) return 'Şifre en az 8 karakter olmalıdır.';
+      if (!/[A-ZÇĞİÖŞÜ]/.test(val)) return 'Şifre en az 1 büyük harf içermelidir.';
+      if (!/[a-zçğıöşü]/.test(val)) return 'Şifre en az 1 küçük harf içermelidir.';
+      if (!/[0-9]/.test(val)) return 'Şifre en az 1 rakam içermelidir.';
+      if (!/[^A-Za-z0-9çğıöşüÇĞİÖŞÜ]/.test(val)) return 'Şifre en az 1 özel karakter içermelidir.';
+      return '';
+    }
 
     function normalizeRole(roleVal) {
       const r = String(roleVal || '').trim().toUpperCase();
@@ -1574,7 +1940,19 @@
       if (raw.includes('kort 2') || raw.includes('kort-2')) return 'kort-2';
       if (raw.includes('kort 3') || raw.includes('kort-3')) return 'kort-3';
       if (raw.includes('fitness') || raw.includes('gym')) return 'fitness-salonu';
+      if (raw.includes('basın') || raw.includes('basin') || raw.includes('press')) return 'basin-odasi';
       return 'ana-saha';
+    }
+
+    function formatHeightValue(rawHeight) {
+      const cleaned = String(rawHeight || '').trim();
+      if (!cleaned) return '';
+      if (/m$/i.test(cleaned)) return cleaned.replace(/m$/i, 'M').trim();
+      const num = Number(cleaned.replace(',', '.'));
+      if (!Number.isNaN(num) && num > 0) {
+        return `${num.toFixed(2)} M`;
+      }
+      return cleaned;
     }
 
     function applyTeamThemeToEvent(evObj) {
@@ -1612,9 +1990,7 @@
 
     let usersList = readJson(KEYS.users, defaultUsers).map(u => ({ ...u, userRole: normalizeRole(u.userRole) }));
     let eventsList = readJson(KEYS.events, defaultEvents).map(applyTeamThemeToEvent);
-    let playersList = readJson(KEYS.players, [
-      { id: 'p-1', name: 'Hande Baladın', position: 'Smaçör', status: 'Hazır' }
-    ]);
+    let playersList = readJson(KEYS.players, defaultPlayers);
     let scoutRecords = readJson(KEYS.scout, {
       'ev-1': { score: '3-1 | Servis Karşılama %62' }
     });
@@ -1626,11 +2002,19 @@
 
     let calendarInstance = null;
     let editingEventId = null;
+    let selectedPlayerCardId = playersList[0]?.id || null;
     let activeDate = new Date('2026-12-07T08:00:00');
     let viewMode = 'daily';
     let selectedArea = 'all';
     let selectedTeam = 'all';
     let parsedExcelRows = [];
+
+    let dragState = {
+      active: false,
+      court: null,
+      startHour: null,
+      currentHour: null
+    };
 
     function getRole() {
       return normalizeRole(currentUser?.userRole);
@@ -1662,17 +2046,9 @@
       return ['ADMIN', 'A_TEAM_STAFF', 'YOUTH_STAFF', 'FACILITY_STAFF'].includes(r);
     }
 
-    function canAccessPlayersTab() {
-      return Boolean(getMenuPermissionsForRole(getRole()).players);
-    }
-
     function canEditPlayers() {
       const r = getRole();
       return ['ADMIN', 'A_TEAM_STAFF', 'YOUTH_STAFF'].includes(r);
-    }
-
-    function canAccessScoutTab() {
-      return Boolean(getMenuPermissionsForRole(getRole()).scout);
     }
 
     function canEditScout() {
@@ -1758,7 +2134,15 @@
       }
 
       if (!plRes.error && Array.isArray(plRes.data) && plRes.data.length > 0) {
-        playersList = plRes.data;
+        playersList = plRes.data.map(p => ({
+          id: p.id,
+          name: p.name,
+          team: normalizeTeamId(p.team),
+          position: p.position || 'Smaçör',
+          jerseyNumber: Number(p.jersey_number ?? p.jerseyNumber ?? 1),
+          height: p.height || '',
+          photoUrl: p.photo_url || p.photoUrl || ''
+        }));
         writeJson(KEYS.players, playersList);
       }
 
@@ -1775,7 +2159,7 @@
       const { error } = await sb.from('portal_users').upsert({
         id: String(userObj.id),
         username: userObj.username,
-        password: String(userObj.pass || '1234'),
+        password: String(userObj.pass || ''),
         full_name: userObj.name || userObj.username,
         role: normalizeRole(userObj.userRole),
         allowed_team: 'a-takimi'
@@ -1816,16 +2200,19 @@
       const { error } = await sb.from('players').upsert({
         id: String(playerObj.id),
         name: playerObj.name,
+        team: normalizeTeamId(playerObj.team),
         position: playerObj.position,
-        status: playerObj.status
+        jersey_number: Number(playerObj.jerseyNumber || 1),
+        height: playerObj.height || '',
+        photo_url: playerObj.photoUrl || ''
       }, { onConflict: 'id' });
-      if (error) console.error('Supabase oyuncu kayıt hatası:', error.message);
+      if (error) console.error('Supabase sporcu kayıt hatası:', error.message);
     }
 
     async function deletePlayerSupabase(playerId) {
       if (!sb || !playerId) return;
       const { error } = await sb.from('players').delete().eq('id', String(playerId));
-      if (error) console.error('Supabase oyuncu silme hatası:', error.message);
+      if (error) console.error('Supabase sporcu silme hatası:', error.message);
     }
 
     async function upsertScoutSupabase(eventId, score) {
@@ -1841,6 +2228,8 @@
       const allowed = getAllowedTeamIdsForRole();
       const filterSelect = document.getElementById('teamFilterSelect');
       const eventSelect = document.getElementById('eventTeamInput');
+      const playerTeamSelect = document.getElementById('playerTeamInput');
+      const modalPlayerTeamSelect = document.getElementById('modalPlayerTeam');
 
       if (filterSelect) {
         if (allowed.length === 1) {
@@ -1862,6 +2251,14 @@
 
       if (eventSelect) {
         eventSelect.innerHTML = allowed.map(id => `<option value="${id}">${TEAM_LABELS[id]}</option>`).join('');
+      }
+
+      if (playerTeamSelect) {
+        playerTeamSelect.innerHTML = allowed.map(id => `<option value="${id}">${TEAM_LABELS[id]}</option>`).join('');
+      }
+
+      if (modalPlayerTeamSelect) {
+        modalPlayerTeamSelect.innerHTML = allowed.map(id => `<option value="${id}">${TEAM_LABELS[id]}</option>`).join('');
       }
     }
 
@@ -1939,6 +2336,8 @@
 
       if (tabName === 'calendar') {
         renderSchedule();
+      } else if (tabName === 'players') {
+        renderPlayersRosterGrid();
       }
     }
 
@@ -2102,6 +2501,21 @@
       }
     }
 
+    function highlightDragRange() {
+      document.querySelectorAll('#dailyCourtsBody td.is-drag-selecting').forEach(td => {
+        td.classList.remove('is-drag-selecting');
+      });
+      if (!dragState.active || !dragState.court || dragState.startHour === null || dragState.currentHour === null) return;
+
+      const minH = Math.min(dragState.startHour, dragState.currentHour);
+      const maxH = Math.max(dragState.startHour, dragState.currentHour);
+
+      for (let h = minH; h <= maxH; h++) {
+        const targetCell = document.querySelector(`#dailyCourtsBody td[data-court="${dragState.court}"][data-hour="${h}"]`);
+        targetCell?.classList.add('is-drag-selecting');
+      }
+    }
+
     function renderDailyCourtsGrid() {
       const tbody = document.getElementById('dailyCourtsBody');
       if (!tbody) return;
@@ -2177,7 +2591,8 @@
           }).join('');
 
           return `
-            <td data-slot-start="${slotStart.toISOString()}" data-slot-end="${slotEnd.toISOString()}" data-court="${court.id}"
+            <td data-court="${court.id}" data-hour="${hour}"
+              data-slot-start="${slotStart.toISOString()}" data-slot-end="${slotEnd.toISOString()}"
               class="daily-hour-cell border-r border-b border-slate-200 align-top hover:bg-orange-50/60 transition">
               <div class="daily-slot-hit">${blocksHtml}</div>
             </td>
@@ -2251,32 +2666,158 @@
       }
     }
 
-    function renderPlayersTable() {
-      const tbody = document.getElementById('playersTableBody');
-      if (!tbody) return;
-      const canEdit = canEditPlayers();
+    function renderPlayersRosterGrid() {
+      const grid = document.getElementById('playersRosterGrid');
+      if (!grid) return;
 
-      tbody.innerHTML = playersList.map(p => `
-        <tr data-player-id="${p.id}">
-          <td class="py-3 px-4 font-semibold text-slate-900">${p.name}</td>
-          <td class="py-3 px-4 text-slate-700">${p.position}</td>
-          <td class="py-3 px-4">
-            <select data-action="status" data-id="${p.id}" ${canEdit ? '' : 'disabled'}
-              class="portal-select" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;">
-              <option value="Hazır" ${p.status === 'Hazır' ? 'selected' : ''}>Hazır</option>
-              <option value="Tedavide" ${p.status === 'Tedavide' ? 'selected' : ''}>Tedavide</option>
-              <option value="İzinli" ${p.status === 'İzinli' ? 'selected' : ''}>İzinli</option>
-            </select>
-          </td>
-          <td class="py-3 px-4 text-right">
-            ${canEdit ? `
-              <button type="button" data-action="delete" data-id="${p.id}" class="portal-btn portal-btn-rose">
-                Sil
-              </button>
-            ` : `<span style="font-size:12px;color:#94a3b8;">Salt Okunur</span>`}
-          </td>
-        </tr>
-      `).join('');
+      const allowedTeams = getAllowedTeamIdsForRole();
+      const visiblePlayers = playersList.filter(p => allowedTeams.includes(normalizeTeamId(p.team)));
+
+      if (visiblePlayers.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;padding:24px;text-align:center;font-size:13px;color:#64748b;">Bu yetki grubuna ait kayıtlı sporcu bulunmuyor.</div>`;
+        return;
+      }
+
+      if (!visiblePlayers.some(p => String(p.id) === String(selectedPlayerCardId))) {
+        selectedPlayerCardId = visiblePlayers[0].id;
+      }
+
+      grid.innerHTML = visiblePlayers.map(p => {
+        const jersey = p.jerseyNumber ?? '-';
+        const heightText = formatHeightValue(p.height);
+        const teamId = normalizeTeamId(p.team);
+        const teamName = TEAM_LABELS[teamId] || 'A Takımı';
+        const isSelected = String(p.id) === String(selectedPlayerCardId);
+        const metaTop = `#${jersey}${heightText ? ` ${heightText}` : ''} • ${teamName}`;
+
+        return `
+          <article data-open-player-id="${p.id}" class="roster-player-card ${isSelected ? 'is-selected' : ''}">
+            <div class="roster-bg-number">${jersey}</div>
+            ${p.photoUrl ? `
+              <div class="roster-photo-layer">
+                <img src="${p.photoUrl}" alt="${p.name}" onerror="this.parentElement.style.display='none';" />
+              </div>
+            ` : ''}
+            <div class="roster-meta-overlay">
+              <div class="roster-stat-line">${metaTop}</div>
+              <div class="roster-name-line">${p.name}</div>
+              <div class="roster-pos-line">${p.position || 'Smaçör'}</div>
+            </div>
+            ${isSelected ? `<span class="roster-launch-badge">↗</span>` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    const playerDetailModal = document.getElementById('playerDetailModal');
+
+    function renderPlayerModalShowcase(playerObj) {
+      const box = document.getElementById('playerModalShowcase');
+      if (!box || !playerObj) return;
+      const jersey = playerObj.jerseyNumber ?? '-';
+      const heightText = formatHeightValue(playerObj.height);
+      const teamName = TEAM_LABELS[normalizeTeamId(playerObj.team)] || 'A Takımı';
+
+      box.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:3;">
+          <span style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#fdba74;">
+            ${teamName}
+          </span>
+          <span style="font-size:32px;font-weight:900;line-height:1;color:rgba(234,88,12,0.5);">
+            ${jersey}
+          </span>
+        </div>
+        ${playerObj.photoUrl ? `
+          <div class="roster-modal-photo-wrap">
+            <img src="${playerObj.photoUrl}" alt="${playerObj.name}"
+              onerror="this.parentElement.style.display='none';" />
+          </div>
+        ` : `<div style="height:72px;"></div>`}
+        <div style="position:relative;z-index:3;">
+          <div class="roster-stat-line">#${jersey}${heightText ? ` ${heightText}` : ''}</div>
+          <div class="roster-name-line">${playerObj.name}</div>
+          <div class="roster-pos-line">${playerObj.position || 'Smaçör'}</div>
+        </div>
+      `;
+    }
+
+    function syncPlayerPhotoStatusLabel(photoVal) {
+      const statusEl = document.getElementById('modalPlayerPhotoStatus');
+      if (!statusEl) return;
+      if (!photoVal) {
+        statusEl.textContent = 'Görsel seçilmedi';
+      } else if (String(photoVal).startsWith('data:image/')) {
+        statusEl.textContent = 'PC\'den görsel yüklendi (kaydedilmeye hazır)';
+      } else {
+        statusEl.textContent = `Bağlantı aktif: ${photoVal}`;
+      }
+    }
+
+    function readImageFileAsCompressedDataUrl(file, maxWidth = 640, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+            const targetW = Math.max(1, Math.round(img.width * scale));
+            const targetH = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve(String(reader.result || ''));
+              return;
+            }
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => reject(new Error('Görsel yüklenemedi'));
+          img.src = String(reader.result || '');
+        };
+        reader.onerror = () => reject(new Error('Dosya okunamadı'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openPlayerDetailModal(playerId) {
+      const playerObj = playersList.find(p => String(p.id) === String(playerId));
+      if (!playerObj) return;
+
+      selectedPlayerCardId = playerObj.id;
+      renderPlayersRosterGrid();
+
+      const canEdit = canEditPlayers();
+      document.getElementById('modalPlayerId').value = playerObj.id;
+      document.getElementById('modalPlayerName').value = playerObj.name || '';
+      document.getElementById('modalPlayerJersey').value = playerObj.jerseyNumber ?? 1;
+      document.getElementById('modalPlayerHeight').value = playerObj.height || '';
+      document.getElementById('modalPlayerTeam').value = normalizeTeamId(playerObj.team);
+      document.getElementById('modalPlayerPos').value = playerObj.position || 'Smaçör';
+      document.getElementById('modalPlayerPhoto').value = playerObj.photoUrl || '';
+      syncPlayerPhotoStatusLabel(playerObj.photoUrl || '');
+
+      const fileInput = document.getElementById('modalPlayerPhotoFileInput');
+      if (fileInput) fileInput.value = '';
+
+      ['modalPlayerName', 'modalPlayerJersey', 'modalPlayerHeight', 'modalPlayerTeam', 'modalPlayerPos'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !canEdit;
+      });
+      document.getElementById('pickPlayerPhotoPcBtn')?.classList.toggle('hidden', !canEdit);
+      document.getElementById('clearPlayerPhotoBtn')?.classList.toggle('hidden', !canEdit);
+      document.getElementById('savePlayerModalBtn')?.classList.toggle('hidden', !canEdit);
+      document.getElementById('modalDeletePlayerBtn')?.classList.toggle('hidden', !canEdit);
+
+      renderPlayerModalShowcase(playerObj);
+      playerDetailModal?.classList.remove('hidden');
+      playerDetailModal?.classList.add('flex');
+    }
+
+    function closePlayerDetailModal() {
+      playerDetailModal?.classList.add('hidden');
+      playerDetailModal?.classList.remove('flex');
     }
 
     function renderScoutTable() {
@@ -2305,7 +2846,7 @@
           <tr data-user-id="${u.id}">
             <td class="py-3 px-4 font-semibold text-slate-900">${u.name}</td>
             <td class="py-3 px-4 text-slate-700">${u.username}</td>
-            <td class="py-3 px-4 font-mono text-xs text-slate-700">${u.pass || '1234'}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-700">${u.pass || ''}</td>
             <td class="py-3 px-4">
               <select data-user-action="role" data-id="${u.id}" class="portal-select" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;">
                 ${roleOptionsHtml(u.userRole)}
@@ -2439,6 +2980,7 @@
       if (v.includes('kort 2') || v.includes('kort-2')) return 'kort-2';
       if (v.includes('kort 3') || v.includes('kort-3')) return 'kort-3';
       if (v.includes('fitness') || v.includes('gym')) return 'fitness-salonu';
+      if (v.includes('basın') || v.includes('basin') || v.includes('press')) return 'basin-odasi';
       return 'ana-saha';
     }
 
@@ -2514,7 +3056,7 @@
       const title = String(findVal(['başlık', 'baslik', 'etkinlik', 'maç', 'mac', 'title', 'program', 'açıklama']) || '').trim();
       if (!title) return null;
 
-      const courtRaw = findVal(['saha', 'alan', 'court', 'salon', 'kort']);
+      const courtRaw = findVal(['saha', 'alan', 'court', 'salon', 'kort', 'basın', 'basin']);
       const teamRaw = findVal(['takım', 'takim', 'team', 'kategori']);
       const startRaw = findVal(['başlangıç', 'baslangic', 'start']);
       const endRaw = findVal(['bitiş', 'bitis', 'end']);
@@ -2620,7 +3162,7 @@
 
     function refreshAll() {
       renderSchedule();
-      renderPlayersTable();
+      renderPlayersRosterGrid();
       renderScoutTable();
       renderUsersTable();
       renderNotificationsUI();
@@ -2632,10 +3174,6 @@
         document.getElementById('loginUsername').value,
         document.getElementById('loginPassword').value
       );
-    });
-
-    document.querySelectorAll('button[data-quick-user]').forEach(btn => {
-      btn.addEventListener('click', () => attemptLogin(btn.dataset.quickUser, '1234'));
     });
 
     document.getElementById('logoutBtn').addEventListener('click', () => {
@@ -2688,24 +3226,64 @@
       renderSchedule();
     });
 
-    document.getElementById('dailyCourtsBody').addEventListener('click', (e) => {
+    const dailyCourtsBodyEl = document.getElementById('dailyCourtsBody');
+
+    dailyCourtsBodyEl.addEventListener('pointerdown', (e) => {
+      if (!canManageSchedule()) return;
       const editBtn = e.target.closest('button[data-edit-event-id]');
       if (editBtn) {
-        if (!canManageSchedule()) return;
+        e.stopPropagation();
         const ev = eventsList.find(item => String(item.id) === String(editBtn.dataset.editEventId));
         if (ev) openEventModalForEdit(ev);
         return;
       }
 
-      const td = e.target.closest('td[data-slot-start]');
-      if (td && canManageSchedule()) {
-        openEventModalWithRange(
-          new Date(td.dataset.slotStart),
-          new Date(td.dataset.slotEnd),
-          td.dataset.court || 'ana-saha'
-        );
+      const td = e.target.closest('td[data-court][data-hour]');
+      if (!td) return;
+
+      const hour = Number(td.dataset.hour);
+      const court = normalizeCourtId(td.dataset.court);
+      if (Number.isNaN(hour)) return;
+
+      dragState = {
+        active: true,
+        court,
+        startHour: hour,
+        currentHour: hour
+      };
+      highlightDragRange();
+    });
+
+    dailyCourtsBodyEl.addEventListener('pointermove', (e) => {
+      if (!dragState.active) return;
+      const targetAtPoint = document.elementFromPoint(e.clientX, e.clientY);
+      const td = targetAtPoint?.closest('td[data-court][data-hour]');
+      if (!td) return;
+
+      const tdCourt = normalizeCourtId(td.dataset.court);
+      const tdHour = Number(td.dataset.hour);
+      if (tdCourt === dragState.court && !Number.isNaN(tdHour)) {
+        dragState.currentHour = tdHour;
+        highlightDragRange();
       }
     });
+
+    function finishDragSelection() {
+      if (!dragState.active) return;
+      const minH = Math.min(dragState.startHour, dragState.currentHour);
+      const maxH = Math.max(dragState.startHour, dragState.currentHour);
+      const court = dragState.court || 'ana-saha';
+
+      dragState = { active: false, court: null, startHour: null, currentHour: null };
+      highlightDragRange();
+
+      const startDt = new Date(activeDate.getFullYear(), activeDate.getMonth(), activeDate.getDate(), minH, 0, 0, 0);
+      const endDt = new Date(activeDate.getFullYear(), activeDate.getMonth(), activeDate.getDate(), maxH + 1, 0, 0, 0);
+      openEventModalWithRange(startDt, endDt, court);
+    }
+
+    window.addEventListener('pointerup', finishDragSelection);
+    window.addEventListener('pointercancel', finishDragSelection);
 
     document.getElementById('openEventModalBtn').addEventListener('click', () => {
       if (!canManageSchedule()) return;
@@ -2742,28 +3320,12 @@
           'Bitiş': '16:00'
         },
         {
-          'Başlık': 'Yıldız Takım Antrenmanı',
-          'Takım': 'Yıldız Takım',
-          'Saha': 'Antreman Salonu / Kort 2',
-          'Tarih': '08.12.2026',
-          'Başlangıç': '16:00',
-          'Bitiş': '18:00'
-        },
-        {
-          'Başlık': 'Küçük Takım Çalışması',
-          'Takım': 'Küçük Takım',
-          'Saha': 'Antreman Salonu / Kort 3',
-          'Tarih': '09.12.2026',
-          'Başlangıç': '15:00',
-          'Bitiş': '16:30'
-        },
-        {
-          'Başlık': 'A Takımı Kuvvet Seansı',
+          'Başlık': 'Maç Sonu Basın Toplantısı',
           'Takım': 'A Takımı',
-          'Saha': 'Fitness Salonu',
+          'Saha': 'Basın Odası',
           'Tarih': '09.12.2026',
-          'Başlangıç': '11:00',
-          'Bitiş': '12:30'
+          'Başlangıç': '19:30',
+          'Bitiş': '20:30'
         }
       ];
 
@@ -3010,7 +3572,7 @@
       const teamLabel = selectedTeam === 'all' ? 'Tüm Takımlar' : (TEAM_LABELS[selectedTeam] || selectedTeam);
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 18px sans-serif';
-      ctx.fillText(`Tarih: ${dateTitle} | Saha: ${areaLabel} | Takım: ${teamLabel}`, 28, 112);
+      ctx.fillText(`Tarih: ${dateTitle} | Alan: ${areaLabel} | Takım: ${teamLabel}`, 28, 112);
 
       const list = getFilteredEvents();
       ctx.font = '15px sans-serif';
@@ -3109,41 +3671,137 @@
     document.getElementById('addPlayerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!canEditPlayers()) return;
+      const name = document.getElementById('playerNameInput').value.trim();
+      const team = normalizeTeamId(document.getElementById('playerTeamInput').value);
+      const position = document.getElementById('playerPosInput').value;
+      const jerseyNumber = Number(document.getElementById('playerJerseyInput').value);
+      const height = formatHeightValue(document.getElementById('playerHeightInput').value);
+
+      if (!name || !position || Number.isNaN(jerseyNumber) || jerseyNumber < 1 || jerseyNumber > 99) {
+        alert('Lütfen geçerli bir sporcu adı, takım, pozisyon ve 1-99 arası forma numarası girin.');
+        return;
+      }
+
       const p = {
         id: 'p-' + Date.now(),
-        name: document.getElementById('playerNameInput').value.trim(),
-        position: document.getElementById('playerPosInput').value.trim(),
-        status: document.getElementById('playerStatusInput').value
+        name,
+        team,
+        position,
+        jerseyNumber,
+        height,
+        photoUrl: ''
       };
-      if (!p.name || !p.position) return;
+      selectedPlayerCardId = p.id;
       playersList.push(p);
       writeJson(KEYS.players, playersList);
       await upsertPlayerSupabase(p);
-      renderPlayersTable();
+      renderPlayersRosterGrid();
       e.target.reset();
+      populateTeamDropdownsForRole();
     });
 
-    document.getElementById('playersTableBody').addEventListener('change', async (e) => {
-      const target = e.target;
-      if (target?.dataset?.action !== 'status' || !canEditPlayers()) return;
-      const playerId = String(target.dataset.id);
-      const newStatus = target.value;
+    document.getElementById('playersRosterGrid')?.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-open-player-id]');
+      if (!card) return;
+      openPlayerDetailModal(card.dataset.openPlayerId);
+    });
+
+    document.getElementById('pickPlayerPhotoPcBtn')?.addEventListener('click', () => {
+      if (!canEditPlayers()) return;
+      document.getElementById('modalPlayerPhotoFileInput')?.click();
+    });
+
+    document.getElementById('clearPlayerPhotoBtn')?.addEventListener('click', () => {
+      if (!canEditPlayers()) return;
+      const fileInput = document.getElementById('modalPlayerPhotoFileInput');
+      if (fileInput) fileInput.value = '';
+      document.getElementById('modalPlayerPhoto').value = '';
+      syncPlayerPhotoStatusLabel('');
+
+      renderPlayerModalShowcase({
+        name: document.getElementById('modalPlayerName').value.trim() || 'Sporcu',
+        jerseyNumber: Number(document.getElementById('modalPlayerJersey').value) || 1,
+        height: document.getElementById('modalPlayerHeight').value.trim(),
+        team: document.getElementById('modalPlayerTeam').value,
+        position: document.getElementById('modalPlayerPos').value,
+        photoUrl: ''
+      });
+    });
+
+    document.getElementById('modalPlayerPhotoFileInput')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        alert('Lütfen bir resim dosyası (.jpg, .png, .webp) seçin.');
+        return;
+      }
+
+      try {
+        const compressedDataUrl = await readImageFileAsCompressedDataUrl(file, 640, 0.82);
+        document.getElementById('modalPlayerPhoto').value = compressedDataUrl;
+        syncPlayerPhotoStatusLabel(compressedDataUrl);
+
+        renderPlayerModalShowcase({
+          name: document.getElementById('modalPlayerName').value.trim() || 'Sporcu',
+          jerseyNumber: Number(document.getElementById('modalPlayerJersey').value) || 1,
+          height: document.getElementById('modalPlayerHeight').value.trim(),
+          team: document.getElementById('modalPlayerTeam').value,
+          position: document.getElementById('modalPlayerPos').value,
+          photoUrl: compressedDataUrl
+        });
+      } catch (err) {
+        console.error('Fotoğraf okuma hatası:', err);
+        alert('Fotoğraf işlenirken bir sorun oluştu.');
+      }
+    });
+
+    document.getElementById('closePlayerModalBtn')?.addEventListener('click', closePlayerDetailModal);
+    document.getElementById('closePlayerModalTopBtn')?.addEventListener('click', closePlayerDetailModal);
+
+    document.getElementById('editPlayerModalForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!canEditPlayers()) return;
+      const playerId = String(document.getElementById('modalPlayerId').value || '');
+      const name = document.getElementById('modalPlayerName').value.trim();
+      const jerseyNumber = Number(document.getElementById('modalPlayerJersey').value);
+      const height = formatHeightValue(document.getElementById('modalPlayerHeight').value);
+      const team = normalizeTeamId(document.getElementById('modalPlayerTeam').value);
+      const position = document.getElementById('modalPlayerPos').value;
+      const photoUrl = document.getElementById('modalPlayerPhoto').value.trim();
+
+      if (!playerId || !name || Number.isNaN(jerseyNumber) || jerseyNumber < 1 || jerseyNumber > 99) {
+        alert('Lütfen geçerli sporcu bilgilerini girin.');
+        return;
+      }
+
       const idx = playersList.findIndex(item => String(item.id) === playerId);
       if (idx < 0) return;
-      playersList[idx] = { ...playersList[idx], status: newStatus };
+
+      const updatedPlayer = {
+        ...playersList[idx],
+        name,
+        jerseyNumber,
+        height,
+        team,
+        position,
+        photoUrl
+      };
+      playersList[idx] = updatedPlayer;
       writeJson(KEYS.players, playersList);
-      await upsertPlayerSupabase(playersList[idx]);
-      renderPlayersTable();
+      await upsertPlayerSupabase(updatedPlayer);
+      renderPlayersRosterGrid();
+      closePlayerDetailModal();
     });
 
-    document.getElementById('playersTableBody').addEventListener('click', async (e) => {
-      const btn = e.target.closest('button[data-action="delete"]');
-      if (!btn || !canEditPlayers()) return;
-      const playerId = String(btn.dataset.id);
+    document.getElementById('modalDeletePlayerBtn')?.addEventListener('click', async () => {
+      if (!canEditPlayers()) return;
+      const playerId = String(document.getElementById('modalPlayerId').value || '');
+      if (!playerId) return;
       playersList = playersList.filter(item => String(item.id) !== playerId);
       writeJson(KEYS.players, playersList);
       await deletePlayerSupabase(playerId);
-      renderPlayersTable();
+      renderPlayersRosterGrid();
+      closePlayerDetailModal();
     });
 
     document.getElementById('scoutForm').addEventListener('submit', async (e) => {
@@ -3174,9 +3832,16 @@
       if (!isAdminRole()) return;
       const name = document.getElementById('newUserName').value.trim();
       const username = document.getElementById('newUserUsername').value.trim();
-      const pass = (document.getElementById('newUserPass')?.value || '1234').trim() || '1234';
+      const pass = String(document.getElementById('newUserPass')?.value || '').trim();
       const userRole = normalizeRole(document.getElementById('newUserRole').value);
       if (!name || !username) return;
+
+      const passError = validatePasswordComplexity(pass);
+      if (passError) {
+        alert(passError);
+        return;
+      }
+
       if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) {
         alert('Bu kullanıcı adı zaten mevcut.');
         return;
@@ -3227,7 +3892,7 @@
         document.getElementById('editUserId').value = targetUser.id;
         document.getElementById('editUserName').value = targetUser.name || '';
         document.getElementById('editUserUsername').value = targetUser.username || '';
-        document.getElementById('editUserPass').value = targetUser.pass || '1234';
+        document.getElementById('editUserPass').value = targetUser.pass || '';
         document.getElementById('editUserRole').value = normalizeRole(targetUser.userRole);
         editUserModal?.classList.remove('hidden');
         editUserModal?.classList.add('flex');
@@ -3249,9 +3914,15 @@
       const userId = String(document.getElementById('editUserId').value || '');
       const name = document.getElementById('editUserName').value.trim();
       const username = document.getElementById('editUserUsername').value.trim();
-      const pass = document.getElementById('editUserPass').value.trim() || '1234';
+      const pass = String(document.getElementById('editUserPass').value || '').trim();
       const userRole = normalizeRole(document.getElementById('editUserRole').value);
       if (!userId || !name || !username) return;
+
+      const passError = validatePasswordComplexity(pass);
+      if (passError) {
+        alert(passError);
+        return;
+      }
 
       if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase() && String(u.id) !== userId)) {
         alert('Bu kullanıcı adı başka bir kayıtta kullanılıyor.');
