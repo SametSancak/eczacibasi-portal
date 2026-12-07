@@ -183,6 +183,41 @@
       color: #ffffff !important;
     }
 
+    .daily-hour-row {
+      height: 44px;
+    }
+
+    .daily-hour-cell {
+      height: 44px;
+      padding: 0;
+      position: relative;
+      vertical-align: top;
+    }
+
+    .daily-slot-hit {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 44px;
+      padding: 2px 6px;
+    }
+
+    .daily-event-span-block {
+      position: absolute;
+      z-index: 5;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 2px;
+      overflow: hidden;
+    }
+
     #loginOverlay {
       position: fixed !important;
       inset: 0 !important;
@@ -622,14 +657,14 @@
       }
 
       #dailyCourtsGrid table {
-        min-width: 600px;
+        min-width: 820px;
       }
 
       #dailyCourtsGrid th:first-child,
       #dailyCourtsGrid td:first-child {
         position: sticky;
         left: 0;
-        z-index: 2;
+        z-index: 8;
         background: #fff7ed;
         min-width: 48px;
         width: 48px;
@@ -640,7 +675,7 @@
       }
 
       #dailyCourtsGrid .court-col {
-        min-width: 175px;
+        min-width: 155px;
       }
 
       .notif-grid-2,
@@ -796,12 +831,12 @@
 
         <div class="login-badge-row">
           <div class="login-mini-stat">
-            <div style="font-size:12px;font-weight:700;">3 Saha</div>
-            <div style="font-size:11px;color:#ffedd5;margin-top:2px;">Ana, Antrenman, Gym</div>
+            <div style="font-size:12px;font-weight:700;">5 Saha</div>
+            <div style="font-size:11px;color:#ffedd5;margin-top:2px;">Kort 1–3 &amp; Gym</div>
           </div>
           <div class="login-mini-stat">
-            <div style="font-size:12px;font-weight:700;">Excel Aktarım</div>
-            <div style="font-size:11px;color:#ffedd5;margin-top:2px;">2026–2027 Fikstür</div>
+            <div style="font-size:12px;font-weight:700;">7 Takım Grubu</div>
+            <div style="font-size:11px;color:#ffedd5;margin-top:2px;">A Takımı &amp; Altyapı</div>
           </div>
           <div class="login-mini-stat">
             <div style="font-size:12px;font-weight:700;">Rol Yetkisi</div>
@@ -951,10 +986,12 @@
           <div class="portal-filter-item flex items-center gap-2">
             <label for="areaFilterSelect" style="font-weight:700;color:#334155;">Saha / Alan:</label>
             <select id="areaFilterSelect" class="portal-select">
-              <option value="all">Tüm Alanlar</option>
-              <option value="main-court">Main Court / Ana Saha</option>
-              <option value="training-court">Training Court / Antrenman</option>
-              <option value="fitness-gym">Fitness Gym</option>
+              <option value="all">Tüm Sahalar</option>
+              <option value="ana-saha">Ana Saha</option>
+              <option value="kort-1">Antreman Salonu / Kort 1</option>
+              <option value="kort-2">Antreman Salonu / Kort 2</option>
+              <option value="kort-3">Antreman Salonu / Kort 3</option>
+              <option value="fitness-salonu">Fitness Salonu</option>
             </select>
           </div>
 
@@ -963,7 +1000,12 @@
             <select id="teamFilterSelect" class="portal-select">
               <option value="all">Tüm Takımlar</option>
               <option value="a-takimi">A Takımı</option>
-              <option value="altyapi">Altyapı</option>
+              <option value="genc-takim">Genç Takım</option>
+              <option value="yildiz-takim">Yıldız Takım</option>
+              <option value="kucuk-takim">Küçük Takım</option>
+              <option value="midi-takim">Midi Takım</option>
+              <option value="minik-takim">Minik Takım</option>
+              <option value="spor-okulu">Spor Okulu</option>
             </select>
           </div>
         </div>
@@ -1019,20 +1061,26 @@
           </div>
         </div>
 
-        <!-- Günlük Görünüm: 3 Saha Sütunu -->
+        <!-- Günlük Görünüm: 5 Saha Sütunu -->
         <div id="dailyCourtsGrid" class="overflow-x-auto">
           <table class="w-full border-collapse text-xs">
             <thead>
               <tr style="background:#fff7ed;border-bottom:1px solid #fed7aa;color:#0f172a;">
                 <th class="w-16 py-2.5 px-2 border-r border-slate-200 text-center font-bold">Saat</th>
-                <th id="colHeader-main-court" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">
-                  Main Court / Ana Saha
+                <th id="colHeader-ana-saha" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">
+                  Ana Saha
                 </th>
-                <th id="colHeader-training-court" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">
-                  Training Court / Antrenman
+                <th id="colHeader-kort-1" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">
+                  Antreman Salonu / Kort 1
                 </th>
-                <th id="colHeader-fitness-gym" class="court-col py-2.5 px-3 text-center font-bold">
-                  Fitness Gym
+                <th id="colHeader-kort-2" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">
+                  Antreman Salonu / Kort 2
+                </th>
+                <th id="colHeader-kort-3" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">
+                  Antreman Salonu / Kort 3
+                </th>
+                <th id="colHeader-fitness-salonu" class="court-col py-2.5 px-3 text-center font-bold">
+                  Fitness Salonu
                 </th>
               </tr>
             </thead>
@@ -1170,7 +1218,7 @@
 
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;font-size:12px;color:#334155;">
         <div>
-          <strong>Desteklenen sütunlar:</strong> <code>Başlık</code>, <code>Takım</code>, <code>Saha</code>, <code>Tarih</code> (veya <code>Başlangıç</code> / <code>Bitiş</code>)
+          <strong>Desteklenen sütunlar:</strong> <code>Başlık</code>, <code>Takım</code>, <code>Saha</code>, <code>Tarih</code>, <code>Başlangıç</code>, <code>Bitiş</code>
         </div>
         <button type="button" id="downloadExcelTemplateBtn" class="portal-btn" style="background:#ffffff;color:#0369a1;border:1px solid #7dd3fc;">
           📄 Örnek Excel Şablonu İndir (.xlsx)
@@ -1242,16 +1290,23 @@
           <div>
             <label for="eventCourtInput" class="event-field-label">Saha / Alan</label>
             <select id="eventCourtInput" class="event-field-control">
-              <option value="main-court">Main Court / Ana Saha</option>
-              <option value="training-court">Training Court / Antrenman</option>
-              <option value="fitness-gym">Fitness Gym</option>
+              <option value="ana-saha">Ana Saha</option>
+              <option value="kort-1">Antreman Salonu / Kort 1</option>
+              <option value="kort-2">Antreman Salonu / Kort 2</option>
+              <option value="kort-3">Antreman Salonu / Kort 3</option>
+              <option value="fitness-salonu">Fitness Salonu</option>
             </select>
           </div>
           <div>
             <label for="eventTeamInput" class="event-field-label">Takım</label>
             <select id="eventTeamInput" class="event-field-control">
               <option value="a-takimi">A Takımı</option>
-              <option value="altyapi">Altyapı</option>
+              <option value="genc-takim">Genç Takım</option>
+              <option value="yildiz-takim">Yıldız Takım</option>
+              <option value="kucuk-takim">Küçük Takım</option>
+              <option value="midi-takim">Midi Takım</option>
+              <option value="minik-takim">Minik Takım</option>
+              <option value="spor-okulu">Spor Okulu</option>
             </select>
           </div>
         </div>
@@ -1374,7 +1429,12 @@
             <select id="notifTargetSelect" class="notif-control">
               <option value="Tüm Kadro">Tüm Kadro</option>
               <option value="A Takımı">A Takımı</option>
-              <option value="Altyapı">Altyapı</option>
+              <option value="Genç Takım">Genç Takım</option>
+              <option value="Yıldız Takım">Yıldız Takım</option>
+              <option value="Küçük Takım">Küçük Takım</option>
+              <option value="Midi Takım">Midi Takım</option>
+              <option value="Minik Takım">Minik Takım</option>
+              <option value="Spor Okulu">Spor Okulu</option>
               <option value="Teknik & Sağlık Ekibi">Teknik &amp; Sağlık Ekibi</option>
               <option value="Tesis Personeli">Tesis Personeli</option>
             </select>
@@ -1440,7 +1500,7 @@
 
     const KEYS = {
       users: 'ecz_portal_users_v2',
-      events: 'ecz_portal_events_v1',
+      events: 'ecz_portal_events_v2',
       players: 'ecz_portal_players_v1',
       scout: 'ecz_portal_scout_v1',
       notifications: 'ecz_portal_notifications_v1',
@@ -1458,11 +1518,37 @@
 
     const VALID_ROLES = Object.keys(ROLE_LABELS);
 
-    const COURT_LABELS = {
-      'main-court': 'Main Court / Ana Saha',
-      'training-court': 'Training Court / Antrenman',
-      'fitness-gym': 'Fitness Gym'
+    const TEAM_LABELS = {
+      'a-takimi': 'A Takımı',
+      'genc-takim': 'Genç Takım',
+      'yildiz-takim': 'Yıldız Takım',
+      'kucuk-takim': 'Küçük Takım',
+      'midi-takim': 'Midi Takım',
+      'minik-takim': 'Minik Takım',
+      'spor-okulu': 'Spor Okulu'
     };
+
+    const TEAM_THEMES = {
+      'a-takimi': { bg: '#ea580c', border: '#c2410c', text: '#ffffff' },
+      'genc-takim': { bg: '#00e5ff', border: '#00b8d4', text: '#0f172a' },
+      'yildiz-takim': { bg: '#00ff00', border: '#00c800', text: '#0f172a' },
+      'kucuk-takim': { bg: '#ffb3d9', border: '#f472b6', text: '#0f172a' },
+      'midi-takim': { bg: '#ffff00', border: '#eab308', text: '#0f172a' },
+      'minik-takim': { bg: '#ffbb00', border: '#d97706', text: '#0f172a' },
+      'spor-okulu': { bg: '#10b981', border: '#059669', text: '#ffffff' }
+    };
+
+    const YOUTH_TEAM_IDS = ['genc-takim', 'yildiz-takim', 'kucuk-takim', 'midi-takim', 'minik-takim', 'spor-okulu'];
+
+    const COURT_LABELS = {
+      'ana-saha': 'Ana Saha',
+      'kort-1': 'Antreman Salonu / Kort 1',
+      'kort-2': 'Antreman Salonu / Kort 2',
+      'kort-3': 'Antreman Salonu / Kort 3',
+      'fitness-salonu': 'Fitness Salonu'
+    };
+
+    const VALID_COURT_IDS = Object.keys(COURT_LABELS);
 
     const defaultUsers = [
       { id: 'u-1', username: 'admin', pass: '1234', name: 'BT Yöneticisi', userRole: 'ADMIN' },
@@ -1479,20 +1565,20 @@
         title: 'A Takımı Top Antrenmanı',
         start: '2026-12-07T10:00:00',
         end: '2026-12-07T12:00:00',
-        backgroundColor: '#EA580C',
-        borderColor: '#EA580C',
-        textColor: '#FFFFFF',
-        extendedProps: { team: 'a-takimi', court: 'main-court', category: 'training' }
+        backgroundColor: TEAM_THEMES['a-takimi'].bg,
+        borderColor: TEAM_THEMES['a-takimi'].border,
+        textColor: TEAM_THEMES['a-takimi'].text,
+        extendedProps: { team: 'a-takimi', court: 'ana-saha', category: 'training' }
       },
       {
         id: 'ev-2',
-        title: 'Altyapı Gelişim Antrenmanı',
+        title: 'Genç Takım Teknik Antrenmanı',
         start: '2026-12-07T14:00:00',
         end: '2026-12-07T16:00:00',
-        backgroundColor: '#EA580C',
-        borderColor: '#EA580C',
-        textColor: '#FFFFFF',
-        extendedProps: { team: 'altyapi', court: 'training-court', category: 'training' }
+        backgroundColor: TEAM_THEMES['genc-takim'].bg,
+        borderColor: TEAM_THEMES['genc-takim'].border,
+        textColor: TEAM_THEMES['genc-takim'].text,
+        extendedProps: { team: 'genc-takim', court: 'kort-1', category: 'training' }
       }
     ];
 
@@ -1510,6 +1596,43 @@
     function normalizeRole(roleVal) {
       const r = String(roleVal || '').trim().toUpperCase();
       return VALID_ROLES.includes(r) ? r : 'A_TEAM_PLAYER';
+    }
+
+    function normalizeTeamId(teamVal) {
+      const raw = String(teamVal || '').trim().toLowerCase();
+      if (raw === 'altyapi' || raw === 'genç takım' || raw === 'genc-takim' || raw === 'genc takim') return 'genc-takim';
+      if (raw === 'yıldız takım' || raw === 'yildiz-takim' || raw === 'yildiz takim') return 'yildiz-takim';
+      if (raw === 'küçük takım' || raw === 'kucuk-takim' || raw === 'kucuk takim') return 'kucuk-takim';
+      if (raw === 'midi takım' || raw === 'midi-takim' || raw === 'midi takim') return 'midi-takim';
+      if (raw === 'minik takım' || raw === 'minik-takim' || raw === 'minik takim') return 'minik-takim';
+      if (raw === 'spor okulu' || raw === 'spor-okulu') return 'spor-okulu';
+      return TEAM_LABELS[raw] ? raw : 'a-takimi';
+    }
+
+    function normalizeCourtId(courtVal) {
+      const raw = String(courtVal || '').trim().toLowerCase();
+      if (VALID_COURT_IDS.includes(raw)) return raw;
+      if (raw.includes('kort 1') || raw.includes('kort-1') || raw.includes('training')) return 'kort-1';
+      if (raw.includes('kort 2') || raw.includes('kort-2')) return 'kort-2';
+      if (raw.includes('kort 3') || raw.includes('kort-3')) return 'kort-3';
+      if (raw.includes('fitness') || raw.includes('gym')) return 'fitness-salonu';
+      return 'ana-saha';
+    }
+
+    function applyTeamThemeToEvent(evObj) {
+      const team = normalizeTeamId(evObj.extendedProps?.team);
+      const theme = TEAM_THEMES[team] || TEAM_THEMES['a-takimi'];
+      return {
+        ...evObj,
+        backgroundColor: theme.bg,
+        borderColor: theme.border,
+        textColor: theme.text,
+        extendedProps: {
+          ...(evObj.extendedProps || {}),
+          team,
+          court: normalizeCourtId(evObj.extendedProps?.court)
+        }
+      };
     }
 
     function readJson(key, fallback) {
@@ -1530,7 +1653,7 @@
     }
 
     let usersList = readJson(KEYS.users, defaultUsers).map(u => ({ ...u, userRole: normalizeRole(u.userRole) }));
-    let eventsList = readJson(KEYS.events, defaultEvents);
+    let eventsList = readJson(KEYS.events, defaultEvents).map(applyTeamThemeToEvent);
     let playersList = readJson(KEYS.players, [
       { id: 'p-1', name: 'Hande Baladın', position: 'Smaçör', status: 'Hazır' }
     ]);
@@ -1604,11 +1727,11 @@
       return ['ADMIN', 'A_TEAM_STAFF', 'YOUTH_STAFF', 'FACILITY_STAFF'].includes(r);
     }
 
-    function getLockedTeamForRole() {
+    function getAllowedTeamIdsForRole() {
       const r = getRole();
-      if (r === 'A_TEAM_STAFF' || r === 'A_TEAM_PLAYER') return 'a-takimi';
-      if (r === 'YOUTH_STAFF' || r === 'YOUTH_PLAYER') return 'altyapi';
-      return null;
+      if (r === 'A_TEAM_STAFF' || r === 'A_TEAM_PLAYER') return ['a-takimi'];
+      if (r === 'YOUTH_STAFF' || r === 'YOUTH_PLAYER') return YOUTH_TEAM_IDS;
+      return Object.keys(TEAM_LABELS);
     }
 
     function setSyncBadge(text, ok = true) {
@@ -1648,7 +1771,7 @@
       ]);
 
       if (!evRes.error && Array.isArray(evRes.data) && evRes.data.length > 0) {
-        eventsList = evRes.data.map(row => ({
+        eventsList = evRes.data.map(row => applyTeamThemeToEvent({
           id: row.id,
           title: row.title,
           start: row.start_time,
@@ -1656,7 +1779,7 @@
           backgroundColor: row.background_color || '#EA580C',
           borderColor: row.border_color || '#EA580C',
           textColor: row.text_color || '#FFFFFF',
-          extendedProps: row.extended_props || { court: 'main-court', team: 'a-takimi' }
+          extendedProps: row.extended_props || { court: 'ana-saha', team: 'a-takimi' }
         }));
         writeJson(KEYS.events, eventsList);
       }
@@ -1710,15 +1833,16 @@
 
     async function upsertEventSupabase(evObj) {
       if (!sb || !evObj) return;
+      const themed = applyTeamThemeToEvent(evObj);
       const { error } = await sb.from('calendar_events').upsert({
-        id: String(evObj.id),
-        title: evObj.title,
-        start_time: evObj.start,
-        end_time: evObj.end,
-        background_color: evObj.backgroundColor || '#EA580C',
-        border_color: evObj.borderColor || '#EA580C',
-        text_color: evObj.textColor || '#FFFFFF',
-        extended_props: evObj.extendedProps || {}
+        id: String(themed.id),
+        title: themed.title,
+        start_time: themed.start,
+        end_time: themed.end,
+        background_color: themed.backgroundColor,
+        border_color: themed.borderColor,
+        text_color: themed.textColor,
+        extended_props: themed.extendedProps || {}
       }, { onConflict: 'id' });
       if (error) console.error('Supabase etkinlik kayıt hatası:', error.message);
     }
@@ -1755,6 +1879,34 @@
       if (error) console.error('Supabase scout kayıt hatası:', error.message);
     }
 
+    function populateTeamDropdownsForRole() {
+      const allowed = getAllowedTeamIdsForRole();
+      const filterSelect = document.getElementById('teamFilterSelect');
+      const eventSelect = document.getElementById('eventTeamInput');
+
+      if (filterSelect) {
+        if (allowed.length === 1) {
+          filterSelect.innerHTML = `<option value="${allowed[0]}">${TEAM_LABELS[allowed[0]]}</option>`;
+          selectedTeam = allowed[0];
+          filterSelect.value = allowed[0];
+          filterSelect.disabled = true;
+        } else {
+          const allLabel = allowed.length === Object.keys(TEAM_LABELS).length ? 'Tüm Takımlar' : 'Tüm Altyapı Takımları';
+          filterSelect.innerHTML = `<option value="all">${allLabel}</option>` +
+            allowed.map(id => `<option value="${id}">${TEAM_LABELS[id]}</option>`).join('');
+          filterSelect.disabled = false;
+          if (selectedTeam !== 'all' && !allowed.includes(selectedTeam)) {
+            selectedTeam = 'all';
+          }
+          filterSelect.value = selectedTeam;
+        }
+      }
+
+      if (eventSelect) {
+        eventSelect.innerHTML = allowed.map(id => `<option value="${id}">${TEAM_LABELS[id]}</option>`).join('');
+      }
+    }
+
     function applySessionUI() {
       const overlay = document.getElementById('loginOverlay');
       const activeUserLabel = document.getElementById('activeUserLabel');
@@ -1787,17 +1939,7 @@
       document.getElementById('notificationForm')?.classList.toggle('hidden', !canPostNotifications());
       document.getElementById('clearNotificationsBtn')?.classList.toggle('hidden', !canPostNotifications());
 
-      const lockedTeam = getLockedTeamForRole();
-      const teamSelect = document.getElementById('teamFilterSelect');
-      if (lockedTeam) {
-        selectedTeam = lockedTeam;
-        if (teamSelect) {
-          teamSelect.value = lockedTeam;
-          teamSelect.disabled = true;
-        }
-      } else if (teamSelect) {
-        teamSelect.disabled = false;
-      }
+      populateTeamDropdownsForRole();
 
       const activeSection = Array.from(document.querySelectorAll('.tab-panel'))
         .find(el => !el.classList.contains('hidden'));
@@ -1852,11 +1994,12 @@
       const startMs = new Date(startStr).getTime();
       const endMs = new Date(endStr).getTime();
       if (Number.isNaN(startMs) || Number.isNaN(endMs)) return [];
+      const targetCourt = normalizeCourtId(court);
 
       return eventsList.filter(ev => {
         if (ignoreEventId && String(ev.id) === String(ignoreEventId)) return false;
-        const evCourt = ev.extendedProps?.court || 'main-court';
-        if (evCourt !== court) return false;
+        const evCourt = normalizeCourtId(ev.extendedProps?.court);
+        if (evCourt !== targetCourt) return false;
         const evStartMs = new Date(ev.start).getTime();
         const evEndMs = ev.end ? new Date(ev.end).getTime() : (evStartMs + 60 * 60 * 1000);
         return startMs < evEndMs && endMs > evStartMs;
@@ -1871,7 +2014,7 @@
 
       const startVal = document.getElementById('eventStartInput')?.value;
       const endVal = document.getElementById('eventEndInput')?.value;
-      const courtVal = document.getElementById('eventCourtInput')?.value || 'main-court';
+      const courtVal = document.getElementById('eventCourtInput')?.value || 'ana-saha';
 
       if (!startVal || !endVal || new Date(endVal) <= new Date(startVal)) {
         box.classList.add('hidden');
@@ -1892,20 +2035,19 @@
       listEl.innerHTML = conflicts.map(ev => {
         const s = new Date(ev.start).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
         const e = ev.end ? new Date(ev.end).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
-        return `<div>• <strong>${ev.title}</strong> (${s}${e ? ' - ' + e : ''} • ${COURT_LABELS[ev.extendedProps?.court || 'main-court'] || ''})</div>`;
+        return `<div>• <strong>${ev.title}</strong> (${s}${e ? ' - ' + e : ''} • ${COURT_LABELS[normalizeCourtId(ev.extendedProps?.court)] || ''})</div>`;
       }).join('');
     }
 
     const eventModal = document.getElementById('eventModal');
 
     function getDefaultTeamForForm() {
-      const r = getRole();
-      if (r === 'A_TEAM_STAFF') return 'a-takimi';
-      if (r === 'YOUTH_STAFF') return 'altyapi';
-      return selectedTeam !== 'all' ? selectedTeam : 'a-takimi';
+      const allowed = getAllowedTeamIdsForRole();
+      if (selectedTeam !== 'all' && allowed.includes(selectedTeam)) return selectedTeam;
+      return allowed[0] || 'a-takimi';
     }
 
-    function openEventModalWithRange(startDate, endDate, defaultCourt = 'main-court') {
+    function openEventModalWithRange(startDate, endDate, defaultCourt = 'ana-saha') {
       if (!canManageSchedule()) return;
       editingEventId = null;
       document.getElementById('eventModalTitle').textContent = 'Yeni Etkinlik Ekle';
@@ -1917,7 +2059,7 @@
       const courtInput = document.getElementById('eventCourtInput');
       const teamInput = document.getElementById('eventTeamInput');
 
-      if (courtInput) courtInput.value = selectedArea !== 'all' ? selectedArea : defaultCourt;
+      if (courtInput) courtInput.value = selectedArea !== 'all' ? selectedArea : normalizeCourtId(defaultCourt);
       if (teamInput) teamInput.value = getDefaultTeamForForm();
 
       if (startInput && startDate) {
@@ -1937,13 +2079,17 @@
 
     function openEventModalForEdit(evObj) {
       if (!canManageSchedule()) return;
+      const evTeam = normalizeTeamId(evObj.extendedProps?.team);
+      const allowed = getAllowedTeamIdsForRole();
+      if (!allowed.includes(evTeam)) return;
+
       editingEventId = evObj.id;
       document.getElementById('eventModalTitle').textContent = 'Etkinliği Düzenle';
       document.getElementById('deleteEventBtn')?.classList.remove('hidden');
 
       document.getElementById('eventTitleInput').value = evObj.title || '';
-      document.getElementById('eventCourtInput').value = evObj.extendedProps?.court || 'main-court';
-      document.getElementById('eventTeamInput').value = evObj.extendedProps?.team || 'a-takimi';
+      document.getElementById('eventCourtInput').value = normalizeCourtId(evObj.extendedProps?.court);
+      document.getElementById('eventTeamInput').value = evTeam;
       document.getElementById('eventStartInput').value = toDatetimeLocalValue(new Date(evObj.start));
       document.getElementById('eventEndInput').value = toDatetimeLocalValue(new Date(evObj.end || evObj.start));
 
@@ -1961,15 +2107,15 @@
     }
 
     function getFilteredEvents() {
-      const lockedTeam = getLockedTeamForRole();
-      const effectiveTeam = lockedTeam || selectedTeam;
+      const allowedTeams = getAllowedTeamIdsForRole();
 
       return eventsList.filter(ev => {
-        const court = ev.extendedProps?.court || 'main-court';
-        const team = ev.extendedProps?.team || 'a-takimi';
+        const court = normalizeCourtId(ev.extendedProps?.court);
+        const team = normalizeTeamId(ev.extendedProps?.team);
         const areaOk = selectedArea === 'all' || court === selectedArea;
-        const teamOk = effectiveTeam === 'all' || team === effectiveTeam;
-        return areaOk && teamOk;
+        const roleTeamOk = allowedTeams.includes(team);
+        const filterTeamOk = selectedTeam === 'all' || team === selectedTeam;
+        return areaOk && roleTeamOk && filterTeamOk;
       });
     }
 
@@ -2002,11 +2148,9 @@
       const tbody = document.getElementById('dailyCourtsBody');
       if (!tbody) return;
 
-      const courts = [
-        { id: 'main-court', label: 'Main Court / Ana Saha' },
-        { id: 'training-court', label: 'Training Court / Antrenman' },
-        { id: 'fitness-gym', label: 'Fitness Gym' }
-      ].filter(c => selectedArea === 'all' || c.id === selectedArea);
+      const courts = VALID_COURT_IDS
+        .map(id => ({ id, label: COURT_LABELS[id] }))
+        .filter(c => selectedArea === 'all' || c.id === selectedArea);
 
       document.querySelectorAll('.court-col').forEach(th => {
         const id = th.id.replace('colHeader-', '');
@@ -2014,36 +2158,61 @@
       });
 
       const dayKey = `${activeDate.getFullYear()}-${String(activeDate.getMonth() + 1).padStart(2, '0')}-${String(activeDate.getDate()).padStart(2, '0')}`;
-      const dayEvents = getFilteredEvents().filter(ev => String(ev.start || '').startsWith(dayKey));
+      const dayStartMs = new Date(activeDate.getFullYear(), activeDate.getMonth(), activeDate.getDate(), 8, 0, 0, 0).getTime();
+      const dayEndMs = new Date(activeDate.getFullYear(), activeDate.getMonth(), activeDate.getDate(), 22, 0, 0, 0).getTime();
 
+      const dayEvents = getFilteredEvents().filter(ev => {
+        const sDate = new Date(ev.start);
+        const eDate = ev.end ? new Date(ev.end) : sDate;
+        const evStartDay = `${sDate.getFullYear()}-${String(sDate.getMonth() + 1).padStart(2, '0')}-${String(sDate.getDate()).padStart(2, '0')}`;
+        const evEndDay = `${eDate.getFullYear()}-${String(eDate.getMonth() + 1).padStart(2, '0')}-${String(eDate.getDate()).padStart(2, '0')}`;
+        return dayKey >= evStartDay && dayKey <= evEndDay;
+      });
+
+      const rowHeightPx = 44;
       const hours = [];
       for (let h = 8; h <= 21; h++) hours.push(h);
 
       tbody.innerHTML = hours.map(hour => {
         const hourLabel = String(hour).padStart(2, '0');
         const cells = courts.map(court => {
-          const matching = dayEvents.filter(ev => {
-            const evCourt = ev.extendedProps?.court || 'main-court';
-            const evHour = new Date(ev.start).getHours();
-            return evCourt === court.id && evHour === hour;
-          });
-
-          const slotStart = new Date(activeDate);
-          slotStart.setHours(hour, 0, 0, 0);
+          const slotStart = new Date(activeDate.getFullYear(), activeDate.getMonth(), activeDate.getDate(), hour, 0, 0, 0);
           const slotEnd = new Date(slotStart.getTime() + 60 * 60 * 1000);
 
-          const itemsHtml = matching.map(ev => {
-            const startDate = new Date(ev.start);
-            const endDate = ev.end ? new Date(ev.end) : null;
+          const startHourEvents = dayEvents.filter(ev => {
+            const evCourt = normalizeCourtId(ev.extendedProps?.court);
+            if (evCourt !== court.id) return false;
+            const evStart = new Date(ev.start);
+            const evStartDay = `${evStart.getFullYear()}-${String(evStart.getMonth() + 1).padStart(2, '0')}-${String(evStart.getDate()).padStart(2, '0')}`;
+            if (evStartDay === dayKey) {
+              return Math.max(8, evStart.getHours()) === hour;
+            }
+            return hour === 8;
+          });
+
+          const blocksHtml = startHourEvents.map((ev, idx) => {
+            const rawStart = new Date(ev.start);
+            const rawEnd = ev.end ? new Date(ev.end) : new Date(rawStart.getTime() + 60 * 60 * 1000);
             const fmt = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-            const timeRange = endDate && !Number.isNaN(endDate.getTime())
-              ? `${fmt(startDate)} - ${fmt(endDate)}`
-              : fmt(startDate);
+            const timeRange = `${fmt(rawStart)} - ${fmt(rawEnd)}`;
+            const teamId = normalizeTeamId(ev.extendedProps?.team);
+            const theme = TEAM_THEMES[teamId] || TEAM_THEMES['a-takimi'];
+            const teamTag = TEAM_LABELS[teamId] || 'A Takımı';
+
+            const clampedStartMs = Math.max(dayStartMs, rawStart.getTime());
+            const clampedEndMs = Math.min(dayEndMs, rawEnd.getTime());
+            const startOffsetHours = Math.max(0, (clampedStartMs - dayStartMs) / (60 * 60 * 1000));
+            const topInsideCellPx = Math.max(2, Math.round((startOffsetHours - (hour - 8)) * rowHeightPx) + 2);
+            const spanHours = Math.max(0.5, (clampedEndMs - clampedStartMs) / (60 * 60 * 1000));
+            const blockHeightPx = Math.max(36, Math.round(spanHours * rowHeightPx) - 4);
+            const horizontalInset = startHourEvents.length > 1
+              ? `left:${6 + idx * 4}px;right:${6 + (startHourEvents.length - 1 - idx) * 4}px;`
+              : `left:6px;right:6px;`;
 
             return `
-              <button type="button" data-edit-event-id="${ev.id}"
-                style="width:100%;text-align:left;border-radius:10px;background:linear-gradient(135deg,#ea580c 0%,#f97316 100%);color:#ffffff;padding:6px 10px;font-weight:700;border:none;cursor:pointer;box-shadow:0 4px 10px rgba(234,88,12,0.22);">
-                <div style="font-size:10px;opacity:0.92;font-weight:800;">${timeRange}</div>
+              <button type="button" data-edit-event-id="${ev.id}" class="daily-event-span-block"
+                style="top:${topInsideCellPx}px;${horizontalInset}height:${blockHeightPx}px;background:${theme.bg};border:1px solid ${theme.border};color:${theme.text};">
+                <div style="font-size:10px;opacity:0.92;font-weight:800;">${timeRange} • ${teamTag}</div>
                 <div class="truncate">${ev.title}</div>
               </button>
             `;
@@ -2051,14 +2220,14 @@
 
           return `
             <td data-slot-start="${slotStart.toISOString()}" data-slot-end="${slotEnd.toISOString()}" data-court="${court.id}"
-              class="h-11 px-2 py-1 border-r border-b border-slate-200 align-top hover:bg-orange-50/60 transition">
-              <div class="space-y-1">${itemsHtml}</div>
+              class="daily-hour-cell border-r border-b border-slate-200 align-top hover:bg-orange-50/60 transition">
+              <div class="daily-slot-hit">${blocksHtml}</div>
             </td>
           `;
         }).join('');
 
         return `
-          <tr>
+          <tr class="daily-hour-row">
             <td class="py-2 px-2 border-r border-b border-slate-200 text-center font-semibold text-slate-600 bg-slate-50/50">${hourLabel}</td>
             ${cells}
           </tr>
@@ -2285,7 +2454,7 @@
       const eTime = e && !Number.isNaN(e.getTime())
         ? e.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
         : '';
-      const courtName = COURT_LABELS[ev.extendedProps?.court || 'main-court'] || 'Ana Saha';
+      const courtName = COURT_LABELS[normalizeCourtId(ev.extendedProps?.court)] || 'Ana Saha';
       return `${dateStr} ${sTime}${eTime ? '-' + eTime : ''} • ${courtName}`;
     }
 
@@ -2308,17 +2477,27 @@
 
     function normalizeCourtValue(raw) {
       const v = String(raw || '').toLowerCase();
-      if (v.includes('training') || v.includes('antrenman')) return 'training-court';
-      if (v.includes('fitness') || v.includes('gym') || v.includes('kondisyon')) return 'fitness-gym';
-      return 'main-court';
+      if (v.includes('kort 1') || v.includes('kort-1') || v.includes('training')) return 'kort-1';
+      if (v.includes('kort 2') || v.includes('kort-2')) return 'kort-2';
+      if (v.includes('kort 3') || v.includes('kort-3')) return 'kort-3';
+      if (v.includes('fitness') || v.includes('gym')) return 'fitness-salonu';
+      return 'ana-saha';
     }
 
     function normalizeTeamValue(raw) {
-      const locked = getLockedTeamForRole();
-      if (locked) return locked;
-      const v = String(raw || '').toLowerCase();
-      if (v.includes('altyap') || v.includes('youth') || v.includes('genç')) return 'altyapi';
-      return 'a-takimi';
+      const allowed = getAllowedTeamIdsForRole();
+      if (allowed.length === 1) return allowed[0];
+
+      const v = String(raw || '').toLowerCase().trim();
+      let mapped = 'a-takimi';
+      if (v.includes('genç') || v.includes('genc') || v.includes('altyap')) mapped = 'genc-takim';
+      else if (v.includes('yıldız') || v.includes('yildiz')) mapped = 'yildiz-takim';
+      else if (v.includes('küçük') || v.includes('kucuk')) mapped = 'kucuk-takim';
+      else if (v.includes('midi')) mapped = 'midi-takim';
+      else if (v.includes('minik')) mapped = 'minik-takim';
+      else if (v.includes('spor okulu') || v.includes('okul')) mapped = 'spor-okulu';
+
+      return allowed.includes(mapped) ? mapped : allowed[0];
     }
 
     function parseDatePart(rawDate) {
@@ -2377,7 +2556,7 @@
       const title = String(findVal(['başlık', 'baslik', 'etkinlik', 'maç', 'mac', 'title', 'program', 'açıklama']) || '').trim();
       if (!title) return null;
 
-      const courtRaw = findVal(['saha', 'alan', 'court', 'salon']);
+      const courtRaw = findVal(['saha', 'alan', 'court', 'salon', 'kort']);
       const teamRaw = findVal(['takım', 'takim', 'team', 'kategori']);
       const startRaw = findVal(['başlangıç', 'baslangic', 'start']);
       const endRaw = findVal(['bitiş', 'bitis', 'end']);
@@ -2459,7 +2638,7 @@
             <div style="min-width:0;flex:1;">
               <div style="font-weight:700;color:#0f172a;">${r.title}</div>
               <div style="font-size:11px;color:#64748b;margin-top:2px;">
-                📅 ${dt} - ${endT} • ${COURT_LABELS[r.court] || r.court} • ${r.team === 'altyapi' ? 'Altyapı' : 'A Takımı'}
+                📅 ${dt} - ${endT} • ${COURT_LABELS[r.court] || r.court} • ${TEAM_LABELS[r.team] || r.team}
               </div>
             </div>
             ${r.hasConflict ? `<span style="font-size:11px;font-weight:800;color:#c2410c;">⚠️ Çakışma</span>` : `<span style="font-size:11px;font-weight:800;color:#059669;">✓ Hazır</span>`}
@@ -2517,8 +2696,9 @@
     });
 
     document.getElementById('teamFilterSelect').addEventListener('change', (e) => {
-      if (getLockedTeamForRole()) {
-        selectedTeam = getLockedTeamForRole();
+      const allowed = getAllowedTeamIdsForRole();
+      if (allowed.length === 1) {
+        selectedTeam = allowed[0];
         e.target.value = selectedTeam;
         return;
       }
@@ -2564,7 +2744,7 @@
         openEventModalWithRange(
           new Date(td.dataset.slotStart),
           new Date(td.dataset.slotEnd),
-          td.dataset.court || 'main-court'
+          td.dataset.court || 'ana-saha'
         );
       }
     });
@@ -2596,20 +2776,36 @@
           'Bitiş': '12:00'
         },
         {
-          'Başlık': '🏆 [TVF] Eczacıbaşı Dynavit vs VakıfBank',
-          'Takım': 'A Takımı',
-          'Saha': 'Ana Saha',
-          'Tarih': '09.12.2026',
-          'Başlangıç': '17:00',
-          'Bitiş': '19:00'
-        },
-        {
-          'Başlık': 'Altyapı Gelişim Antrenmanı',
-          'Takım': 'Altyapı',
-          'Saha': 'Antrenman',
-          'Tarih': '09.12.2026',
+          'Başlık': 'Genç Takım Antrenmanı',
+          'Takım': 'Genç Takım',
+          'Saha': 'Antreman Salonu / Kort 1',
+          'Tarih': '08.12.2026',
           'Başlangıç': '14:00',
           'Bitiş': '16:00'
+        },
+        {
+          'Başlık': 'Yıldız Takım Antrenmanı',
+          'Takım': 'Yıldız Takım',
+          'Saha': 'Antreman Salonu / Kort 2',
+          'Tarih': '08.12.2026',
+          'Başlangıç': '16:00',
+          'Bitiş': '18:00'
+        },
+        {
+          'Başlık': 'Küçük Takım Çalışması',
+          'Takım': 'Küçük Takım',
+          'Saha': 'Antreman Salonu / Kort 3',
+          'Tarih': '09.12.2026',
+          'Başlangıç': '15:00',
+          'Bitiş': '16:30'
+        },
+        {
+          'Başlık': 'A Takımı Kuvvet Seansı',
+          'Takım': 'A Takımı',
+          'Saha': 'Fitness Salonu',
+          'Tarih': '09.12.2026',
+          'Başlangıç': '11:00',
+          'Bitiş': '12:30'
         }
       ];
 
@@ -2678,16 +2874,13 @@
           continue;
         }
 
-        const newEv = {
+        const newEv = applyTeamThemeToEvent({
           id: `ev-xl-${Date.now()}-${i}`,
           title: row.title,
           start: row.start,
           end: row.end,
-          backgroundColor: '#EA580C',
-          borderColor: '#EA580C',
-          textColor: '#FFFFFF',
           extendedProps: { court: row.court, team: row.team, category: 'schedule' }
-        };
+        });
 
         eventsList.push(newEv);
         await upsertEventSupabase(newEv);
@@ -2698,7 +2891,7 @@
       if (addedCount > 0) {
         writeJson(KEYS.events, eventsList);
         if (firstDate && !Number.isNaN(firstDate.getTime())) {
-          activeDate = firstDate;
+          activeDate = new Date(firstDate.getFullYear(), firstDate.getMonth(), firstDate.getDate(), 8, 0, 0);
         }
         renderSchedule();
         addNotificationItem(
@@ -2729,8 +2922,8 @@
       const title = document.getElementById('eventTitleInput').value.trim();
       const start = document.getElementById('eventStartInput').value;
       const end = document.getElementById('eventEndInput').value;
-      const court = document.getElementById('eventCourtInput').value;
-      const team = document.getElementById('eventTeamInput').value;
+      const court = normalizeCourtId(document.getElementById('eventCourtInput').value);
+      const team = normalizeTeamId(document.getElementById('eventTeamInput').value);
       if (!title || !start || !end) return;
 
       if (new Date(end) <= new Date(start)) {
@@ -2746,26 +2939,28 @@
         return;
       }
 
-      const targetGroup = team === 'altyapi' ? 'Altyapı' : 'A Takımı';
+      const targetGroup = TEAM_LABELS[team] || 'A Takımı';
 
       if (editingEventId) {
         const idx = eventsList.findIndex(item => String(item.id) === String(editingEventId));
         const existing = idx >= 0 ? { ...eventsList[idx] } : null;
-        const updatedEv = {
+        const updatedEv = applyTeamThemeToEvent({
           ...(existing || {}),
           id: String(editingEventId),
           title,
           start,
           end,
-          backgroundColor: existing?.backgroundColor || '#EA580C',
-          borderColor: existing?.borderColor || '#EA580C',
-          textColor: existing?.textColor || '#FFFFFF',
           extendedProps: { ...(existing?.extendedProps || {}), court, team }
-        };
+        });
         if (idx >= 0) eventsList[idx] = updatedEv;
         else eventsList.push(updatedEv);
         writeJson(KEYS.events, eventsList);
         await upsertEventSupabase(updatedEv);
+
+        const savedDate = new Date(updatedEv.start);
+        if (!Number.isNaN(savedDate.getTime())) {
+          activeDate = new Date(savedDate.getFullYear(), savedDate.getMonth(), savedDate.getDate(), 8, 0, 0);
+        }
 
         const oldInfo = existing ? formatEventSummary(existing) : '';
         const newInfo = formatEventSummary(updatedEv);
@@ -2775,19 +2970,21 @@
 
         addNotificationItem(targetGroup, 'Kritik', changeText, true);
       } else {
-        const newEv = {
+        const newEv = applyTeamThemeToEvent({
           id: 'ev-' + Date.now(),
           title,
           start,
           end,
-          backgroundColor: '#EA580C',
-          borderColor: '#EA580C',
-          textColor: '#FFFFFF',
           extendedProps: { court, team }
-        };
+        });
         eventsList.push(newEv);
         writeJson(KEYS.events, eventsList);
         await upsertEventSupabase(newEv);
+
+        const savedDate = new Date(newEv.start);
+        if (!Number.isNaN(savedDate.getTime())) {
+          activeDate = new Date(savedDate.getFullYear(), savedDate.getMonth(), savedDate.getDate(), 8, 0, 0);
+        }
 
         addNotificationItem(
           targetGroup,
@@ -2819,7 +3016,7 @@
       await deleteEventSupabase(targetId);
 
       if (removedEv) {
-        const targetGroup = removedEv.extendedProps?.team === 'altyapi' ? 'Altyapı' : 'A Takımı';
+        const targetGroup = TEAM_LABELS[normalizeTeamId(removedEv.extendedProps?.team)] || 'A Takımı';
         addNotificationItem(
           targetGroup,
           'Kritik',
@@ -2851,9 +3048,11 @@
       ctx.fillText('Eczacıbaşı Spor Kulübü — Tesis & Antrenman Takvimi', 28, 45);
 
       const dateTitle = document.getElementById('activeDateHeading')?.textContent || '';
+      const areaLabel = selectedArea === 'all' ? 'Tüm Sahalar' : (COURT_LABELS[selectedArea] || selectedArea);
+      const teamLabel = selectedTeam === 'all' ? 'Tüm Takımlar' : (TEAM_LABELS[selectedTeam] || selectedTeam);
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 18px sans-serif';
-      ctx.fillText(`Tarih: ${dateTitle} | Saha: ${selectedArea} | Takım: ${selectedTeam}`, 28, 112);
+      ctx.fillText(`Tarih: ${dateTitle} | Saha: ${areaLabel} | Takım: ${teamLabel}`, 28, 112);
 
       const list = getFilteredEvents();
       ctx.font = '15px sans-serif';
@@ -2864,14 +3063,15 @@
         list.forEach((ev, idx) => {
           const y = 160 + idx * 38;
           if (y > canvas.height - 40) return;
+          const theme = TEAM_THEMES[normalizeTeamId(ev.extendedProps?.team)] || TEAM_THEMES['a-takimi'];
           ctx.fillStyle = '#fff7ed';
           ctx.fillRect(28, y - 22, canvas.width - 56, 30);
-          ctx.fillStyle = '#ea580c';
-          ctx.fillRect(28, y - 22, 6, 30);
+          ctx.fillStyle = theme.bg;
+          ctx.fillRect(28, y - 22, 8, 30);
           ctx.fillStyle = '#0f172a';
           const sTime = new Date(ev.start).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
           const eTime = ev.end ? new Date(ev.end).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
-          ctx.fillText(`${sTime}${eTime ? ' - ' + eTime : ''}  |  ${ev.title}`, 46, y - 2);
+          ctx.fillText(`${sTime}${eTime ? ' - ' + eTime : ''}  |  ${ev.title}`, 48, y - 2);
         });
       }
 
