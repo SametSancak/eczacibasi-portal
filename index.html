@@ -247,6 +247,32 @@
       background: linear-gradient(90deg, #ea580c 0%, #f97316 100%);
     }
 
+    .admin-three-col {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1.25fr) minmax(0, 1.15fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .admin-compact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+    }
+
+    .admin-panel-scroll {
+      max-height: calc(100vh - 230px);
+      overflow-y: auto;
+      overflow-x: auto;
+    }
+
+    .admin-compact-table th,
+    .admin-compact-table td {
+      padding: 8px 10px !important;
+      font-size: 12px;
+    }
+
     .admin-filter-bar {
       padding: 12px 16px;
       border-bottom: 1px solid #ffedd5;
@@ -718,12 +744,27 @@
 
     .btn-danger-solid.hidden { display: none !important; }
 
+    @media (max-width: 1280px) {
+      .admin-three-col {
+        grid-template-columns: 260px minmax(0, 1fr);
+      }
+      .admin-three-col > .admin-log-col {
+        grid-column: 1 / -1;
+      }
+    }
+
     @media (max-width: 1024px) {
       .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .dash-two-col { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 820px) {
+      .admin-three-col {
+        grid-template-columns: 1fr;
+      }
+      .admin-panel-scroll {
+        max-height: none;
+      }
       .login-shell-card { grid-template-columns: 1fr; }
       .login-brand-side, .login-form-side { padding: 1.5rem; }
       .login-badge-row {
@@ -1065,89 +1106,94 @@
       </div>
     </section>
 
-    <section id="tab-users" class="tab-panel hidden space-y-4">
-      <div class="portal-card p-4">
-        <h3 style="font-size:18px;font-weight:800;color:#0f172a;">Kullanıcı ve Rol Yönetimi</h3>
-        <p style="font-size:12px;color:#64748b;margin-top:4px;">Kullanıcı ekleyin, güçlü şifre belirleyin, yetki grubunu atayın ve mevcut hesapları düzenleyin veya silin.</p>
-      </div>
-      <form id="addUserForm" class="portal-card p-4 grid grid-cols-1 sm:grid-cols-5 gap-3">
-        <input id="newUserName" type="text" required placeholder="Ad Soyad" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
-        <input id="newUserUsername" type="text" required placeholder="Kullanıcı Adı (ör. ahmet)" class="portal-select" style="background:#ffffff;padding:10px 12px;" />
+    <section id="tab-users" class="tab-panel hidden space-y-3">
+      <div class="portal-card p-3" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
         <div>
-          <input id="newUserPass" type="password" required placeholder="Güçlü Şifre" class="portal-select" style="background:#ffffff;padding:10px 12px;width:100%;" />
-          <div class="password-rule-hint">En az 8 karakter, büyük/küçük harf, rakam ve özel karakter (!@#$%^&amp;*)</div>
+          <h3 style="font-size:16px;font-weight:800;color:#0f172a;">Kullanıcı, Rol &amp; İşlem Yönetimi</h3>
+          <p style="font-size:11px;color:#64748b;margin-top:2px;">Yeni kullanıcı ekleyin, mevcut yetkileri düzenleyin ve sistem hareketlerini tek ekrandan izleyin.</p>
         </div>
-        <select id="newUserRole" class="portal-select" style="background:#ffffff;padding:10px 12px;">
-          <option value="ADMIN">ADMIN</option>
-          <option value="A_TEAM_STAFF">A Takımı Teknik Ekibi</option>
-          <option value="YOUTH_STAFF">Altyapı Teknik Ekibi</option>
-          <option value="FACILITY_STAFF">Tesis Personeli</option>
-        </select>
-        <button type="submit" class="portal-btn portal-btn-orange justify-center">Kullanıcı Ekle</button>
-      </form>
-      <div class="portal-card overflow-hidden">
-        <div class="admin-filter-bar">
-          <div class="admin-filter-controls">
-            <input id="userSearchInput" type="search" placeholder="Ad soyad veya kullanıcı adı ara..." class="admin-search-input" />
-            <select id="userRoleFilterSelect" class="portal-select" style="background:#ffffff;padding:8px 12px;">
-              <option value="all">Tüm Roller</option>
+        <div id="adminUserCountLabel" style="font-size:12px;font-weight:800;color:#c2410c;background:#fff7ed;border:1px solid #fed7aa;padding:4px 10px;border-radius:999px;">0 kullanıcı</div>
+      </div>
+
+      <div class="admin-three-col">
+        <div class="portal-card overflow-hidden">
+          <div style="padding:10px 14px;border-bottom:1px solid #fed7aa;background:#fff7ed;">
+            <h4 style="font-size:13px;font-weight:800;color:#0f172a;">Yeni Kullanıcı Ekle</h4>
+          </div>
+          <form id="addUserForm" class="admin-compact-form">
+            <input id="newUserName" type="text" required placeholder="Ad Soyad" class="portal-select" style="background:#ffffff;padding:9px 10px;width:100%;" />
+            <input id="newUserUsername" type="text" required placeholder="Kullanıcı Adı (ör. ahmet)" class="portal-select" style="background:#ffffff;padding:9px 10px;width:100%;" />
+            <div>
+              <input id="newUserPass" type="password" required placeholder="Güçlü Şifre" class="portal-select" style="background:#ffffff;padding:9px 10px;width:100%;" />
+              <div class="password-rule-hint" style="font-size:10px;">En az 8 karakter, büyük/küçük harf, rakam ve özel karakter</div>
+            </div>
+            <select id="newUserRole" class="portal-select" style="background:#ffffff;padding:9px 10px;width:100%;">
               <option value="ADMIN">ADMIN</option>
               <option value="A_TEAM_STAFF">A Takımı Teknik Ekibi</option>
               <option value="YOUTH_STAFF">Altyapı Teknik Ekibi</option>
               <option value="FACILITY_STAFF">Tesis Personeli</option>
             </select>
-            <button type="button" id="resetUserFilterBtn" class="portal-btn" style="background:#ffffff;color:#334155;border:1px solid #cbd5e1;">
-              Temizle
-            </button>
-          </div>
-          <div id="adminUserCountLabel" style="font-size:12px;font-weight:700;color:#64748b;">0 kullanıcı</div>
+            <button type="submit" class="portal-btn portal-btn-orange justify-center" style="width:100%;padding:10px;">Kullanıcı Ekle</button>
+          </form>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead style="border-bottom:1px solid #fed7aa;background:#fff7ed;color:#334155;font-size:11px;text-transform:uppercase;">
-              <tr>
-                <th class="py-3 px-4">Ad Soyad</th>
-                <th class="py-3 px-4">Kullanıcı Adı</th>
-                <th class="py-3 px-4">Şifre</th>
-                <th class="py-3 px-4">Yetki / Rol</th>
-                <th class="py-3 px-4 text-right">İşlemler</th>
-              </tr>
-            </thead>
-            <tbody id="adminUsersTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
 
-      <div class="portal-card overflow-hidden">
-        <div class="admin-filter-bar">
-          <div>
-            <h4 style="font-size:15px;font-weight:800;color:#0f172a;">İşlem &amp; Değişiklik Geçmişi</h4>
-            <p style="font-size:11px;color:#64748b;margin-top:2px;">Supabase ile senkronize etkinlik, kullanıcı ve oturum hareketleri (son 200 kayıt)</p>
+        <div class="portal-card overflow-hidden">
+          <div class="admin-filter-bar" style="padding:10px 12px;">
+            <div class="admin-filter-controls" style="min-width:0;gap:6px;">
+              <input id="userSearchInput" type="search" placeholder="Kullanıcı ara..." class="admin-search-input" style="min-width:120px;padding:6px 10px;" />
+              <select id="userRoleFilterSelect" class="portal-select" style="background:#ffffff;padding:6px 8px;">
+                <option value="all">Tüm Roller</option>
+                <option value="ADMIN">ADMIN</option>
+                <option value="A_TEAM_STAFF">A Takımı</option>
+                <option value="YOUTH_STAFF">Altyapı</option>
+                <option value="FACILITY_STAFF">Tesis</option>
+              </select>
+              <button type="button" id="resetUserFilterBtn" class="portal-btn" style="background:#ffffff;color:#334155;border:1px solid #cbd5e1;padding:6px 9px;">Temizle</button>
+            </div>
           </div>
-          <div class="admin-filter-controls" style="justify-content:flex-end;">
-            <input id="auditSearchInput" type="search" placeholder="İşlem, kişi veya detay ara..." class="admin-search-input" />
-            <select id="auditCategoryFilter" class="portal-select" style="background:#ffffff;padding:8px 12px;">
-              <option value="all">Tüm İşlemler</option>
-              <option value="EVENT">Etkinlik</option>
-              <option value="USER">Kullanıcı</option>
-              <option value="AUTH">Oturum</option>
-            </select>
-            <button type="button" id="clearAuditLogsBtn" class="portal-btn portal-btn-rose">Geçmişi Temizle</button>
+          <div class="admin-panel-scroll">
+            <table class="w-full text-left admin-compact-table">
+              <thead style="border-bottom:1px solid #fed7aa;background:#fff7ed;color:#334155;font-size:10px;text-transform:uppercase;position:sticky;top:0;z-index:2;">
+                <tr>
+                  <th>Ad Soyad</th>
+                  <th>Kullanıcı</th>
+                  <th>Şifre</th>
+                  <th>Yetki / Rol</th>
+                  <th class="text-right">İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </div>
-        <div class="overflow-x-auto" style="max-height:360px;overflow-y:auto;">
-          <table class="w-full text-left text-xs">
-            <thead style="border-bottom:1px solid #fed7aa;background:#fff7ed;color:#334155;font-size:11px;text-transform:uppercase;position:sticky;top:0;">
-              <tr>
-                <th class="py-2.5 px-4">Tarih / Saat</th>
-                <th class="py-2.5 px-4">İşlemi Yapan</th>
-                <th class="py-2.5 px-4">Kategori</th>
-                <th class="py-2.5 px-4">İşlem</th>
-                <th class="py-2.5 px-4">Detay</th>
-              </tr>
-            </thead>
-            <tbody id="auditLogsTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
+
+        <div class="portal-card overflow-hidden admin-log-col">
+          <div class="admin-filter-bar" style="padding:10px 12px;">
+            <div class="admin-filter-controls" style="min-width:0;gap:6px;">
+              <input id="auditSearchInput" type="search" placeholder="Log ara..." class="admin-search-input" style="min-width:110px;padding:6px 10px;" />
+              <select id="auditCategoryFilter" class="portal-select" style="background:#ffffff;padding:6px 8px;">
+                <option value="all">Tümü</option>
+                <option value="EVENT">Etkinlik</option>
+                <option value="USER">Kullanıcı</option>
+                <option value="AUTH">Oturum</option>
+              </select>
+              <button type="button" id="clearAuditLogsBtn" class="portal-btn portal-btn-rose" style="padding:6px 9px;">Temizle</button>
+            </div>
+          </div>
+          <div class="admin-panel-scroll">
+            <table class="w-full text-left admin-compact-table">
+              <thead style="border-bottom:1px solid #fed7aa;background:#fff7ed;color:#334155;font-size:10px;text-transform:uppercase;position:sticky;top:0;z-index:2;">
+                <tr>
+                  <th>Tarih</th>
+                  <th>Yapan</th>
+                  <th>Tip</th>
+                  <th>İşlem</th>
+                  <th>Detay</th>
+                </tr>
+              </thead>
+              <tbody id="auditLogsTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
