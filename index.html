@@ -1153,10 +1153,13 @@
             <button type="button" id="todayPeriodBtn" class="portal-btn" style="background:#64748b;">Bugün</button>
           </div>
           <div id="activeDateHeading" style="font-size:15px;font-weight:800;color:#0f172a;">Bugün</div>
-          <div class="portal-view-switch">
-            <button type="button" data-view-mode="daily" class="view-mode-btn bg-orange-600">Günlük</button>
-            <button type="button" data-view-mode="weekly" class="view-mode-btn">Haftalık</button>
-            <button type="button" data-view-mode="monthly" class="view-mode-btn">Aylık</button>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <button type="button" id="shareDayWhatsappBtn" class="portal-btn portal-btn-emerald">WhatsApp Paylaş</button>
+            <div class="portal-view-switch">
+              <button type="button" data-view-mode="daily" class="view-mode-btn bg-orange-600">Günlük</button>
+              <button type="button" data-view-mode="weekly" class="view-mode-btn">Haftalık</button>
+              <button type="button" data-view-mode="monthly" class="view-mode-btn">Aylık</button>
+            </div>
           </div>
         </div>
 
@@ -1414,6 +1417,10 @@
             <input id="forceOverlapCheckbox" type="checkbox" />
             <span>Çakışmaya rağmen yine de kaydet</span>
           </label>
+        </div>
+        <div id="eventShareActions" class="hidden" style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
+          <button type="button" id="addGoogleCalendarBtn" class="portal-btn portal-btn-sky" style="flex:1;">Google Takvim'e Ekle</button>
+          <button type="button" id="shareEventWhatsappBtn" class="portal-btn portal-btn-emerald" style="flex:1;">WhatsApp'ta Paylaş</button>
         </div>
         <div class="event-modal-footer">
           <button type="button" id="deleteEventBtn" class="btn-danger-solid hidden">Etkinliği Sil</button>
@@ -2529,6 +2536,7 @@
       document.getElementById('deleteEventBtn')?.classList.add('hidden');
       document.getElementById('saveEventSubmitBtn')?.classList.remove('hidden');
       document.getElementById('forceOverlapCheckbox')?.parentElement?.classList.remove('hidden');
+      document.getElementById('eventShareActions')?.classList.add('hidden');
 
       ['eventTitleInput', 'eventCourtInput', 'eventTeamInput', 'eventStartInput', 'eventEndInput', 'forceOverlapCheckbox'].forEach(id => {
         const el = document.getElementById(id);
@@ -2565,6 +2573,7 @@
       document.getElementById('deleteEventBtn')?.classList.toggle('hidden', !canSched);
       document.getElementById('saveEventSubmitBtn')?.classList.toggle('hidden', !canSched);
       document.getElementById('forceOverlapCheckbox')?.parentElement?.classList.toggle('hidden', !canSched);
+      document.getElementById('eventShareActions')?.classList.remove('hidden');
 
       document.getElementById('eventTitleInput').value = evObj.title || '';
       document.getElementById('eventCourtInput').value = normalizeCourtId(evObj.extendedProps?.court);
@@ -2597,7 +2606,88 @@
       eventModal.classList.remove('flex');
       document.getElementById('eventForm')?.reset();
       document.getElementById('conflictWarningBox')?.classList.add('hidden');
+      document.getElementById('eventShareActions')?.classList.add('hidden');
     }
+
+    function toGoogleCalendarDate(dateVal) {
+      const d = new Date(dateVal);
+      if (Number.isNaN(d.getTime())) return '';
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+    }
+
+    function openWhatsAppWithText(text) {
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    document.getElementById('shareDayWhatsappBtn')?.addEventListener('click', () => {
+      const dayKey = `${activeDate.getFullYear()}-${String(activeDate.getMonth() + 1).padStart(2, '0')}-${String(activeDate.getDate()).padStart(2, '0')}`;
+      const dateLabel = activeDate.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+
+      const dayEvents = getFilteredEvents()
+        .filter(ev => getEventDateKey(ev) === dayKey)
+        .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+
+      if (dayEvents.length === 0) {
+        alert('Seçili gün için paylaşılacak antrenman bulunamadı.');
+        return;
+      }
+
+      const lines = dayEvents.map(ev => {
+        const s = new Date(ev.start).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        const e = ev.end ? new Date(ev.end).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
+        const teamName = TEAM_LABELS[normalizeTeamId(ev.extendedProps?.team)] || 'A Takımı';
+        const courtName = COURT_LABELS[normalizeCourtId(ev.extendedProps?.court)] || 'Ana Saha';
+        return `• ${s}${e ? '-' + e : ''} | ${teamName} | ${courtName} — ${ev.title}`;
+      });
+
+      const msg = `*Eczacıbaşı SK — Günlük Saha Programı*\n📅 ${dateLabel}\n\n${lines.join('\n')}`;
+      openWhatsAppWithText(msg);
+    });
+
+    document.getElementById('addGoogleCalendarBtn')?.addEventListener('click', () => {
+      const title = (document.getElementById('eventTitleInput')?.value || '').trim();
+      const startVal = document.getElementById('eventStartInput')?.value;
+      const endVal = document.getElementById('eventEndInput')?.value;
+      const courtName = COURT_LABELS[normalizeCourtId(document.getElementById('eventCourtInput')?.value)] || 'Ana Saha';
+      const teamName = TEAM_LABELS[normalizeTeamId(document.getElementById('eventTeamInput')?.value)] || 'A Takımı';
+
+      if (!title || !startVal || !endVal) {
+        alert('Takvime eklemek için etkinlik bilgileri eksik.');
+        return;
+      }
+
+      const dates = `${toGoogleCalendarDate(startVal)}/${toGoogleCalendarDate(endVal)}`;
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: `${teamName} — ${title}`,
+        dates,
+        details: `Eczacıbaşı Spor Kulübü Tesis Portalı\nTakım: ${teamName}\nAlan: ${courtName}`,
+        location: `Eczacıbaşı SK Kartal Tesisleri - ${courtName}`,
+        ctz: 'Europe/Istanbul'
+      });
+
+      window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('shareEventWhatsappBtn')?.addEventListener('click', () => {
+      const title = (document.getElementById('eventTitleInput')?.value || '').trim();
+      const startVal = document.getElementById('eventStartInput')?.value;
+      const endVal = document.getElementById('eventEndInput')?.value;
+      const courtName = COURT_LABELS[normalizeCourtId(document.getElementById('eventCourtInput')?.value)] || 'Ana Saha';
+      const teamName = TEAM_LABELS[normalizeTeamId(document.getElementById('eventTeamInput')?.value)] || 'A Takımı';
+
+      if (!title || !startVal) return;
+
+      const sDate = new Date(startVal);
+      const eDate = endVal ? new Date(endVal) : null;
+      const dateStr = sDate.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+      const timeStr = `${sDate.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}${eDate ? ' - ' + eDate.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : ''}`;
+
+      const msg = `*Eczacıbaşı SK Antrenman Bilgisi*\n🏐 ${title}\n👥 Takım: ${teamName}\n📍 Saha: ${courtName}\n📅 Tarih: ${dateStr}\n⏰ Saat: ${timeStr}`;
+      openWhatsAppWithText(msg);
+    });
 
     function getFilteredEvents() {
       const allowedTeams = getAllowedTeamIdsForRole();
