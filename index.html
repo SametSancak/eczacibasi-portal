@@ -1032,7 +1032,7 @@
             <button type="button" id="nextPeriodBtn" class="portal-btn portal-btn-dark">&gt;</button>
             <button type="button" id="todayPeriodBtn" class="portal-btn" style="background:#64748b;">Bugün</button>
           </div>
-          <div id="activeDateHeading" style="font-size:15px;font-weight:800;color:#0f172a;">7 Aralık 2026</div>
+          <div id="activeDateHeading" style="font-size:15px;font-weight:800;color:#0f172a;">Bugün</div>
           <div class="portal-view-switch">
             <button type="button" data-view-mode="daily" class="view-mode-btn bg-orange-600">Günlük</button>
             <button type="button" data-view-mode="weekly" class="view-mode-btn">Haftalık</button>
@@ -1114,6 +1114,39 @@
               </tr>
             </thead>
             <tbody id="adminUsersTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="portal-card overflow-hidden">
+        <div class="admin-filter-bar">
+          <div>
+            <h4 style="font-size:15px;font-weight:800;color:#0f172a;">İşlem &amp; Değişiklik Geçmişi</h4>
+            <p style="font-size:11px;color:#64748b;margin-top:2px;">Supabase ile senkronize etkinlik, kullanıcı ve oturum hareketleri (son 200 kayıt)</p>
+          </div>
+          <div class="admin-filter-controls" style="justify-content:flex-end;">
+            <input id="auditSearchInput" type="search" placeholder="İşlem, kişi veya detay ara..." class="admin-search-input" />
+            <select id="auditCategoryFilter" class="portal-select" style="background:#ffffff;padding:8px 12px;">
+              <option value="all">Tüm İşlemler</option>
+              <option value="EVENT">Etkinlik</option>
+              <option value="USER">Kullanıcı</option>
+              <option value="AUTH">Oturum</option>
+            </select>
+            <button type="button" id="clearAuditLogsBtn" class="portal-btn portal-btn-rose">Geçmişi Temizle</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto" style="max-height:360px;overflow-y:auto;">
+          <table class="w-full text-left text-xs">
+            <thead style="border-bottom:1px solid #fed7aa;background:#fff7ed;color:#334155;font-size:11px;text-transform:uppercase;position:sticky;top:0;">
+              <tr>
+                <th class="py-2.5 px-4">Tarih / Saat</th>
+                <th class="py-2.5 px-4">İşlemi Yapan</th>
+                <th class="py-2.5 px-4">Kategori</th>
+                <th class="py-2.5 px-4">İşlem</th>
+                <th class="py-2.5 px-4">Detay</th>
+              </tr>
+            </thead>
+            <tbody id="auditLogsTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
@@ -1362,7 +1395,8 @@
       users: 'ecz_portal_users_v3',
       events: 'ecz_portal_events_v3',
       notifications: 'ecz_portal_notifications_v1',
-      session: 'ecz_portal_session_v3'
+      session: 'ecz_portal_session_v3',
+      auditLogs: 'ecz_portal_audit_logs_v1'
     };
 
     const ROLE_LABELS = {
@@ -1521,6 +1555,7 @@
     let usersList = readJson(KEYS.users, defaultUsers).map(u => ({ ...u, userRole: normalizeRole(u.userRole) }));
     let eventsList = readJson(KEYS.events, defaultEvents).map(applyTeamThemeToEvent);
     let notificationsList = readJson(KEYS.notifications, defaultNotifications);
+    let auditLogsList = readJson(KEYS.auditLogs, []);
     let currentUser = readJson(KEYS.session, null);
     if (currentUser) {
       currentUser = { ...currentUser, userRole: normalizeRole(currentUser.userRole) };
@@ -1528,7 +1563,7 @@
 
     let calendarInstance = null;
     let editingEventId = null;
-    let activeDate = new Date('2026-12-07T08:00:00');
+    let activeDate = new Date();
     let viewMode = 'daily';
     let selectedArea = 'all';
     let selectedTeam = 'all';
@@ -1537,6 +1572,8 @@
     let dashSelectedMonth = 'all';
     let userSearchQuery = '';
     let selectedUserRoleFilter = 'all';
+    let auditSearchQuery = '';
+    let auditCategoryFilter = 'all';
     const visiblePasswordUserIds = new Set();
 
     let dragState = { active: false, court: null, startHour: null, currentHour: null };
@@ -1594,9 +1631,10 @@
       const ok = await testSupabaseConnection();
       if (!ok) return;
 
-      const [evRes, usrRes] = await Promise.all([
+      const [evRes, usrRes, logRes] = await Promise.all([
         sb.from('calendar_events').select('*').order('start_time', { ascending: true }),
-        sb.from('portal_users').select('*')
+        sb.from('portal_users').select('*'),
+        sb.from('portal_audit_logs').select('*').order('created_at', { ascending: false }).limit(200)
       ]);
 
       if (!evRes.error && Array.isArray(evRes.data) && evRes.data.length > 0) {
@@ -1623,6 +1661,95 @@
         }));
         writeJson(KEYS.users, usersList);
       }
+
+      if (!logRes.error && Array.isArray(logRes.data)) {
+        auditLogsList = logRes.data.map(row => ({
+          id: row.id,
+          timestamp: row.timestamp_label,
+          actor: row.actor,
+          category: row.category,
+          action: row.action,
+          detail: row.detail
+        }));
+        writeJson(KEYS.auditLogs, auditLogsList);
+      }
+    }
+
+    async function insertAuditLogSupabase(logItem) {
+      if (!sb || !logItem) return;
+      await sb.from('portal_audit_logs').insert({
+        id: String(logItem.id),
+        timestamp_label: logItem.timestamp,
+        actor: logItem.actor,
+        category: logItem.category,
+        action: logItem.action,
+        detail: logItem.detail
+      });
+    }
+
+    async function clearAuditLogsSupabase() {
+      if (!sb) return;
+      await sb.from('portal_audit_logs').delete().neq('id', '');
+    }
+
+    function logAuditAction(category, action, detail) {
+      const actor = currentUser
+        ? `${currentUser.name || currentUser.username} (${ROLE_LABELS[getRole()] || getRole()})`
+        : 'Sistem';
+      const now = new Date();
+      const timestamp = now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+        ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      const logItem = {
+        id: 'log-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        timestamp,
+        actor,
+        category,
+        action,
+        detail
+      };
+
+      auditLogsList.unshift(logItem);
+      if (auditLogsList.length > 200) auditLogsList = auditLogsList.slice(0, 200);
+      writeJson(KEYS.auditLogs, auditLogsList);
+      renderAuditLogsTable();
+      insertAuditLogSupabase(logItem);
+    }
+
+    function renderAuditLogsTable() {
+      const tbody = document.getElementById('auditLogsTableBody');
+      if (!tbody) return;
+
+      const q = String(auditSearchQuery || '').trim().toLowerCase();
+      const filtered = auditLogsList.filter(item => {
+        const catOk = auditCategoryFilter === 'all' || item.category === auditCategoryFilter;
+        const text = `${item.actor} ${item.action} ${item.detail} ${item.timestamp}`.toLowerCase();
+        return catOk && (!q || text.includes(q));
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-5 px-4 text-center text-xs font-semibold text-slate-500">Kayıtlı işlem geçmişi bulunamadı.</td></tr>`;
+        return;
+      }
+
+      const catBadges = {
+        EVENT: 'background:#ffedd5;color:#c2410c;',
+        USER: 'background:#e0f2fe;color:#0369a1;',
+        AUTH: 'background:#dcfce7;color:#15803d;'
+      };
+      const catNames = { EVENT: 'Etkinlik', USER: 'Kullanıcı', AUTH: 'Oturum' };
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td class="py-2.5 px-4 font-mono text-slate-600 whitespace-nowrap">${item.timestamp}</td>
+          <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">${item.actor}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap">
+            <span class="notif-pill" style="${catBadges[item.category] || 'background:#f1f5f9;color:#334155;'}">${catNames[item.category] || item.category}</span>
+          </td>
+          <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">${item.action}</td>
+          <td class="py-2.5 px-4 text-slate-700">${item.detail}</td>
+        </tr>
+      `).join('');
     }
 
     async function upsertUserSupabase(userObj) {
@@ -1755,7 +1882,10 @@
       errEl.classList.add('hidden');
       currentUser = { ...found, userRole: normalizeRole(found.userRole) };
       writeJson(KEYS.session, currentUser);
+      activeDate = new Date();
+      viewMode = 'daily';
       applySessionUI();
+      logAuditAction('AUTH', 'Giriş Yapıldı', `${currentUser.username} hesabı ile oturum açıldı.`);
       refreshAll();
       return true;
     }
@@ -1771,7 +1901,10 @@
 
       if (tabName === 'dashboard') renderDashboard();
       else if (tabName === 'calendar') renderSchedule();
-      else if (tabName === 'users') renderUsersTable();
+      else if (tabName === 'users') {
+        renderUsersTable();
+        renderAuditLogsTable();
+      }
     }
 
     function toDatetimeLocalValue(dateObj) {
@@ -2505,6 +2638,7 @@
       renderDashboard();
       renderSchedule();
       renderUsersTable();
+      renderAuditLogsTable();
       renderNotificationsUI();
     }
 
@@ -2659,7 +2793,7 @@
       activeDate = new Date(activeDate.getTime() + step * 24 * 60 * 60 * 1000);
       renderSchedule();
     });
-    document.getElementById('todayPeriodBtn').addEventListener('click', () => { activeDate = new Date('2026-12-07T08:00:00'); renderSchedule(); });
+    document.getElementById('todayPeriodBtn').addEventListener('click', () => { activeDate = new Date(); renderSchedule(); });
 
     const dailyCourtsBodyEl = document.getElementById('dailyCourtsBody');
 
@@ -2740,12 +2874,14 @@
         if (idx >= 0) eventsList[idx] = updatedEv; else eventsList.push(updatedEv);
         writeJson(KEYS.events, eventsList);
         await upsertEventSupabase(updatedEv);
+        logAuditAction('EVENT', 'Etkinlik Güncellendi', `"${title}" (${targetGroup} • ${formatEventSummary(updatedEv)})`);
         addNotificationItem(targetGroup, 'Kritik', `Program güncellendi: "${title}" (${formatEventSummary(updatedEv)})`, true);
       } else {
         const newEv = applyTeamThemeToEvent({ id: 'ev-' + Date.now(), title, start, end, extendedProps: { court, team } });
         eventsList.push(newEv);
         writeJson(KEYS.events, eventsList);
         await upsertEventSupabase(newEv);
+        logAuditAction('EVENT', 'Etkinlik Eklendi', `"${title}" (${targetGroup} • ${formatEventSummary(newEv)})`);
         addNotificationItem(targetGroup, 'Normal', `Yeni plan eklendi: "${title}" (${formatEventSummary(newEv)})`, true);
       }
       renderDashboard();
@@ -2762,6 +2898,7 @@
       await deleteEventSupabase(targetId);
       if (removedEv) {
         const targetGroup = TEAM_LABELS[normalizeTeamId(removedEv.extendedProps?.team)] || 'A Takımı';
+        logAuditAction('EVENT', 'Etkinlik Silindi', `"${removedEv.title}" (${targetGroup})`);
         addNotificationItem(targetGroup, 'Kritik', `Etkinlik silindi: "${removedEv.title}"`, true);
       }
       renderDashboard();
@@ -2840,6 +2977,25 @@
       renderUsersTable();
     });
 
+    document.getElementById('auditSearchInput')?.addEventListener('input', (e) => {
+      auditSearchQuery = e.target.value || '';
+      renderAuditLogsTable();
+    });
+
+    document.getElementById('auditCategoryFilter')?.addEventListener('change', (e) => {
+      auditCategoryFilter = e.target.value || 'all';
+      renderAuditLogsTable();
+    });
+
+    document.getElementById('clearAuditLogsBtn')?.addEventListener('click', async () => {
+      if (!isAdminRole()) return;
+      if (!confirm('Tüm işlem geçmişini temizlemek istediğinize emin misiniz?')) return;
+      auditLogsList = [];
+      writeJson(KEYS.auditLogs, auditLogsList);
+      await clearAuditLogsSupabase();
+      renderAuditLogsTable();
+    });
+
     document.getElementById('addUserForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!isAdminRole()) return;
@@ -2855,6 +3011,7 @@
       usersList.push(newUser);
       writeJson(KEYS.users, usersList);
       await upsertUserSupabase(newUser);
+      logAuditAction('USER', 'Kullanıcı Eklendi', `${name} (@${username}) • Rol: ${ROLE_LABELS[userRole]}`);
       renderUsersTable();
       e.target.reset();
     });
@@ -2869,6 +3026,7 @@
       usersList[idx] = { ...usersList[idx], userRole: nextRole };
       writeJson(KEYS.users, usersList);
       await upsertUserSupabase(usersList[idx]);
+      logAuditAction('USER', 'Rol Değiştirildi', `${usersList[idx].name} (@${usersList[idx].username}) → ${ROLE_LABELS[nextRole]}`);
       if (currentUser && String(currentUser.id) === userId) {
         currentUser = { ...currentUser, userRole: nextRole };
         writeJson(KEYS.session, currentUser);
@@ -2903,6 +3061,7 @@
         usersList = usersList.filter(item => String(item.id) !== userId);
         writeJson(KEYS.users, usersList);
         await deleteUserSupabase(userId);
+        logAuditAction('USER', 'Kullanıcı Silindi', `${targetUser.name} (@${targetUser.username})`);
         renderUsersTable();
       }
     });
@@ -2928,6 +3087,7 @@
       usersList[idx] = updatedUser;
       writeJson(KEYS.users, usersList);
       await upsertUserSupabase(updatedUser);
+      logAuditAction('USER', 'Kullanıcı Güncellendi', `${name} (@${username}) • Rol: ${ROLE_LABELS[userRole]}`);
       if (currentUser && String(currentUser.id) === userId) {
         currentUser = { ...updatedUser };
         writeJson(KEYS.session, currentUser);
@@ -2938,6 +3098,8 @@
     });
 
     document.addEventListener('DOMContentLoaded', async () => {
+      activeDate = new Date();
+      viewMode = 'daily';
       await syncFromSupabase();
       applySessionUI();
       refreshAll();
@@ -2948,6 +3110,7 @@
             await syncFromSupabase();
             renderDashboard();
             renderSchedule();
+            renderAuditLogsTable();
             const row = payload.new || payload.old || {};
             const title = row.title || 'Takvim Etkinliği';
             const actionLabel = payload.eventType === 'INSERT' ? 'Yeni etkinlik eklendi' : (payload.eventType === 'DELETE' ? 'Etkinlik kaldırıldı' : 'Etkinlik güncellendi');
