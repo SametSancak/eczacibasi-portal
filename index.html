@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --ecz-orange: #ea580c;
@@ -1006,7 +1007,11 @@
             <h2 style="font-size:18px;font-weight:800;color:#0f172a;">Sezon Antrenman &amp; Tesis Dashboard</h2>
             <p style="font-size:12px;color:#64748b;margin-top:3px;">Takımların seçili dönemdeki antrenman sayıları, toplam süreleri ve saha kullanım yoğunluğu.</p>
           </div>
-          <button type="button" id="dashboardGoCalendarBtn" class="portal-btn portal-btn-orange">Takvime Git</button>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <button type="button" id="dashExportExcelBtn" class="portal-btn portal-btn-emerald">Excel İndir (.xlsx)</button>
+            <button type="button" id="dashExportPdfBtn" class="portal-btn portal-btn-sky">PDF / Yazdır</button>
+            <button type="button" id="dashboardGoCalendarBtn" class="portal-btn portal-btn-orange">Takvime Git</button>
+          </div>
         </div>
 
         <div class="dash-filter-bar">
@@ -1134,6 +1139,18 @@
               <option value="FACILITY_STAFF">Tesis Personeli</option>
               <option value="ATHLETE">Sporcu</option>
             </select>
+            <div id="newUserTeamWrap" style="display:none;">
+              <label for="newUserTeam" class="event-field-label" style="margin-bottom:4px;">Sporcu Takımı</label>
+              <select id="newUserTeam" class="portal-select" style="background:#ffffff;padding:9px 10px;width:100%;">
+                <option value="a-takimi">A Takımı</option>
+                <option value="genc-takim">Genç Takım</option>
+                <option value="yildiz-takim">Yıldız Takım</option>
+                <option value="kucuk-takim">Küçük Takım</option>
+                <option value="midi-takim">Midi Takım</option>
+                <option value="minik-takim">Minik Takım</option>
+                <option value="spor-okulu">Spor Okulu</option>
+              </select>
+            </div>
             <button type="submit" class="portal-btn portal-btn-orange justify-center" style="width:100%;padding:10px;">Kullanıcı Ekle</button>
           </form>
         </div>
@@ -1368,6 +1385,18 @@
             <option value="ATHLETE">Sporcu</option>
           </select>
         </div>
+        <div id="editUserTeamWrap" style="display:none;">
+          <label for="editUserTeam" class="event-field-label">Sporcu Takımı</label>
+          <select id="editUserTeam" class="event-field-control">
+            <option value="a-takimi">A Takımı</option>
+            <option value="genc-takim">Genç Takım</option>
+            <option value="yildiz-takim">Yıldız Takım</option>
+            <option value="kucuk-takim">Küçük Takım</option>
+            <option value="midi-takim">Midi Takım</option>
+            <option value="minik-takim">Minik Takım</option>
+            <option value="spor-okulu">Spor Okulu</option>
+          </select>
+        </div>
         <div class="event-modal-footer" style="justify-content:flex-end;">
           <button type="button" id="closeEditUserModalBtn" style="border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;color:#334155;font-size:13px;font-weight:700;padding:10px 16px;cursor:pointer;">İptal</button>
           <button type="submit" style="border:none;border-radius:12px;background:linear-gradient(135deg,#ea580c 0%,#f97316 100%);color:#ffffff;font-size:13px;font-weight:700;padding:10px 18px;cursor:pointer;">Değişiklikleri Kaydet</button>
@@ -1492,10 +1521,10 @@
     const VALID_COURT_IDS = Object.keys(COURT_LABELS);
 
     const defaultUsers = [
-      { id: 'u-1', username: 'admin', pass: 'Eczacibasi1966!', name: 'BT Yöneticisi', userRole: 'ADMIN' },
-      { id: 'u-2', username: 'ateam_teknik', pass: 'ATeam2026!', name: 'A Takımı Teknik Sorumlusu', userRole: 'A_TEAM_STAFF' },
-      { id: 'u-4', username: 'altyapi_teknik', pass: 'YStaff2026!', name: 'Altyapı Teknik Sorumlusu', userRole: 'YOUTH_STAFF' },
-      { id: 'u-6', username: 'tesis', pass: 'Tesis2026!', name: 'Tesis Operasyon Sorumlusu', userRole: 'FACILITY_STAFF' }
+      { id: 'u-1', username: 'admin', pass: 'Eczacibasi1966!', name: 'BT Yöneticisi', userRole: 'ADMIN', allowedTeam: 'a-takimi' },
+      { id: 'u-2', username: 'ateam_teknik', pass: 'ATeam2026!', name: 'A Takımı Teknik Sorumlusu', userRole: 'A_TEAM_STAFF', allowedTeam: 'a-takimi' },
+      { id: 'u-4', username: 'altyapi_teknik', pass: 'YStaff2026!', name: 'Altyapı Teknik Sorumlusu', userRole: 'YOUTH_STAFF', allowedTeam: 'genc-takim' },
+      { id: 'u-6', username: 'tesis', pass: 'Tesis2026!', name: 'Tesis Operasyon Sorumlusu', userRole: 'FACILITY_STAFF', allowedTeam: 'a-takimi' }
     ];
 
     const defaultEvents = [
@@ -1602,13 +1631,21 @@
       }
     }
 
-    let usersList = readJson(KEYS.users, defaultUsers).map(u => ({ ...u, userRole: normalizeRole(u.userRole) }));
+    let usersList = readJson(KEYS.users, defaultUsers).map(u => ({
+      ...u,
+      userRole: normalizeRole(u.userRole),
+      allowedTeam: normalizeTeamId(u.allowedTeam)
+    }));
     let eventsList = readJson(KEYS.events, defaultEvents).map(applyTeamThemeToEvent);
     let notificationsList = readJson(KEYS.notifications, defaultNotifications);
     let auditLogsList = readJson(KEYS.auditLogs, []);
     let currentUser = readJson(KEYS.session, null);
     if (currentUser) {
-      currentUser = { ...currentUser, userRole: normalizeRole(currentUser.userRole) };
+      currentUser = {
+        ...currentUser,
+        userRole: normalizeRole(currentUser.userRole),
+        allowedTeam: normalizeTeamId(currentUser.allowedTeam)
+      };
     }
 
     let calendarInstance = null;
@@ -1646,6 +1683,9 @@
     function canPostNotifications() { return ['ADMIN', 'A_TEAM_STAFF', 'YOUTH_STAFF'].includes(getRole()); }
 
     function getAllowedTeamIdsForRole() {
+      if (getRole() === 'ATHLETE') {
+        return [normalizeTeamId(currentUser?.allowedTeam)];
+      }
       return Object.keys(TEAM_LABELS);
     }
 
@@ -1708,7 +1748,8 @@
           username: u.username,
           pass: u.password,
           name: u.full_name,
-          userRole: normalizeRole(u.role)
+          userRole: normalizeRole(u.role),
+          allowedTeam: normalizeTeamId(u.allowed_team)
         }));
         writeJson(KEYS.users, usersList);
       }
@@ -1811,7 +1852,7 @@
         password: String(userObj.pass || ''),
         full_name: userObj.name || userObj.username,
         role: normalizeRole(userObj.userRole),
-        allowed_team: 'a-takimi'
+        allowed_team: normalizeTeamId(userObj.allowedTeam || 'a-takimi')
       }, { onConflict: 'id' });
     }
 
@@ -1846,10 +1887,17 @@
       const eventSelect = document.getElementById('eventTeamInput');
 
       if (filterSelect) {
-        filterSelect.innerHTML = `<option value="all">Tüm Takımlar</option>` + allowed.map(id => `<option value="${id}">${TEAM_LABELS[id]}</option>`).join('');
-        filterSelect.disabled = false;
-        if (selectedTeam !== 'all' && !allowed.includes(selectedTeam)) selectedTeam = 'all';
-        filterSelect.value = selectedTeam;
+        if (allowed.length === 1) {
+          filterSelect.innerHTML = `<option value="${allowed[0]}">${TEAM_LABELS[allowed[0]]}</option>`;
+          selectedTeam = allowed[0];
+          filterSelect.value = allowed[0];
+          filterSelect.disabled = true;
+        } else {
+          filterSelect.innerHTML = `<option value="all">Tüm Takımlar</option>` + allowed.map(id => `<option value="${id}">${TEAM_LABELS[id]}</option>`).join('');
+          filterSelect.disabled = false;
+          if (selectedTeam !== 'all' && !allowed.includes(selectedTeam)) selectedTeam = 'all';
+          filterSelect.value = selectedTeam;
+        }
       }
 
       if (eventSelect) eventSelect.innerHTML = allowed.map(id => `<option value="${id}">${TEAM_LABELS[id]}</option>`).join('');
@@ -1886,10 +1934,13 @@
       const role = getRole();
       const menuPerms = getMenuPermissionsForRole(role);
       const displayName = currentUser.name || currentUser.username;
+      const roleDisplay = role === 'ATHLETE'
+        ? `${ROLE_LABELS[role]} • ${TEAM_LABELS[normalizeTeamId(currentUser.allowedTeam)]}`
+        : (ROLE_LABELS[role] || role);
 
       activeUserLabel.textContent = displayName;
-      activeRoleLabel.textContent = ROLE_LABELS[role] || role;
-      if (mobileUserSummary) mobileUserSummary.textContent = `${displayName} • ${ROLE_LABELS[role] || role}`;
+      activeRoleLabel.textContent = roleDisplay;
+      if (mobileUserSummary) mobileUserSummary.textContent = `${displayName} • ${roleDisplay}`;
 
       setButtonVisibility('navDashboardBtn', menuPerms.dashboard);
       setButtonVisibility('navCalendarBtn', menuPerms.calendar);
@@ -1931,10 +1982,15 @@
       const errEl = document.getElementById('loginError');
       if (!found) { errEl.classList.remove('hidden'); return false; }
       errEl.classList.add('hidden');
-      currentUser = { ...found, userRole: normalizeRole(found.userRole) };
+      currentUser = {
+        ...found,
+        userRole: normalizeRole(found.userRole),
+        allowedTeam: normalizeTeamId(found.allowedTeam)
+      };
       writeJson(KEYS.session, currentUser);
       activeDate = new Date();
       viewMode = 'daily';
+      selectedTeam = getRole() === 'ATHLETE' ? currentUser.allowedTeam : 'all';
       applySessionUI();
       logAuditAction('AUTH', 'Giriş Yapıldı', `${currentUser.username} hesabı ile oturum açıldı.`);
       refreshAll();
@@ -2035,6 +2091,93 @@
       const rounded = Math.round((Number(hoursVal) || 0) * 10) / 10;
       if (rounded <= 0) return '0 sa';
       return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)} sa`;
+    }
+
+    function buildDashboardReportData() {
+      const filteredEvs = getDashboardFilteredEvents();
+      const rangeText = document.getElementById('dashActiveRangeLabel')?.textContent || 'Dönem: Tüm Sezon';
+
+      const teamStats = {};
+      Object.keys(TEAM_LABELS).forEach(tId => {
+        teamStats[tId] = { count: 0, hours: 0, courtCounts: {} };
+      });
+
+      const courtStats = {};
+      VALID_COURT_IDS.forEach(cId => {
+        courtStats[cId] = { count: 0, hours: 0 };
+      });
+
+      let totalSessions = 0;
+      let totalHours = 0;
+
+      filteredEvs.forEach(ev => {
+        const tId = normalizeTeamId(ev.extendedProps?.team);
+        const cId = normalizeCourtId(ev.extendedProps?.court);
+        const dur = getEventDurationHours(ev);
+        totalSessions += 1;
+        totalHours += dur;
+
+        if (!teamStats[tId]) teamStats[tId] = { count: 0, hours: 0, courtCounts: {} };
+        teamStats[tId].count += 1;
+        teamStats[tId].hours += dur;
+        teamStats[tId].courtCounts[cId] = (teamStats[tId].courtCounts[cId] || 0) + 1;
+
+        if (!courtStats[cId]) courtStats[cId] = { count: 0, hours: 0 };
+        courtStats[cId].count += 1;
+        courtStats[cId].hours += dur;
+      });
+
+      const sortedTeams = Object.keys(TEAM_LABELS).sort((a, b) => (teamStats[b].count - teamStats[a].count) || (teamStats[b].hours - teamStats[a].hours));
+      const sortedCourts = VALID_COURT_IDS.slice().sort((a, b) => (courtStats[b].hours - courtStats[a].hours) || (courtStats[b].count - courtStats[a].count));
+
+      const teamRows = sortedTeams.map(tId => {
+        const st = teamStats[tId];
+        const avgHours = st.count > 0 ? formatDurationHours(st.hours / st.count) : '0 sa';
+        const favCourtEntry = Object.entries(st.courtCounts).sort((a, b) => b[1] - a[1])[0];
+        const favCourt = favCourtEntry ? `${COURT_LABELS[favCourtEntry[0]]} (${favCourtEntry[1]})` : '-';
+        return {
+          'Takım': TEAM_LABELS[tId],
+          'Antrenman Sayısı': st.count,
+          'Toplam Süre': formatDurationHours(st.hours),
+          'Ortalama Süre': avgHours,
+          'En Çok Kullanılan Saha': favCourt
+        };
+      });
+
+      const courtRows = sortedCourts.map(cId => ({
+        'Saha / Alan': COURT_LABELS[cId],
+        'Plan Sayısı': courtStats[cId].count,
+        'Toplam Kullanım': formatDurationHours(courtStats[cId].hours)
+      }));
+
+      const detailRows = filteredEvs
+        .slice()
+        .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
+        .map(ev => {
+          const sDate = new Date(ev.start);
+          const eDate = ev.end ? new Date(ev.end) : new Date(sDate.getTime() + 60 * 60 * 1000);
+          const dateStr = !Number.isNaN(sDate.getTime())
+            ? sDate.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+            : '-';
+          const startStr = !Number.isNaN(sDate.getTime())
+            ? sDate.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+            : '-';
+          const endStr = !Number.isNaN(eDate.getTime())
+            ? eDate.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+            : '-';
+
+          return {
+            'Tarih': dateStr,
+            'Başlangıç': startStr,
+            'Bitiş': endStr,
+            'Süre': formatDurationHours(getEventDurationHours(ev)),
+            'Takım': TEAM_LABELS[normalizeTeamId(ev.extendedProps?.team)] || 'A Takımı',
+            'Saha / Alan': COURT_LABELS[normalizeCourtId(ev.extendedProps?.court)] || 'Ana Saha',
+            'Etkinlik Başlığı': ev.title || '-'
+          };
+        });
+
+      return { rangeText, totalSessions, totalHours, teamRows, courtRows, detailRows };
     }
 
     function renderDashboard() {
@@ -2577,6 +2720,9 @@
         const isPassVisible = visiblePasswordUserIds.has(String(u.id));
         const rawPass = String(u.pass || '');
         const maskedPass = rawPass ? '•'.repeat(Math.min(Math.max(rawPass.length, 6), 12)) : '-';
+        const athleteTeamBadge = normalizeRole(u.userRole) === 'ATHLETE'
+          ? `<div style="font-size:10px;font-weight:700;color:#c2410c;margin-top:3px;">Takım: ${TEAM_LABELS[normalizeTeamId(u.allowedTeam)]}</div>`
+          : '';
 
         return `
           <tr data-user-id="${u.id}">
@@ -2594,6 +2740,7 @@
               <select data-user-action="role" data-id="${u.id}" class="portal-select" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;">
                 ${roleOptionsHtml(u.userRole)}
               </select>
+              ${athleteTeamBadge}
             </td>
             <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
               <button type="button" data-user-action="edit" data-id="${u.id}" class="portal-btn portal-btn-sky">Düzenle</button>
@@ -2699,6 +2846,23 @@
       applySessionUI();
     }
 
+    function toggleAthleteTeamFields() {
+      const addRole = normalizeRole(document.getElementById('newUserRole')?.value);
+      const newTeamWrap = document.getElementById('newUserTeamWrap');
+      if (newTeamWrap) {
+        newTeamWrap.style.display = addRole === 'ATHLETE' ? 'block' : 'none';
+      }
+
+      const editRole = normalizeRole(document.getElementById('editUserRole')?.value);
+      const editTeamWrap = document.getElementById('editUserTeamWrap');
+      if (editTeamWrap) {
+        editTeamWrap.style.display = editRole === 'ATHLETE' ? 'block' : 'none';
+      }
+    }
+
+    document.getElementById('newUserRole')?.addEventListener('change', toggleAthleteTeamFields);
+    document.getElementById('editUserRole')?.addEventListener('change', toggleAthleteTeamFields);
+
     const filterModal = document.getElementById('filterModal');
 
     function openFilterModal() {
@@ -2795,6 +2959,127 @@
     });
 
     document.getElementById('dashboardGoCalendarBtn')?.addEventListener('click', () => switchTab('calendar'));
+
+    document.getElementById('dashExportExcelBtn')?.addEventListener('click', () => {
+      if (!window.XLSX) {
+        alert('Excel kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.');
+        return;
+      }
+      const { rangeText, totalSessions, totalHours, teamRows, courtRows, detailRows } = buildDashboardReportData();
+      const wb = XLSX.utils.book_new();
+
+      const summarySheet = XLSX.utils.json_to_sheet([
+        { 'Bilgi': 'Rapor', 'Değer': 'Eczacıbaşı SK — Sezon Antrenman & Tesis Raporu' },
+        { 'Bilgi': 'Filtre', 'Değer': rangeText },
+        { 'Bilgi': 'Toplam Antrenman', 'Değer': totalSessions },
+        { 'Bilgi': 'Toplam Süre', 'Değer': formatDurationHours(totalHours) },
+        { 'Bilgi': 'Oluşturma Tarihi', 'Değer': new Date().toLocaleString('tr-TR') }
+      ]);
+      const teamSheet = XLSX.utils.json_to_sheet(teamRows);
+      const courtSheet = XLSX.utils.json_to_sheet(courtRows);
+      const detailSheet = XLSX.utils.json_to_sheet(
+        detailRows.length > 0 ? detailRows : [{ 'Bilgi': 'Seçili dönemde antrenman kaydı bulunamadı.' }]
+      );
+
+      detailSheet['!cols'] = [
+        { wch: 12 },
+        { wch: 10 },
+        { wch: 10 },
+        { wch: 10 },
+        { wch: 16 },
+        { wch: 26 },
+        { wch: 34 }
+      ];
+
+      XLSX.utils.book_append_sheet(wb, summarySheet, 'Özet');
+      XLSX.utils.book_append_sheet(wb, teamSheet, 'Takım İstatistikleri');
+      XLSX.utils.book_append_sheet(wb, courtSheet, 'Saha Kullanımı');
+      XLSX.utils.book_append_sheet(wb, detailSheet, 'Antrenman Detayları');
+
+      const fileDate = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `Eczacibasi_SK_Dashboard_Rapor_${fileDate}.xlsx`);
+    });
+
+    document.getElementById('dashExportPdfBtn')?.addEventListener('click', () => {
+      const { rangeText, totalSessions, totalHours, teamRows, courtRows } = buildDashboardReportData();
+      const printWin = window.open('', '_blank', 'width=960,height=720');
+      if (!printWin) {
+        alert('Açılır pencere engellendi. Lütfen tarayıcı izinlerini kontrol edin.');
+        return;
+      }
+
+      const teamTrs = teamRows.map(r => `
+        <tr>
+          <td><strong>${r['Takım']}</strong></td>
+          <td style="text-align:center;">${r['Antrenman Sayısı']}</td>
+          <td style="text-align:center;">${r['Toplam Süre']}</td>
+          <td style="text-align:center;">${r['Ortalama Süre']}</td>
+          <td>${r['En Çok Kullanılan Saha']}</td>
+        </tr>
+      `).join('');
+
+      const courtTrs = courtRows.map(r => `
+        <tr>
+          <td><strong>${r['Saha / Alan']}</strong></td>
+          <td style="text-align:center;">${r['Plan Sayısı']}</td>
+          <td style="text-align:center;">${r['Toplam Kullanım']}</td>
+        </tr>
+      `).join('');
+
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="tr">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Eczacıbaşı SK — Dashboard Raporu</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #0f172a; padding: 24px; }
+            .head { border-bottom: 3px solid #ea580c; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; }
+            .head h1 { margin: 0; font-size: 20px; color: #c2410c; }
+            .meta { font-size: 12px; color: #475569; }
+            .kpi-row { display: flex; gap: 16px; margin-bottom: 20px; }
+            .kpi { flex: 1; border: 1px solid #fed7aa; background: #fff7ed; border-radius: 10px; padding: 12px; }
+            .kpi-label { font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: bold; }
+            .kpi-val { font-size: 20px; font-weight: bold; margin-top: 4px; color: #0f172a; }
+            h2 { font-size: 14px; margin: 18px 0 8px; color: #0f172a; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 16px; }
+            th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+            th { background: #fff7ed; color: #9a3412; text-transform: uppercase; font-size: 11px; }
+            @media print { body { padding: 0; } }
+          </style>
+        </head>
+        <body>
+          <div class="head">
+            <div>
+              <h1>Eczacıbaşı Spor Kulübü — Tesis &amp; Antrenman Raporu</h1>
+              <div class="meta">${rangeText}</div>
+            </div>
+            <div class="meta">Tarih: ${new Date().toLocaleString('tr-TR')}</div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi"><div class="kpi-label">Toplam Antrenman</div><div class="kpi-val">${totalSessions}</div></div>
+            <div class="kpi"><div class="kpi-label">Toplam Antrenman Süresi</div><div class="kpi-val">${formatDurationHours(totalHours)}</div></div>
+          </div>
+          <h2>Takımlara Göre Antrenman İstatistikleri</h2>
+          <table>
+            <thead>
+              <tr><th>Takım</th><th style="text-align:center;">Antrenman</th><th style="text-align:center;">Toplam Süre</th><th style="text-align:center;">Ort. Süre</th><th>En Çok Kullanılan Saha</th></tr>
+            </thead>
+            <tbody>${teamTrs}</tbody>
+          </table>
+          <h2>Saha Bazlı Kullanım</h2>
+          <table>
+            <thead>
+              <tr><th>Saha / Alan</th><th style="text-align:center;">Plan Sayısı</th><th style="text-align:center;">Toplam Kullanım</th></tr>
+            </thead>
+            <tbody>${courtTrs}</tbody>
+          </table>
+          <script>window.onload = function() { window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+    });
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -3054,17 +3339,20 @@
       const username = document.getElementById('newUserUsername').value.trim();
       const pass = String(document.getElementById('newUserPass')?.value || '').trim();
       const userRole = normalizeRole(document.getElementById('newUserRole').value);
+      const allowedTeam = normalizeTeamId(document.getElementById('newUserTeam')?.value || 'a-takimi');
       if (!name || !username) return;
       const passError = validatePasswordComplexity(pass);
       if (passError) { alert(passError); return; }
       if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) { alert('Bu kullanıcı adı zaten mevcut.'); return; }
-      const newUser = { id: 'u-' + Date.now(), name, username, pass, userRole };
+      const newUser = { id: 'u-' + Date.now(), name, username, pass, userRole, allowedTeam };
       usersList.push(newUser);
       writeJson(KEYS.users, usersList);
       await upsertUserSupabase(newUser);
-      logAuditAction('USER', 'Kullanıcı Eklendi', `${name} (@${username}) • Rol: ${ROLE_LABELS[userRole]}`);
+      const roleLogText = userRole === 'ATHLETE' ? `${ROLE_LABELS[userRole]} (${TEAM_LABELS[allowedTeam]})` : ROLE_LABELS[userRole];
+      logAuditAction('USER', 'Kullanıcı Eklendi', `${name} (@${username}) • Rol: ${roleLogText}`);
       renderUsersTable();
       e.target.reset();
+      toggleAthleteTeamFields();
     });
 
     document.getElementById('adminUsersTableBody').addEventListener('change', async (e) => {
@@ -3104,6 +3392,8 @@
         document.getElementById('editUserUsername').value = targetUser.username || '';
         document.getElementById('editUserPass').value = targetUser.pass || '';
         document.getElementById('editUserRole').value = normalizeRole(targetUser.userRole);
+        document.getElementById('editUserTeam').value = normalizeTeamId(targetUser.allowedTeam);
+        toggleAthleteTeamFields();
         editUserModal?.classList.remove('hidden');
         editUserModal?.classList.add('flex');
       } else if (action === 'delete') {
@@ -3125,6 +3415,7 @@
       const username = document.getElementById('editUserUsername').value.trim();
       const pass = String(document.getElementById('editUserPass').value || '').trim();
       const userRole = normalizeRole(document.getElementById('editUserRole').value);
+      const allowedTeam = normalizeTeamId(document.getElementById('editUserTeam')?.value || 'a-takimi');
       if (!userId || !name || !username) return;
       const passError = validatePasswordComplexity(pass);
       if (passError) { alert(passError); return; }
@@ -3134,11 +3425,12 @@
       }
       const idx = usersList.findIndex(item => String(item.id) === userId);
       if (idx < 0) return;
-      const updatedUser = { ...usersList[idx], name, username, pass, userRole };
+      const updatedUser = { ...usersList[idx], name, username, pass, userRole, allowedTeam };
       usersList[idx] = updatedUser;
       writeJson(KEYS.users, usersList);
       await upsertUserSupabase(updatedUser);
-      logAuditAction('USER', 'Kullanıcı Güncellendi', `${name} (@${username}) • Rol: ${ROLE_LABELS[userRole]}`);
+      const roleLogText = userRole === 'ATHLETE' ? `${ROLE_LABELS[userRole]} (${TEAM_LABELS[allowedTeam]})` : ROLE_LABELS[userRole];
+      logAuditAction('USER', 'Kullanıcı Güncellendi', `${name} (@${username}) • Rol: ${roleLogText}`);
       if (currentUser && String(currentUser.id) === userId) {
         currentUser = { ...updatedUser };
         writeJson(KEYS.session, currentUser);
@@ -3151,6 +3443,7 @@
     document.addEventListener('DOMContentLoaded', async () => {
       activeDate = new Date();
       viewMode = 'daily';
+      toggleAthleteTeamFields();
       await syncFromSupabase();
       applySessionUI();
       refreshAll();
