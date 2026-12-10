@@ -1132,6 +1132,7 @@
               <option value="A_TEAM_STAFF">A Takımı Teknik Ekibi</option>
               <option value="YOUTH_STAFF">Altyapı Teknik Ekibi</option>
               <option value="FACILITY_STAFF">Tesis Personeli</option>
+              <option value="ATHLETE">Sporcu</option>
             </select>
             <button type="submit" class="portal-btn portal-btn-orange justify-center" style="width:100%;padding:10px;">Kullanıcı Ekle</button>
           </form>
@@ -1147,6 +1148,7 @@
                 <option value="A_TEAM_STAFF">A Takımı</option>
                 <option value="YOUTH_STAFF">Altyapı</option>
                 <option value="FACILITY_STAFF">Tesis</option>
+                <option value="ATHLETE">Sporcu</option>
               </select>
               <button type="button" id="resetUserFilterBtn" class="portal-btn" style="background:#ffffff;color:#334155;border:1px solid #cbd5e1;padding:6px 9px;">Temizle</button>
             </div>
@@ -1363,6 +1365,7 @@
             <option value="A_TEAM_STAFF">A Takımı Teknik Ekibi</option>
             <option value="YOUTH_STAFF">Altyapı Teknik Ekibi</option>
             <option value="FACILITY_STAFF">Tesis Personeli</option>
+            <option value="ATHLETE">Sporcu</option>
           </select>
         </div>
         <div class="event-modal-footer" style="justify-content:flex-end;">
@@ -1449,7 +1452,8 @@
       ADMIN: 'ADMIN',
       A_TEAM_STAFF: 'A Takımı Teknik Ekibi',
       YOUTH_STAFF: 'Altyapı Teknik Ekibi',
-      FACILITY_STAFF: 'Tesis Personeli'
+      FACILITY_STAFF: 'Tesis Personeli',
+      ATHLETE: 'Sporcu'
     };
 
     const VALID_ROLES = Object.keys(ROLE_LABELS);
@@ -1632,7 +1636,8 @@
         case 'A_TEAM_STAFF':
         case 'YOUTH_STAFF': return { dashboard: true, calendar: true, notifications: true, users: false };
         case 'FACILITY_STAFF': return { dashboard: false, calendar: true, notifications: true, users: false };
-        default: return { dashboard: false, calendar: true, notifications: true, users: false };
+        case 'ATHLETE': return { dashboard: false, calendar: true, notifications: false, users: false };
+        default: return { dashboard: false, calendar: true, notifications: false, users: false };
       }
     }
 
