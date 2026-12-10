@@ -531,7 +531,8 @@
     #notificationModal,
     #eventModal,
     #editUserModal,
-    #filterModal {
+    #filterModal,
+    #changePassModal {
       position: fixed !important;
       inset: 0 !important;
       z-index: 9998 !important;
@@ -549,7 +550,8 @@
     #notificationModal.hidden,
     #eventModal.hidden,
     #editUserModal.hidden,
-    #filterModal.hidden { display: none !important; }
+    #filterModal.hidden,
+    #changePassModal.hidden { display: none !important; }
 
     .notif-modal-card {
       width: 100%;
@@ -745,6 +747,72 @@
 
     .btn-danger-solid.hidden { display: none !important; }
 
+    /* Dark Mode */
+    body.dark-mode.portal-page-bg {
+      background: linear-gradient(180deg, #0b1120 0%, #0f172a 55%, #111827 100%) !important;
+      color: #e2e8f0;
+    }
+
+    body.dark-mode .portal-topbar,
+    body.dark-mode .portal-card,
+    body.dark-mode .dash-kpi-card,
+    body.dark-mode .mobile-app-strip,
+    body.dark-mode .mobile-bottom-nav,
+    body.dark-mode .event-modal-card,
+    body.dark-mode .notif-modal-card,
+    body.dark-mode .notif-item-card {
+      background: #1e293b !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.dark-mode .portal-schedule-head,
+    body.dark-mode .portal-summary-strip,
+    body.dark-mode .admin-filter-bar,
+    body.dark-mode .notif-form-box {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+
+    body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode h4,
+    body.dark-mode #activeDateHeading, body.dark-mode #activeUserLabel,
+    body.dark-mode .dash-kpi-value, body.dark-mode td, body.dark-mode th {
+      color: #f8fafc !important;
+    }
+
+    body.dark-mode .portal-select,
+    body.dark-mode .admin-search-input,
+    body.dark-mode .event-field-control,
+    body.dark-mode .notif-control {
+      background: #0f172a !important;
+      border-color: #475569 !important;
+      color: #f8fafc !important;
+    }
+
+    body.dark-mode #dailyCourtsGrid thead tr,
+    body.dark-mode #dailyCourtsGrid td:first-child {
+      background: #0f172a !important;
+      color: #cbd5e1 !important;
+    }
+
+    body.dark-mode #dailyCourtsGrid td,
+    body.dark-mode #dailyCourtsGrid th {
+      border-color: #334155 !important;
+    }
+
+    body.dark-mode .fc {
+      --fc-page-bg-color: #1e293b;
+      --fc-neutral-bg-color: #0f172a;
+      --fc-border-color: #334155;
+      --fc-today-bg-color: rgba(234, 88, 12, 0.14);
+      color: #f1f5f9;
+    }
+
+    body.dark-mode .fc .fc-col-header-cell { background-color: #0f172a; }
+    body.dark-mode .fc .fc-col-header-cell-cushion,
+    body.dark-mode .fc .fc-timegrid-slot-label-cushion { color: #e2e8f0; }
+
     @media (max-width: 1280px) {
       .admin-three-col {
         grid-template-columns: 260px minmax(0, 1fr);
@@ -872,7 +940,7 @@
       #dailyCourtsGrid td:first-child { background: #f8fafc; }
       #dailyCourtsGrid .court-col { min-width: 165px; }
       .notif-grid-2, .event-grid-2 { grid-template-columns: 1fr; }
-      #notificationModal, #eventModal, #editUserModal, #filterModal {
+      #notificationModal, #eventModal, #editUserModal, #filterModal, #changePassModal {
         padding: 10px !important;
         align-items: flex-end !important;
       }
@@ -989,6 +1057,8 @@
           <span id="activeFilterCountBadge" class="hidden" style="background:#ffffff;color:#0369a1;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800;">0</span>
         </button>
         <button type="button" data-tab="users" id="navUsersBtn" class="nav-tab portal-btn portal-btn-dark">Admin Paneli</button>
+        <button type="button" id="themeToggleBtn" class="portal-btn" style="background:#334155;color:#ffffff;">Karanlık Mod</button>
+        <button type="button" id="openChangePassBtn" class="portal-btn" style="background:#fff7ed;color:#9a3412;border:1px solid #fdba74;">Şifre Değiştir</button>
         <button type="button" id="logoutBtn" class="portal-btn" style="background:#ffffff;color:#334155;border:1px solid #cbd5e1;">Çıkış</button>
       </div>
     </div>
@@ -997,7 +1067,11 @@
   <main class="portal-main-shell">
     <div class="mobile-app-strip">
       <span id="mobileUserSummary">Eczacıbaşı Mobil</span>
-      <button type="button" id="mobileLogoutBtn" style="border:1px solid #fdba74;border-radius:999px;background:#fff7ed;color:#c2410c;font-size:10px;font-weight:800;padding:4px 10px;cursor:pointer;">Çıkış Yap</button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" id="mobileThemeBtn" style="border:1px solid #cbd5e1;border-radius:999px;background:#334155;color:#ffffff;font-size:10px;font-weight:800;padding:4px 8px;cursor:pointer;">Tema</button>
+        <button type="button" id="mobilePassBtn" style="border:1px solid #fdba74;border-radius:999px;background:#fff7ed;color:#c2410c;font-size:10px;font-weight:800;padding:4px 8px;cursor:pointer;">Şifre</button>
+        <button type="button" id="mobileLogoutBtn" style="border:1px solid #fdba74;border-radius:999px;background:#fff7ed;color:#c2410c;font-size:10px;font-weight:800;padding:4px 8px;cursor:pointer;">Çıkış</button>
+      </div>
     </div>
 
     <section id="tab-dashboard" class="tab-panel hidden space-y-4">
@@ -1412,7 +1486,10 @@
           <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#ffedd5;color:#c2410c;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">Eczacıbaşı SK Bildirim Merkezi</span>
           <h4 style="font-size:18px;font-weight:800;color:#0f172a;margin-top:6px;">Antrenman &amp; Tesis Bildirimleri</h4>
         </div>
-        <button type="button" id="closeNotificationModalBtn" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">Kapat</button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" id="enablePushBtn" class="portal-btn portal-btn-sky">Push Bildirimi Aç</button>
+          <button type="button" id="closeNotificationModalBtn" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">Kapat</button>
+        </div>
       </div>
       <form id="notificationForm" class="notif-form-box">
         <div class="notif-grid-2">
@@ -1458,6 +1535,37 @@
     </div>
   </div>
 
+  <div id="changePassModal" class="hidden">
+    <div class="event-modal-card" style="max-width:420px;">
+      <div class="event-modal-head">
+        <div>
+          <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#ffedd5;color:#c2410c;font-size:10px;font-weight:800;text-transform:uppercase;">Hesap Güvenliği</span>
+          <h4 style="font-size:18px;font-weight:800;margin-top:6px;">Şifre Değiştir</h4>
+        </div>
+        <button type="button" id="closeChangePassTopBtn" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">✕</button>
+      </div>
+      <form id="changePassForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label for="currentPassInput" class="event-field-label">Mevcut Şifre</label>
+          <input id="currentPassInput" type="password" required class="event-field-control" />
+        </div>
+        <div>
+          <label for="newSelfPassInput" class="event-field-label">Yeni Şifre</label>
+          <input id="newSelfPassInput" type="password" required class="event-field-control" />
+          <div class="password-rule-hint">En az 8 karakter, büyük/küçük harf, rakam ve özel karakter (!@#$%^&amp;*)</div>
+        </div>
+        <div>
+          <label for="confirmSelfPassInput" class="event-field-label">Yeni Şifre (Tekrar)</label>
+          <input id="confirmSelfPassInput" type="password" required class="event-field-control" />
+        </div>
+        <div class="event-modal-footer" style="justify-content:flex-end;">
+          <button type="button" id="closeChangePassBtn" class="portal-btn" style="background:#ffffff;color:#334155;border:1px solid #cbd5e1;">İptal</button>
+          <button type="submit" class="portal-btn portal-btn-orange">Şifreyi Güncelle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="liveToastContainer" style="position:fixed;right:20px;bottom:20px;z-index:9998;display:flex;flex-direction:column;gap:10px;max-width:360px;pointer-events:none;"></div>
 
   <script>
@@ -1474,7 +1582,8 @@
       events: 'ecz_portal_events_v3',
       notifications: 'ecz_portal_notifications_v1',
       session: 'ecz_portal_session_v3',
-      auditLogs: 'ecz_portal_audit_logs_v1'
+      auditLogs: 'ecz_portal_audit_logs_v1',
+      theme: 'ecz_portal_theme_v1'
     };
 
     const ROLE_LABELS = {
@@ -1506,8 +1615,6 @@
       'minik-takim': { bg: '#ffbb00', border: '#d97706', text: '#0f172a' },
       'spor-okulu': { bg: '#10b981', border: '#059669', text: '#ffffff' }
     };
-
-    const YOUTH_TEAM_IDS = ['genc-takim', 'yildiz-takim', 'kucuk-takim', 'midi-takim', 'minik-takim', 'spor-okulu'];
 
     const COURT_LABELS = {
       'ana-saha': 'Ana Saha',
@@ -1631,6 +1738,21 @@
       }
     }
 
+    function applyTheme(mode) {
+      const isDark = mode === 'dark';
+      document.body.classList.toggle('dark-mode', isDark);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = isDark ? 'Açık Mod' : 'Karanlık Mod';
+      localStorage.setItem(KEYS.theme, isDark ? 'dark' : 'light');
+    }
+
+    function triggerBrowserPush(title, body) {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'granted') {
+        new Notification(title, { body, icon: './esk-logo.png' });
+      }
+    }
+
     let usersList = readJson(KEYS.users, defaultUsers).map(u => ({
       ...u,
       userRole: normalizeRole(u.userRole),
@@ -1715,6 +1837,49 @@
       if (error) { setSyncBadge('Bağlantı Hatası', false); return false; }
       setSyncBadge('Supabase Bağlı', true);
       return true;
+    }
+
+    async function syncNotificationsFromSupabase() {
+      if (!sb) return;
+      const { data, error } = await sb
+        .from('portal_notifications')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (!error && Array.isArray(data)) {
+        notificationsList = data.map(n => ({
+          id: n.id,
+          target: n.target,
+          priority: n.priority,
+          message: n.message,
+          createdAt: n.created_label,
+          read: false
+        }));
+        writeJson(KEYS.notifications, notificationsList);
+        renderNotificationsUI();
+      }
+    }
+
+    async function insertNotificationSupabase(item) {
+      if (!sb || !item) return;
+      await sb.from('portal_notifications').insert({
+        id: String(item.id),
+        target: item.target,
+        priority: item.priority,
+        message: item.message,
+        created_label: item.createdAt
+      });
+    }
+
+    async function deleteNotificationSupabase(id) {
+      if (!sb || !id) return;
+      await sb.from('portal_notifications').delete().eq('id', String(id));
+    }
+
+    async function clearNotificationsSupabase() {
+      if (!sb) return;
+      await sb.from('portal_notifications').delete().neq('id', '');
     }
 
     async function syncFromSupabase() {
@@ -2817,18 +2982,20 @@
       return `${dateStr} ${sTime}${eTime ? '-' + eTime : ''} • ${courtName}`;
     }
 
-    function addNotificationItem(target, priority, message, showToast = true) {
+    function addNotificationItem(target, priority, message, showToast = true, persistToSupabase = true) {
       const nowStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-      notificationsList.unshift({
+      const newItem = {
         id: 'n-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
         target,
         priority,
         message,
         createdAt: `Bugün • ${nowStr}`,
         read: false
-      });
+      };
+      notificationsList.unshift(newItem);
       writeJson(KEYS.notifications, notificationsList);
       renderNotificationsUI();
+      if (persistToSupabase) insertNotificationSupabase(newItem);
       if (showToast) showLiveToast(`${target} • ${priority}`, message, priority === 'Kritik');
     }
 
@@ -2862,6 +3029,78 @@
 
     document.getElementById('newUserRole')?.addEventListener('change', toggleAthleteTeamFields);
     document.getElementById('editUserRole')?.addEventListener('change', toggleAthleteTeamFields);
+
+    // Tema geçişi
+    applyTheme(localStorage.getItem(KEYS.theme) || 'light');
+    document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+      applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark');
+    });
+    document.getElementById('mobileThemeBtn')?.addEventListener('click', () => {
+      applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark');
+    });
+
+    // Push bildirimi izni
+    document.getElementById('enablePushBtn')?.addEventListener('click', async () => {
+      if (!('Notification' in window)) {
+        alert('Bu tarayıcı bildirim özelliğini desteklemiyor.');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        triggerBrowserPush('Eczacıbaşı SK Portal', 'Anlık bildirimler başarıyla aktifleştirildi.');
+      } else {
+        alert('Bildirim izni verilmedi. Tarayıcı ayarlarından izin verebilirsiniz.');
+      }
+    });
+
+    // Hızlı şifre değiştirme
+    const changePassModal = document.getElementById('changePassModal');
+    function openChangePassModal() {
+      if (!currentUser) return;
+      changePassModal?.classList.remove('hidden');
+      changePassModal?.classList.add('flex');
+    }
+    function closeChangePassModal() {
+      changePassModal?.classList.add('hidden');
+      changePassModal?.classList.remove('flex');
+      document.getElementById('changePassForm')?.reset();
+    }
+
+    document.getElementById('openChangePassBtn')?.addEventListener('click', openChangePassModal);
+    document.getElementById('mobilePassBtn')?.addEventListener('click', openChangePassModal);
+    document.getElementById('closeChangePassBtn')?.addEventListener('click', closeChangePassModal);
+    document.getElementById('closeChangePassTopBtn')?.addEventListener('click', closeChangePassModal);
+
+    document.getElementById('changePassForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const curPass = document.getElementById('currentPassInput').value.trim();
+      const newPass = document.getElementById('newSelfPassInput').value.trim();
+      const confPass = document.getElementById('confirmSelfPassInput').value.trim();
+
+      if (curPass !== String(currentUser.pass || '')) {
+        alert('Mevcut şifreniz hatalı.');
+        return;
+      }
+      const err = validatePasswordComplexity(newPass);
+      if (err) { alert(err); return; }
+      if (newPass !== confPass) {
+        alert('Yeni şifreler birbiriyle eşleşmiyor.');
+        return;
+      }
+
+      const idx = usersList.findIndex(u => String(u.id) === String(currentUser.id));
+      const updatedUser = { ...(idx >= 0 ? usersList[idx] : currentUser), pass: newPass };
+      if (idx >= 0) usersList[idx] = updatedUser;
+      currentUser = { ...updatedUser };
+
+      writeJson(KEYS.users, usersList);
+      writeJson(KEYS.session, currentUser);
+      await upsertUserSupabase(updatedUser);
+      logAuditAction('USER', 'Şifre Değiştirildi', `${currentUser.name || currentUser.username} kendi şifresini güncelledi.`);
+      alert('Şifreniz başarıyla güncellendi.');
+      closeChangePassModal();
+    });
 
     const filterModal = document.getElementById('filterModal');
 
@@ -3211,14 +3450,14 @@
         writeJson(KEYS.events, eventsList);
         await upsertEventSupabase(updatedEv);
         logAuditAction('EVENT', 'Etkinlik Güncellendi', `"${title}" (${targetGroup} • ${formatEventSummary(updatedEv)})`);
-        addNotificationItem(targetGroup, 'Kritik', `Program güncellendi: "${title}" (${formatEventSummary(updatedEv)})`, true);
+        addNotificationItem(targetGroup, 'Kritik', `Program güncellendi: "${title}" (${formatEventSummary(updatedEv)})`, true, true);
       } else {
         const newEv = applyTeamThemeToEvent({ id: 'ev-' + Date.now(), title, start, end, extendedProps: { court, team } });
         eventsList.push(newEv);
         writeJson(KEYS.events, eventsList);
         await upsertEventSupabase(newEv);
         logAuditAction('EVENT', 'Etkinlik Eklendi', `"${title}" (${targetGroup} • ${formatEventSummary(newEv)})`);
-        addNotificationItem(targetGroup, 'Normal', `Yeni plan eklendi: "${title}" (${formatEventSummary(newEv)})`, true);
+        addNotificationItem(targetGroup, 'Normal', `Yeni plan eklendi: "${title}" (${formatEventSummary(newEv)})`, true, true);
       }
       renderDashboard();
       renderSchedule();
@@ -3235,7 +3474,7 @@
       if (removedEv) {
         const targetGroup = TEAM_LABELS[normalizeTeamId(removedEv.extendedProps?.team)] || 'A Takımı';
         logAuditAction('EVENT', 'Etkinlik Silindi', `"${removedEv.title}" (${targetGroup})`);
-        addNotificationItem(targetGroup, 'Kritik', `Etkinlik silindi: "${removedEv.title}"`, true);
+        addNotificationItem(targetGroup, 'Kritik', `Etkinlik silindi: "${removedEv.title}"`, true, true);
       }
       renderDashboard();
       renderSchedule();
@@ -3263,7 +3502,7 @@
       const priority = document.getElementById('notifPrioritySelect')?.value || 'Normal';
       const message = (document.getElementById('notifMessageInput')?.value || '').trim();
       if (!message) return;
-      addNotificationItem(target, priority, message, true);
+      addNotificationItem(target, priority, message, true, true);
       document.getElementById('notifMessageInput').value = '';
     });
 
@@ -3274,18 +3513,21 @@
       try { await navigator.clipboard.writeText(text); alert('Bildirim metni panoya kopyalandı.'); } catch { alert(text); }
     });
 
-    document.getElementById('clearNotificationsBtn')?.addEventListener('click', () => {
+    document.getElementById('clearNotificationsBtn')?.addEventListener('click', async () => {
       if (!canPostNotifications()) return;
       notificationsList = [];
       writeJson(KEYS.notifications, notificationsList);
+      await clearNotificationsSupabase();
       renderNotificationsUI();
     });
 
-    document.getElementById('notificationsList')?.addEventListener('click', (e) => {
+    document.getElementById('notificationsList')?.addEventListener('click', async (e) => {
       const delBtn = e.target.closest('button[data-notif-delete]');
       if (!delBtn || !canPostNotifications()) return;
-      notificationsList = notificationsList.filter(n => String(n.id) !== String(delBtn.dataset.notifDelete));
+      const targetId = String(delBtn.dataset.notifDelete);
+      notificationsList = notificationsList.filter(n => String(n.id) !== targetId);
       writeJson(KEYS.notifications, notificationsList);
+      await deleteNotificationSupabase(targetId);
       renderNotificationsUI();
     });
 
@@ -3445,6 +3687,7 @@
       viewMode = 'daily';
       toggleAthleteTeamFields();
       await syncFromSupabase();
+      await syncNotificationsFromSupabase();
       applySessionUI();
       refreshAll();
 
@@ -3458,7 +3701,26 @@
             const row = payload.new || payload.old || {};
             const title = row.title || 'Takvim Etkinliği';
             const actionLabel = payload.eventType === 'INSERT' ? 'Yeni etkinlik eklendi' : (payload.eventType === 'DELETE' ? 'Etkinlik kaldırıldı' : 'Etkinlik güncellendi');
-            addNotificationItem('Tüm Kadro', 'Kritik', `${actionLabel}: "${title}"`, true);
+            showLiveToast('Takvim Güncellendi', `${actionLabel}: "${title}"`, true);
+          })
+          .subscribe();
+
+        sb.channel('ecz-notifications-changes')
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'portal_notifications' }, (payload) => {
+            const row = payload.new;
+            if (!row || notificationsList.some(n => String(n.id) === String(row.id))) return;
+            notificationsList.unshift({
+              id: row.id,
+              target: row.target,
+              priority: row.priority,
+              message: row.message,
+              createdAt: row.created_label,
+              read: false
+            });
+            writeJson(KEYS.notifications, notificationsList);
+            renderNotificationsUI();
+            showLiveToast(`${row.target} • ${row.priority}`, row.message, row.priority === 'Kritik');
+            triggerBrowserPush(`Eczacıbaşı SK (${row.target})`, row.message);
           })
           .subscribe();
       }
