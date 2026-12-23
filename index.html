@@ -741,7 +741,7 @@
         <div class="login-badge-row">
           <div class="login-mini-stat"><div style="font-size:12px;font-weight:700;">6 Alan</div><div style="font-size:11px;color:#ffedd5;margin-top:2px;">Kort 1–3, Gym, Basın</div></div>
           <div class="login-mini-stat"><div style="font-size:12px;font-weight:700;">7 Takım Grubu</div><div style="font-size:11px;color:#ffedd5;margin-top:2px;">A Takımı &amp; Altyapı</div></div>
-          <div class="login-mini-stat"><div style="font-size:12px;font-weight:700;">Canlı Bulut</div><div style="font-size:11px;color:#ffedd5;margin-top:2px;">%100 Supabase Senkron</div></div>
+          <div class="login-mini-stat"><div style="font-size:12px;font-weight:700;">Bcrypt &amp; RPC</div><div style="font-size:11px;color:#ffedd5;margin-top:2px;">Tam Güvenli Bulut</div></div>
         </div>
       </div>
 
@@ -776,7 +776,7 @@
           </div>
         </button>
         <div class="portal-status-pill" style="display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:#fff7ed;border:1px solid #fed7aa;padding:5px 12px;font-size:12px;font-weight:600;color:#9a3412;">
-          <span id="syncStatusBadge" style="padding:2px 8px;border-radius:999px;background:#ffffff;border:1px solid #fdba74;font-size:11px;color:#c2410c;">Supabase Bağlı</span>
+          <span id="syncStatusBadge" style="padding:2px 8px;border-radius:999px;background:#ffffff;border:1px solid #fdba74;font-size:11px;color:#c2410c;">Supabase Güvenli Oturum</span>
         </div>
       </div>
 
@@ -1191,7 +1191,6 @@
       }[c]));
     }
 
-    // Eski localStorage verilerini açılışta tamamen temizle
     [
       'ecz_portal_users_v3',
       'ecz_portal_events_v3',
@@ -1205,14 +1204,23 @@
     const SUPABASE_URL = 'https://dcspybhbrxqsqhrmvzsg.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjc3B5Ymhicnhxc3Focm12enNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzY1NTAsImV4cCI6MjExMTcxMjU1MH0.K7YhDKAe0dCRkqI4U_klmdOtL9MXNzkvWkSs13PncCE';
 
-    const sb = (window.supabase && SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith('BURAYA_'))
+    const sb = (window.supabase && SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
     window.sb = sb;
 
-    const SESSION_KEYS = {
-      session: 'ecz_portal_session_ram',
-      theme: 'ecz_portal_theme_ram'
+    const TOKEN_KEY = 'ecz_portal_token_v1';
+    const THEME_KEY = 'ecz_portal_theme_ram';
+
+    const TEAM_FEED_KEYS = {
+      'all': 'esk_all_9f8a2c71d4e0',
+      'a-takimi': 'esk_atk_4b7e19c3a8d2',
+      'genc-takim': 'esk_gnc_8c2d5f10e6b4',
+      'yildiz-takim': 'esk_yld_3e9a7c41b5f8',
+      'kucuk-takim': 'esk_kck_6d1f8a29c0e7',
+      'midi-takim': 'esk_mdi_2a5c9e73f1b6',
+      'minik-takim': 'esk_mnk_7f3b4d82a9c1',
+      'spor-okulu': 'esk_spo_5c8e1a64d3f9'
     };
 
     const ROLE_LABELS = {
@@ -1309,19 +1317,14 @@
       };
     }
 
-    function readSession(key, fallback) {
-      try {
-        const raw = sessionStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch {
-        return fallback;
-      }
+    function getSessionToken() {
+      try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
     }
 
-    function writeSession(key, value) {
+    function setSessionToken(tok) {
       try {
-        if (value === null) sessionStorage.removeItem(key);
-        else sessionStorage.setItem(key, JSON.stringify(value));
+        if (!tok) sessionStorage.removeItem(TOKEN_KEY);
+        else sessionStorage.setItem(TOKEN_KEY, tok);
       } catch {}
     }
 
@@ -1330,7 +1333,7 @@
       document.body.classList.toggle('dark-mode', isDark);
       const btn = document.getElementById('themeToggleBtn');
       if (btn) btn.textContent = isDark ? 'Açık Mod' : 'Karanlık Mod';
-      try { sessionStorage.setItem(SESSION_KEYS.theme, isDark ? 'dark' : 'light'); } catch {}
+      try { sessionStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch {}
     }
 
     function triggerBrowserPush(title, body) {
@@ -1340,18 +1343,10 @@
       }
     }
 
-    let usersList = [];
     let eventsList = [];
     let notificationsList = [];
     let notificationReadsList = [];
-    let currentUser = readSession(SESSION_KEYS.session, null);
-    if (currentUser) {
-      currentUser = {
-        ...currentUser,
-        userRole: normalizeRole(currentUser.userRole),
-        allowedTeam: normalizeTeamId(currentUser.allowedTeam)
-      };
-    }
+    let currentUser = null;
 
     let calendarInstance = null;
     let editingEventId = null;
@@ -1404,9 +1399,7 @@
     }
 
     function getAllowedTeamIdsForRole() {
-      if (isAthleteRole()) {
-        return [normalizeTeamId(currentUser?.allowedTeam)];
-      }
+      if (isAthleteRole()) return [normalizeTeamId(currentUser?.allowedTeam)];
       return Object.keys(TEAM_LABELS);
     }
 
@@ -1438,15 +1431,7 @@
         showLiveToast('Kaydedilemedi', error.message || 'Veritabanı işlemi başarısız.', true);
         return false;
       }
-      setSyncBadge('Supabase Bağlı', true);
-      return true;
-    }
-
-    async function testSupabaseConnection() {
-      if (!sb) { setSyncBadge('Bağlantı Yok', false); return false; }
-      const { error } = await sb.from('portal_users').select('id').limit(1);
-      if (error) { setSyncBadge('Bağlantı Hatası', false); return false; }
-      setSyncBadge('Supabase Bağlı', true);
+      setSyncBadge('Supabase Güvenli Oturum', true);
       return true;
     }
 
@@ -1491,148 +1476,41 @@
       }
     }
 
-    async function insertNotificationSupabase(item) {
-      if (!sb || !item) return false;
-      return sbRun(
-        sb.from('portal_notifications').insert({
-          id: String(item.id),
-          target: item.target,
-          priority: item.priority,
-          message: item.message,
-          created_label: item.createdAt
-        }),
-        'Bildirim ekleme'
-      );
-    }
-
-    async function deleteNotificationSupabase(id) {
-      if (!sb || !id) return false;
-      await sb.from('portal_notification_reads').delete().eq('notification_id', String(id));
-      return sbRun(
-        sb.from('portal_notifications').delete().eq('id', String(id)),
-        'Bildirim silme'
-      );
-    }
-
-    async function clearNotificationsSupabase() {
+    async function syncEventsFromSupabase() {
       if (!sb) return false;
-      await sb.from('portal_notification_reads').delete().neq('id', '');
-      return sbRun(
-        sb.from('portal_notifications').delete().neq('id', ''),
-        'Bildirimleri temizleme'
-      );
-    }
+      const { data, error } = await sb.from('calendar_events').select('*').order('start_time', { ascending: true });
+      if (error) { setSyncBadge('Bağlantı Hatası', false); return false; }
 
-    async function syncFromSupabase() {
-      if (!sb) return false;
-      const ok = await testSupabaseConnection();
-      if (!ok) return false;
-
-      const [evRes, usrRes] = await Promise.all([
-        sb.from('calendar_events').select('*').order('start_time', { ascending: true }),
-        sb.from('portal_users').select('*')
-      ]);
-
-      if (!evRes.error && Array.isArray(evRes.data)) {
-        eventsList = evRes.data.map(row => applyTeamThemeToEvent({
-          id: row.id,
-          title: row.title,
-          start: row.start_time,
-          end: row.end_time,
-          backgroundColor: row.background_color || '#EA580C',
-          borderColor: row.border_color || '#EA580C',
-          textColor: row.text_color || '#FFFFFF',
-          extendedProps: row.extended_props || { court: 'ana-saha', team: 'a-takimi' }
-        }));
-      }
-
-      if (!usrRes.error && Array.isArray(usrRes.data)) {
-        usersList = usrRes.data.map(u => ({
-          id: u.id,
-          username: u.username,
-          pass: u.password,
-          name: u.full_name,
-          userRole: normalizeRole(u.role),
-          allowedTeam: normalizeTeamId(u.allowed_team)
-        }));
-      }
+      eventsList = (data || []).map(row => applyTeamThemeToEvent({
+        id: row.id,
+        title: row.title,
+        start: row.start_time,
+        end: row.end_time,
+        backgroundColor: row.background_color || '#EA580C',
+        borderColor: row.border_color || '#EA580C',
+        textColor: row.text_color || '#FFFFFF',
+        extendedProps: row.extended_props || { court: 'ana-saha', team: 'a-takimi' }
+      }));
+      setSyncBadge('Supabase Güvenli Oturum', true);
       return true;
     }
 
-    async function insertAuditLogSupabase(logItem) {
-      if (!sb || !logItem) return false;
-      return sbRun(
-        sb.from('portal_audit_logs').insert({
-          id: String(logItem.id),
-          timestamp_label: logItem.timestamp,
-          actor: logItem.actor,
-          category: logItem.category,
-          action: logItem.action,
-          detail: logItem.detail
-        }),
-        'İşlem logu ekleme'
-      );
-    }
-
-    function logAuditAction(category, action, detail) {
-      const actor = currentUser
-        ? `${currentUser.name || currentUser.username} (${ROLE_LABELS[getRole()] || getRole()})`
-        : 'Sistem';
+    async function logAuditAction(category, action, detail) {
+      if (!sb) return;
+      const token = getSessionToken();
       const now = new Date();
       const timestamp = now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
         ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const id = 'log-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
 
-      const logItem = {
-        id: 'log-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-        timestamp,
-        actor,
-        category,
-        action,
-        detail
-      };
-
-      insertAuditLogSupabase(logItem);
-    }
-
-    async function upsertUserSupabase(userObj) {
-      if (!sb || !userObj) return false;
-      return sbRun(
-        sb.from('portal_users').upsert({
-          id: String(userObj.id),
-          username: userObj.username,
-          password: String(userObj.pass || ''),
-          full_name: userObj.name || userObj.username,
-          role: normalizeRole(userObj.userRole),
-          allowed_team: normalizeTeamId(userObj.allowedTeam || 'a-takimi')
-        }, { onConflict: 'id' }),
-        'Kullanıcı kaydetme'
-      );
-    }
-
-    async function upsertEventSupabase(evObj) {
-      if (!sb || !evObj) return false;
-      const themed = applyTeamThemeToEvent(evObj);
-      return sbRun(
-        sb.from('calendar_events').upsert({
-          id: String(themed.id),
-          title: themed.title,
-          start_time: themed.start,
-          end_time: themed.end,
-          background_color: themed.backgroundColor,
-          border_color: themed.borderColor,
-          text_color: themed.textColor,
-          extended_props: themed.extendedProps || {}
-        }, { onConflict: 'id' }),
-        'Etkinlik kaydetme'
-      );
-    }
-
-    async function deleteEventSupabase(eventId) {
-      if (!sb || !eventId) return false;
-      return sbRun(
-        sb.from('calendar_events').delete().eq('id', String(eventId)),
-        'Etkinlik silme'
-      );
+      await sb.rpc('rpc_write_audit_log', {
+        p_token: token,
+        p_id: id,
+        p_timestamp_label: timestamp,
+        p_category: category,
+        p_action: action,
+        p_detail: detail
+      });
     }
 
     function populateTeamDropdownsForRole() {
@@ -1741,34 +1619,38 @@
 
     async function attemptLogin(username, password) {
       const errEl = document.getElementById('loginError');
-      const connected = await syncFromSupabase();
-      if (!connected) {
-        errEl.textContent = 'Veritabanı bağlantısı kurulamadı. Lütfen internet bağlantınızı kontrol edin.';
+      if (!sb) {
+        errEl.textContent = 'Veritabanı bağlantısı kurulamadı.';
         errEl.classList.remove('hidden');
         return false;
       }
 
       const cleanUser = (username || '').trim().toLowerCase();
       const cleanPass = String(password || '').trim();
-      const found = usersList.find(u => String(u.username).toLowerCase() === cleanUser && String(u.pass) === cleanPass);
-      if (!found) {
-        errEl.textContent = 'Kullanıcı adı veya şifre hatalı.';
+
+      const { data, error } = await sb.rpc('rpc_login', { p_username: cleanUser, p_password: cleanPass });
+      if (error || !data?.ok) {
+        errEl.textContent = data?.error || error?.message || 'Kullanıcı adı veya şifre hatalı.';
         errEl.classList.remove('hidden');
-        logAuditAction('AUTH', 'Başarısız Giriş', `"${cleanUser || 'boş'}" kullanıcı adıyla hatalı giriş denemesi.`);
+        await logAuditAction('AUTH', 'Başarısız Giriş', `"${cleanUser || 'boş'}" kullanıcı adıyla hatalı giriş denemesi.`);
         return false;
       }
+
       errEl.classList.add('hidden');
+      setSessionToken(data.token);
       currentUser = {
-        ...found,
-        userRole: normalizeRole(found.userRole),
-        allowedTeam: normalizeTeamId(found.allowedTeam)
+        ...data.user,
+        userRole: normalizeRole(data.user.userRole),
+        allowedTeam: normalizeTeamId(data.user.allowedTeam)
       };
-      writeSession(SESSION_KEYS.session, currentUser);
+
       activeDate = new Date();
       viewMode = 'daily';
       selectedTeam = getRole() === 'ATHLETE' ? currentUser.allowedTeam : 'all';
+
+      await Promise.all([syncEventsFromSupabase(), syncNotificationsFromSupabase()]);
       applySessionUI();
-      logAuditAction('AUTH', 'Giriş Yapıldı', `${currentUser.username} hesabı ile oturum açıldı.`);
+      await logAuditAction('AUTH', 'Giriş Yapıldı', `${currentUser.username} hesabı ile güvenli oturum açıldı.`);
       refreshAll();
       return true;
     }
@@ -1810,20 +1692,15 @@
     function populateDashboardMonthOptions() {
       const sel = document.getElementById('dashMonthSelect');
       if (!sel) return;
-
       const monthKeys = Array.from(new Set(eventsList.map(getEventMonthKey).filter(Boolean))).sort();
       const optionsHtml = ['<option value="all">Tüm Sezon</option>']
         .concat(monthKeys.map(ym => {
           const [yStr, mStr] = ym.split('-');
           const dt = new Date(Number(yStr), Number(mStr) - 1, 1);
-          const label = dt.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
-          return `<option value="${ym}">${label}</option>`;
+          return `<option value="${ym}">${dt.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })}</option>`;
         }));
-
       sel.innerHTML = optionsHtml.join('');
-      if (dashSelectedMonth !== 'all' && !monthKeys.includes(dashSelectedMonth)) {
-        dashSelectedMonth = 'all';
-      }
+      if (dashSelectedMonth !== 'all' && !monthKeys.includes(dashSelectedMonth)) dashSelectedMonth = 'all';
       sel.value = dashSelectedMonth;
     }
 
@@ -1842,15 +1719,11 @@
     function updateDashboardRangeLabel() {
       const lbl = document.getElementById('dashActiveRangeLabel');
       if (!lbl) return;
-      if (dashStartDate || dashEndDate) {
-        lbl.textContent = `Dönem: ${dashStartDate || 'Başlangıç'} – ${dashEndDate || 'Bitiş'}`;
-      } else if (dashSelectedMonth !== 'all') {
+      if (dashStartDate || dashEndDate) lbl.textContent = `Dönem: ${dashStartDate || 'Başlangıç'} – ${dashEndDate || 'Bitiş'}`;
+      else if (dashSelectedMonth !== 'all') {
         const [yStr, mStr] = dashSelectedMonth.split('-');
-        const mName = new Date(Number(yStr), Number(mStr) - 1, 1).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
-        lbl.textContent = `Dönem: ${mName}`;
-      } else {
-        lbl.textContent = 'Dönem: Tüm Sezon';
-      }
+        lbl.textContent = `Dönem: ${new Date(Number(yStr), Number(mStr) - 1, 1).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })}`;
+      } else lbl.textContent = 'Dönem: Tüm Sezon';
     }
 
     function getEventDurationHours(evObj) {
@@ -1869,10 +1742,8 @@
     function buildDashboardReportData() {
       const filteredEvs = getDashboardFilteredEvents();
       const rangeText = document.getElementById('dashActiveRangeLabel')?.textContent || 'Dönem: Tüm Sezon';
-
       const teamStats = {};
       Object.keys(TEAM_LABELS).forEach(tId => { teamStats[tId] = { count: 0, hours: 0, courtCounts: {} }; });
-
       const courtStats = {};
       VALID_COURT_IDS.forEach(cId => { courtStats[cId] = { count: 0, hours: 0 }; });
 
@@ -1988,26 +1859,10 @@
         : 'Henüz kayıt yok';
 
       kpiGrid.innerHTML = `
-        <div class="dash-kpi-card">
-          <div class="dash-kpi-label">Antrenman Sayısı</div>
-          <div class="dash-kpi-value">${totalSessions}</div>
-          <div class="dash-kpi-sub">Filtrelenen dönem • Tüm takımlar</div>
-        </div>
-        <div class="dash-kpi-card">
-          <div class="dash-kpi-label">Toplam Antrenman Süresi</div>
-          <div class="dash-kpi-value">${formatDurationHours(totalHours)}</div>
-          <div class="dash-kpi-sub">Planlanan toplam saha saati</div>
-        </div>
-        <div class="dash-kpi-card">
-          <div class="dash-kpi-label">En Çok Antrenman Yapan</div>
-          <div class="dash-kpi-value" style="font-size:17px;">${topTeamText}</div>
-          <div class="dash-kpi-sub">${topTeamId ? formatDurationHours(teamStats[topTeamId].hours) + ' toplam süre' : '-'}</div>
-        </div>
-        <div class="dash-kpi-card">
-          <div class="dash-kpi-label">En Yoğun Saha</div>
-          <div class="dash-kpi-value" style="font-size:17px;">${topCourtText}</div>
-          <div class="dash-kpi-sub">${topCourtId ? courtStats[topCourtId].count + ' antrenman planı' : '-'}</div>
-        </div>
+        <div class="dash-kpi-card"><div class="dash-kpi-label">Antrenman Sayısı</div><div class="dash-kpi-value">${totalSessions}</div><div class="dash-kpi-sub">Filtrelenen dönem • Tüm takımlar</div></div>
+        <div class="dash-kpi-card"><div class="dash-kpi-label">Toplam Antrenman Süresi</div><div class="dash-kpi-value">${formatDurationHours(totalHours)}</div><div class="dash-kpi-sub">Planlanan toplam saha saati</div></div>
+        <div class="dash-kpi-card"><div class="dash-kpi-label">En Çok Antrenman Yapan</div><div class="dash-kpi-value" style="font-size:17px;">${topTeamText}</div><div class="dash-kpi-sub">${topTeamId ? formatDurationHours(teamStats[topTeamId].hours) + ' toplam süre' : '-'}</div></div>
+        <div class="dash-kpi-card"><div class="dash-kpi-label">En Yoğun Saha</div><div class="dash-kpi-value" style="font-size:17px;">${topCourtText}</div><div class="dash-kpi-sub">${topCourtId ? courtStats[topCourtId].count + ' antrenman planı' : '-'}</div></div>
       `;
 
       teamBody.innerHTML = sortedTeams.map(tId => {
@@ -2195,8 +2050,7 @@
     }
 
     function openWhatsAppWithText(text) {
-      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     }
 
     document.getElementById('shareDayWhatsappBtn')?.addEventListener('click', () => {
@@ -2207,10 +2061,7 @@
         .filter(ev => getEventDateKey(ev) === dayKey)
         .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
 
-      if (dayEvents.length === 0) {
-        alert('Seçili gün için paylaşılacak antrenman bulunamadı.');
-        return;
-      }
+      if (dayEvents.length === 0) { alert('Seçili gün için paylaşılacak antrenman bulunamadı.'); return; }
 
       const lines = dayEvents.map(ev => {
         const s = new Date(ev.start).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -2220,8 +2071,7 @@
         return `• ${s}${e ? '-' + e : ''} | ${teamName} | ${courtName} — ${ev.title}`;
       });
 
-      const msg = `*Eczacıbaşı SK — Günlük Saha Programı*\n📅 ${dateLabel}\n\n${lines.join('\n')}`;
-      openWhatsAppWithText(msg);
+      openWhatsAppWithText(`*Eczacıbaşı SK — Günlük Saha Programı*\n📅 ${dateLabel}\n\n${lines.join('\n')}`);
     });
 
     document.getElementById('addGoogleCalendarBtn')?.addEventListener('click', () => {
@@ -2231,16 +2081,12 @@
       const courtName = COURT_LABELS[normalizeCourtId(document.getElementById('eventCourtInput')?.value)] || 'Ana Saha';
       const teamName = TEAM_LABELS[normalizeTeamId(document.getElementById('eventTeamInput')?.value)] || 'A Takımı';
 
-      if (!title || !startVal || !endVal) {
-        alert('Takvime eklemek için etkinlik bilgileri eksik.');
-        return;
-      }
+      if (!title || !startVal || !endVal) { alert('Takvime eklemek için etkinlik bilgileri eksik.'); return; }
 
-      const dates = `${toGoogleCalendarDate(startVal)}/${toGoogleCalendarDate(endVal)}`;
       const params = new URLSearchParams({
         action: 'TEMPLATE',
         text: `${teamName} — ${title}`,
-        dates,
+        dates: `${toGoogleCalendarDate(startVal)}/${toGoogleCalendarDate(endVal)}`,
         details: `Eczacıbaşı Spor Kulübü Tesis Portalı\nTakım: ${teamName}\nAlan: ${courtName}`,
         location: `Eczacıbaşı SK Kartal Tesisleri - ${courtName}`,
         ctz: 'Europe/Istanbul'
@@ -2257,17 +2103,15 @@
       const teamName = TEAM_LABELS[normalizeTeamId(document.getElementById('eventTeamInput')?.value)] || 'A Takımı';
 
       if (!title || !startVal) return;
-
       const sDate = new Date(startVal);
       const eDate = endVal ? new Date(endVal) : null;
       const dateStr = sDate.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
       const timeStr = `${sDate.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}${eDate ? ' - ' + eDate.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : ''}`;
 
-      const msg = `*Eczacıbaşı SK Antrenman Bilgisi*\n🏐 ${title}\n👥 Takım: ${teamName}\n📍 Saha: ${courtName}\n📅 Tarih: ${dateStr}\n⏰ Saat: ${timeStr}`;
-      openWhatsAppWithText(msg);
+      openWhatsAppWithText(`*Eczacıbaşı SK Antrenman Bilgisi*\n🏐 ${title}\n👥 Takım: ${teamName}\n📍 Saha: ${courtName}\n📅 Tarih: ${dateStr}\n⏰ Saat: ${timeStr}`);
     });
 
-    // Canlı .ics Takvim Aboneliği
+    // Canlı .ics Takvim Aboneliği (Gizli erişim anahtarlı)
     const icsSubscribeModal = document.getElementById('icsSubscribeModal');
 
     function updateIcsFeedUrlDisplay() {
@@ -2277,7 +2121,8 @@
       if (!sel || !urlInput) return;
 
       const teamVal = sel.value || 'all';
-      const feedUrl = `${window.location.origin}/api/calendar?team=${encodeURIComponent(teamVal)}`;
+      const keyVal = TEAM_FEED_KEYS[teamVal] || TEAM_FEED_KEYS['all'];
+      const feedUrl = `${window.location.origin}/api/calendar?team=${encodeURIComponent(teamVal)}&key=${encodeURIComponent(keyVal)}`;
       urlInput.value = feedUrl;
       if (directLink) directLink.href = feedUrl;
     }
@@ -2319,8 +2164,7 @@
       const teamLabel = sel?.options[sel.selectedIndex]?.text || 'Antrenman Programı';
       const feedUrl = document.getElementById('icsFeedUrlInput')?.value || '';
       if (!feedUrl) return;
-      const msg = `*Eczacıbaşı SK — Canlı Antrenman Takvimi (${teamLabel})*\n\nAntrenman saatlerinin Google Takvim'inize otomatik düşmesi için aşağıdaki bağlantıyı kopyalayıp Google Takvim (calendar.google.com) → Diğer takvimler (+) → "URL ile ekle" bölümüne yapıştırın:\n\n${feedUrl}`;
-      openWhatsAppWithText(msg);
+      openWhatsAppWithText(`*Eczacıbaşı SK — Canlı Antrenman Takvimi (${teamLabel})*\n\nAntrenman saatlerinin Google Takvim'inize otomatik düşmesi için aşağıdaki özel bağlantıyı kopyalayıp Google Takvim (calendar.google.com) → Diğer takvimler (+) → "URL ile ekle" bölümüne yapıştırın:\n\n${feedUrl}`);
     });
 
     function getFilteredEvents() {
@@ -2542,9 +2386,7 @@
         dateClick(info) {
           if (!canManageSchedule()) return;
           const startDt = new Date(info.date);
-          if (startDt.getHours() === 0 && startDt.getMinutes() === 0) {
-            startDt.setHours(18, 0, 0, 0);
-          }
+          if (startDt.getHours() === 0 && startDt.getMinutes() === 0) startDt.setHours(18, 0, 0, 0);
           openEventModalWithRange(startDt, new Date(startDt.getTime() + 60 * 60 * 1000));
         },
         eventClick(info) {
@@ -2578,7 +2420,7 @@
     }
 
     async function acknowledgeNotification(notifId) {
-      if (!currentUser || !notifId) return;
+      if (!currentUser || !notifId || !sb) return;
       const cleanNotifId = String(notifId);
       const cleanUserId = String(currentUser.id);
       if (hasUserReadNotification(cleanNotifId, cleanUserId)) return;
@@ -2587,31 +2429,24 @@
       const readAt = now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }) +
         ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
-      const readItem = {
+      const ok = await sbRun(
+        sb.rpc('rpc_ack_notification', {
+          p_token: getSessionToken(),
+          p_notif_id: cleanNotifId,
+          p_read_at: readAt
+        }),
+        'Duyuru okundu onayı'
+      );
+      if (!ok) return;
+
+      notificationReadsList.unshift({
         id: `read-${cleanNotifId}-${cleanUserId}`,
         notificationId: cleanNotifId,
         userId: cleanUserId,
         userName: currentUser.name || currentUser.username,
         team: normalizeTeamId(currentUser.allowedTeam),
         readAt
-      };
-
-      if (sb) {
-        const ok = await sbRun(
-          sb.from('portal_notification_reads').upsert({
-            id: readItem.id,
-            notification_id: readItem.notificationId,
-            user_id: readItem.userId,
-            user_name: readItem.userName,
-            team: readItem.team,
-            read_at: readItem.readAt
-          }, { onConflict: 'id' }),
-          'Duyuru okundu onayı'
-        );
-        if (!ok) return;
-      }
-
-      notificationReadsList.unshift(readItem);
+      });
       renderNotificationsUI();
     }
 
@@ -2730,7 +2565,8 @@
       return `${dateStr} ${sTime}${eTime ? '-' + eTime : ''} • ${courtName}`;
     }
 
-    async function addNotificationItem(target, priority, message, showToast = true, persistToSupabase = true) {
+    async function addNotificationItem(target, priority, message, showToast = true) {
+      if (!sb) return;
       const nowStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
       const newItem = {
         id: 'n-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
@@ -2740,10 +2576,20 @@
         createdAt: `Bugün • ${nowStr}`,
         read: false
       };
-      if (persistToSupabase) {
-        const ok = await insertNotificationSupabase(newItem);
-        if (!ok) return;
-      }
+
+      const ok = await sbRun(
+        sb.rpc('rpc_post_notification', {
+          p_token: getSessionToken(),
+          p_id: newItem.id,
+          p_target: newItem.target,
+          p_priority: newItem.priority,
+          p_message: newItem.message,
+          p_created_label: newItem.createdAt
+        }),
+        'Bildirim yayınlama'
+      );
+      if (!ok) return;
+
       notificationsList.unshift(newItem);
       renderNotificationsUI();
       if (showToast && isNotificationVisibleForCurrentUser(newItem)) {
@@ -2757,16 +2603,16 @@
       renderNotificationsUI();
     }
 
-    function performLogout() {
-      if (currentUser) {
-        logAuditAction('AUTH', 'Çıkış Yapıldı', `${currentUser.username} hesabından çıkış yapıldı.`);
-      }
+    async function performLogout() {
+      const token = getSessionToken();
+      if (currentUser) await logAuditAction('AUTH', 'Çıkış Yapıldı', `${currentUser.username} hesabından çıkış yapıldı.`);
+      if (sb && token) await sb.rpc('rpc_logout', { p_token: token });
       currentUser = null;
-      writeSession(SESSION_KEYS.session, null);
+      setSessionToken('');
       applySessionUI();
     }
 
-    applyTheme(sessionStorage.getItem(SESSION_KEYS.theme) || 'light');
+    applyTheme(sessionStorage.getItem(THEME_KEY) || 'light');
     document.getElementById('themeToggleBtn')?.addEventListener('click', () => applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark'));
     document.getElementById('mobileThemeBtn')?.addEventListener('click', () => applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark'));
 
@@ -2788,26 +2634,27 @@
 
     document.getElementById('changePassForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
+      if (!currentUser || !sb) return;
       const curPass = document.getElementById('currentPassInput').value.trim();
       const newPass = document.getElementById('newSelfPassInput').value.trim();
       const confPass = document.getElementById('confirmSelfPassInput').value.trim();
 
-      if (curPass !== String(currentUser.pass || '')) { alert('Mevcut şifreniz hatalı.'); return; }
       const err = validatePasswordComplexity(newPass);
       if (err) { alert(err); return; }
       if (newPass !== confPass) { alert('Yeni şifreler birbiriyle eşleşmiyor.'); return; }
 
-      const idx = usersList.findIndex(u => String(u.id) === String(currentUser.id));
-      const updatedUser = { ...(idx >= 0 ? usersList[idx] : currentUser), pass: newPass };
-      const saved = await upsertUserSupabase(updatedUser);
-      if (!saved) return;
-      if (idx >= 0) usersList[idx] = updatedUser;
-      currentUser = { ...updatedUser };
+      const { data, error } = await sb.rpc('rpc_change_own_password', {
+        p_token: getSessionToken(),
+        p_old_pass: curPass,
+        p_new_pass: newPass
+      });
+      if (error || !data?.ok) {
+        alert(data?.error || error?.message || 'Şifre güncellenemedi.');
+        return;
+      }
 
-      writeSession(SESSION_KEYS.session, currentUser);
-      logAuditAction('USER', 'Şifre Değiştirildi', `${currentUser.name || currentUser.username} kendi şifresini güncelledi.`);
-      alert('Şifreniz Supabase veritabanında güncellendi.');
+      await logAuditAction('USER', 'Şifre Değiştirildi', `${currentUser.name || currentUser.username} kendi şifresini güncelledi.`);
+      alert('Şifreniz Bcrypt ile şifrelenerek güncellendi.');
       closeChangePassModal();
     });
 
@@ -2903,7 +2750,7 @@
     document.getElementById('dashboardGoCalendarBtn')?.addEventListener('click', () => switchTab('calendar'));
 
     document.getElementById('dashExportExcelBtn')?.addEventListener('click', () => {
-      if (!window.XLSX) { alert('Excel kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.'); return; }
+      if (!window.XLSX) { alert('Excel kütüphanesi yüklenemedi.'); return; }
       const { rangeText, totalSessions, totalHours, teamRows, courtRows, detailRows } = buildDashboardReportData();
       const wb = XLSX.utils.book_new();
       const summarySheet = XLSX.utils.json_to_sheet([
@@ -3042,7 +2889,7 @@
 
     document.getElementById('eventForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!canManageSchedule()) return;
+      if (!canManageSchedule() || !sb) return;
       const title = document.getElementById('eventTitleInput').value.trim();
       const start = document.getElementById('eventStartInput').value;
       const end = document.getElementById('eventEndInput').value;
@@ -3071,22 +2918,34 @@
       }
 
       const targetGroup = TEAM_LABELS[team] || 'A Takımı';
+      const evId = editingEventId ? String(editingEventId) : ('ev-' + Date.now());
+      const themedEv = applyTeamThemeToEvent({ id: evId, title, start, end, extendedProps: { court, team } });
+
+      const saved = await sbRun(
+        sb.rpc('rpc_upsert_event', {
+          p_token: getSessionToken(),
+          p_id: themedEv.id,
+          p_title: themedEv.title,
+          p_start: themedEv.start,
+          p_end: themedEv.end,
+          p_bg: themedEv.backgroundColor,
+          p_border: themedEv.borderColor,
+          p_text: themedEv.textColor,
+          p_props: themedEv.extendedProps
+        }),
+        'Etkinlik kaydetme'
+      );
+      if (!saved) return;
+
       if (editingEventId) {
-        const idx = eventsList.findIndex(item => String(item.id) === String(editingEventId));
-        const existing = idx >= 0 ? { ...eventsList[idx] } : null;
-        const updatedEv = applyTeamThemeToEvent({ ...(existing || {}), id: String(editingEventId), title, start, end, extendedProps: { ...(existing?.extendedProps || {}), court, team } });
-        const saved = await upsertEventSupabase(updatedEv);
-        if (!saved) return;
-        if (idx >= 0) eventsList[idx] = updatedEv; else eventsList.push(updatedEv);
-        logAuditAction('EVENT', 'Etkinlik Güncellendi', `"${title}" (${targetGroup} • ${formatEventSummary(updatedEv)})`);
-        await addNotificationItem(targetGroup, 'Kritik', `Program güncellendi: "${title}" (${formatEventSummary(updatedEv)})`, true, true);
+        const idx = eventsList.findIndex(item => String(item.id) === evId);
+        if (idx >= 0) eventsList[idx] = themedEv; else eventsList.push(themedEv);
+        await logAuditAction('EVENT', 'Etkinlik Güncellendi', `"${title}" (${targetGroup} • ${formatEventSummary(themedEv)})`);
+        await addNotificationItem(targetGroup, 'Kritik', `Program güncellendi: "${title}" (${formatEventSummary(themedEv)})`, true);
       } else {
-        const newEv = applyTeamThemeToEvent({ id: 'ev-' + Date.now(), title, start, end, extendedProps: { court, team } });
-        const saved = await upsertEventSupabase(newEv);
-        if (!saved) return;
-        eventsList.push(newEv);
-        logAuditAction('EVENT', 'Etkinlik Eklendi', `"${title}" (${targetGroup} • ${formatEventSummary(newEv)})`);
-        await addNotificationItem(targetGroup, 'Normal', `Yeni plan eklendi: "${title}" (${formatEventSummary(newEv)})`, true, true);
+        eventsList.push(themedEv);
+        await logAuditAction('EVENT', 'Etkinlik Eklendi', `"${title}" (${targetGroup} • ${formatEventSummary(themedEv)})`);
+        await addNotificationItem(targetGroup, 'Normal', `Yeni plan eklendi: "${title}" (${formatEventSummary(themedEv)})`, true);
       }
       renderDashboard();
       renderSchedule();
@@ -3094,16 +2953,20 @@
     });
 
     document.getElementById('deleteEventBtn').addEventListener('click', async () => {
-      if (!canManageSchedule() || !editingEventId) return;
+      if (!canManageSchedule() || !editingEventId || !sb) return;
       const targetId = String(editingEventId);
       const removedEv = eventsList.find(item => String(item.id) === targetId);
-      const deleted = await deleteEventSupabase(targetId);
+      const deleted = await sbRun(
+        sb.rpc('rpc_delete_event', { p_token: getSessionToken(), p_event_id: targetId }),
+        'Etkinlik silme'
+      );
       if (!deleted) return;
+
       eventsList = eventsList.filter(item => String(item.id) !== targetId);
       if (removedEv) {
         const targetGroup = TEAM_LABELS[normalizeTeamId(removedEv.extendedProps?.team)] || 'A Takımı';
-        logAuditAction('EVENT', 'Etkinlik Silindi', `"${removedEv.title}" (${targetGroup})`);
-        await addNotificationItem(targetGroup, 'Kritik', `Etkinlik silindi: "${removedEv.title}"`, true, true);
+        await logAuditAction('EVENT', 'Etkinlik Silindi', `"${removedEv.title}" (${targetGroup})`);
+        await addNotificationItem(targetGroup, 'Kritik', `Etkinlik silindi: "${removedEv.title}"`, true);
       }
       renderDashboard();
       renderSchedule();
@@ -3132,7 +2995,7 @@
       const priority = document.getElementById('notifPrioritySelect')?.value || 'Normal';
       const message = (document.getElementById('notifMessageInput')?.value || '').trim();
       if (!message) return;
-      await addNotificationItem(target, priority, message, true, true);
+      await addNotificationItem(target, priority, message, true);
       document.getElementById('notifMessageInput').value = '';
     });
 
@@ -3144,8 +3007,8 @@
     });
 
     document.getElementById('clearNotificationsBtn')?.addEventListener('click', async () => {
-      if (!canPostNotifications()) return;
-      const ok = await clearNotificationsSupabase();
+      if (!canPostNotifications() || !sb) return;
+      const ok = await sbRun(sb.rpc('rpc_clear_notifications', { p_token: getSessionToken() }), 'Bildirim temizleme');
       if (!ok) return;
       notificationsList = [];
       notificationReadsList = [];
@@ -3169,9 +3032,12 @@
       }
 
       const delBtn = e.target.closest('button[data-notif-delete]');
-      if (!delBtn || !canPostNotifications()) return;
+      if (!delBtn || !canPostNotifications() || !sb) return;
       const targetId = String(delBtn.dataset.notifDelete);
-      const ok = await deleteNotificationSupabase(targetId);
+      const ok = await sbRun(
+        sb.rpc('rpc_delete_notification', { p_token: getSessionToken(), p_notif_id: targetId }),
+        'Bildirim silme'
+      );
       if (!ok) return;
       notificationsList = notificationsList.filter(n => String(n.id) !== targetId);
       notificationReadsList = notificationReadsList.filter(r => String(r.notificationId) !== targetId);
@@ -3196,30 +3062,35 @@
     document.addEventListener('DOMContentLoaded', async () => {
       activeDate = new Date();
       viewMode = 'daily';
-      await syncFromSupabase();
 
-      if (currentUser) {
-        const fresh = usersList.find(u => String(u.id) === String(currentUser.id));
-        if (!fresh) {
-          performLogout();
-        } else {
+      const token = getSessionToken();
+      if (sb && token) {
+        const { data } = await sb.rpc('rpc_verify_session', { p_token: token });
+        if (data?.ok) {
           currentUser = {
-            ...fresh,
-            userRole: normalizeRole(fresh.userRole),
-            allowedTeam: normalizeTeamId(fresh.allowedTeam)
+            ...data.user,
+            userRole: normalizeRole(data.user.userRole),
+            allowedTeam: normalizeTeamId(data.user.allowedTeam)
           };
-          writeSession(SESSION_KEYS.session, currentUser);
+          selectedTeam = getRole() === 'ATHLETE' ? currentUser.allowedTeam : 'all';
+        } else {
+          setSessionToken('');
+          currentUser = null;
         }
       }
 
-      await syncNotificationsFromSupabase();
+      if (currentUser) {
+        await Promise.all([syncEventsFromSupabase(), syncNotificationsFromSupabase()]);
+      }
+
       applySessionUI();
       refreshAll();
 
       if (sb) {
         sb.channel('ecz-calendar-changes')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'calendar_events' }, async (payload) => {
-            await syncFromSupabase();
+            if (!currentUser) return;
+            await syncEventsFromSupabase();
             renderDashboard();
             renderSchedule();
             const row = payload.new || payload.old || {};
@@ -3231,6 +3102,7 @@
 
         sb.channel('ecz-notifications-changes')
           .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'portal_notifications' }, (payload) => {
+            if (!currentUser) return;
             const row = payload.new;
             if (!row || notificationsList.some(n => String(n.id) === String(row.id))) return;
             const incoming = {
@@ -3252,6 +3124,7 @@
 
         sb.channel('ecz-notification-reads-changes')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_notification_reads' }, async () => {
+            if (!currentUser) return;
             await syncNotificationReadsFromSupabase();
             renderNotificationsUI();
           })

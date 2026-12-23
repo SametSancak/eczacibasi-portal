@@ -172,20 +172,6 @@
     }
 
     .admin-search-input:focus { border-color: #ea580c; }
-    .pass-cell-wrap { display: inline-flex; align-items: center; gap: 8px; }
-
-    .pass-toggle-mini-btn {
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
-      border-radius: 8px;
-      padding: 3px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .pass-toggle-mini-btn:hover { border-color: #ea580c; color: #c2410c; background: #fff7ed; }
     .notif-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; }
 
     #editUserModal {
@@ -315,7 +301,7 @@
               <h1 style="font-size:17px;font-weight:800;color:#0f172a;line-height:1.2;">Admin Yönetim Paneli</h1>
             </div>
           </a>
-          <span id="syncStatusBadge" style="padding:3px 10px;border-radius:999px;background:#fff7ed;border:1px solid #fdba74;font-size:11px;font-weight:700;color:#c2410c;">Supabase Bağlı</span>
+          <span id="syncStatusBadge" style="padding:3px 10px;border-radius:999px;background:#fff7ed;border:1px solid #fdba74;font-size:11px;font-weight:700;color:#c2410c;">Supabase Güvenli Oturum</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -333,8 +319,8 @@
     <main class="portal-main-shell">
       <div class="portal-card p-3" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
         <div>
-          <h3 style="font-size:16px;font-weight:800;color:#0f172a;">Kullanıcı, Rol &amp; İşlem Yönetimi</h3>
-          <p style="font-size:11px;color:#64748b;margin-top:2px;">Tüm işlemler doğrudan Supabase veritabanına kaydedilir; tarayıcıda veri tutulmaz.</p>
+          <h3 style="font-size:16px;font-weight:800;color:#0f172a;">Kullanıcı, Rol &amp; Denetim İzleri</h3>
+          <p style="font-size:11px;color:#64748b;margin-top:2px;">Şifreler Bcrypt ile şifrelenmiş olarak saklanır; sistem hareketleri değiştirilemez denetim izi olarak kaydedilir.</p>
         </div>
         <div id="adminUserCountLabel" style="font-size:12px;font-weight:800;color:#c2410c;background:#fff7ed;border:1px solid #fed7aa;padding:4px 10px;border-radius:999px;">0 kullanıcı</div>
       </div>
@@ -395,7 +381,7 @@
                 <tr>
                   <th>Ad Soyad</th>
                   <th>Kullanıcı</th>
-                  <th>Şifre</th>
+                  <th>Güvenlik</th>
                   <th>Yetki / Rol</th>
                   <th class="text-right">İşlem</th>
                 </tr>
@@ -408,14 +394,13 @@
         <div class="portal-card overflow-hidden admin-log-col">
           <div class="admin-filter-bar">
             <div class="admin-filter-controls">
-              <input id="auditSearchInput" type="search" placeholder="Log ara..." class="admin-search-input" />
+              <input id="auditSearchInput" type="search" placeholder="Denetim izi ara..." class="admin-search-input" />
               <select id="auditCategoryFilter" class="portal-select" style="background:#ffffff;padding:6px 8px;">
                 <option value="all">Tümü</option>
                 <option value="EVENT">Etkinlik</option>
                 <option value="USER">Kullanıcı</option>
                 <option value="AUTH">Oturum</option>
               </select>
-              <button type="button" id="clearAuditLogsBtn" class="portal-btn portal-btn-rose" style="padding:6px 9px;">Temizle</button>
             </div>
           </div>
           <div class="admin-panel-scroll">
@@ -442,7 +427,7 @@
       <div class="event-modal-head">
         <div>
           <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#ffedd5;color:#c2410c;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">Yetki &amp; Hesap Yönetimi</span>
-          <h4 id="editUserModalHeading" style="font-size:18px;font-weight:800;color:#0f172a;margin-top:6px;">Kullanıcı &amp; Yetki Düzenle</h4>
+          <h4 id="editUserModalHeading" style="font-size:18px;font-weight:800;color:#0f172a;margin-top:6px;">Kullanıcı &amp; Şifre Sıfırla</h4>
         </div>
         <button type="button" id="closeEditUserTopBtn" aria-label="Kapat" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">✕</button>
       </div>
@@ -459,7 +444,7 @@
         <div>
           <label for="editUserPass" class="event-field-label">Yeni Şifre (İsteğe Bağlı)</label>
           <input id="editUserPass" type="password" autocomplete="new-password" placeholder="Değiştirmek istemiyorsanız boş bırakın" class="event-field-control" />
-          <div class="password-rule-hint">Değiştirilecekse en az 8 karakter, büyük/küçük harf, rakam ve özel karakter (!@#$%^&amp;*)</div>
+          <div class="password-rule-hint">Yeni şifre girilirse Bcrypt ile hashlenir (en az 8 karakter, büyük/küçük harf, rakam, özel karakter)</div>
         </div>
         <div>
           <label for="editUserRole" class="event-field-label">Yetki / Rol</label>
@@ -500,7 +485,6 @@
       }[c]));
     }
 
-    // Eski localStorage kalıntılarını temizle
     ['ecz_portal_users_v3', 'ecz_portal_events_v3', 'ecz_portal_notifications_v1', 'ecz_portal_notif_reads_v1', 'ecz_portal_session_v3', 'ecz_portal_audit_logs_v1', 'ecz_portal_theme_v1']
       .forEach(k => { try { localStorage.removeItem(k); } catch {} });
 
@@ -511,7 +495,7 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const SESSION_KEY = 'ecz_admin_session_ram';
+    const TOKEN_KEY = 'ecz_portal_token_v1';
     const THEME_KEY = 'ecz_admin_theme_ram';
 
     const ROLE_LABELS = {
@@ -560,14 +544,14 @@
       return '';
     }
 
-    function readSession(key, fallback) {
-      try { const raw = sessionStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+    function getSessionToken() {
+      try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
     }
 
-    function writeSession(key, value) {
+    function setSessionToken(tok) {
       try {
-        if (value === null) sessionStorage.removeItem(key);
-        else sessionStorage.setItem(key, JSON.stringify(value));
+        if (!tok) sessionStorage.removeItem(TOKEN_KEY);
+        else sessionStorage.setItem(TOKEN_KEY, tok);
       } catch {}
     }
 
@@ -590,14 +574,13 @@
       setTimeout(() => card.remove(), 5500);
     }
 
-    let currentUser = readSession(SESSION_KEY, null);
+    let currentUser = null;
     let usersList = [];
     let auditLogsList = [];
     let userSearchQuery = '';
     let selectedUserRoleFilter = 'all';
     let auditSearchQuery = '';
     let auditCategoryFilter = 'all';
-    const visiblePasswordUserIds = new Set();
 
     function setSyncBadge(text, ok = true) {
       const el = document.getElementById('syncStatusBadge');
@@ -607,37 +590,26 @@
       el.style.color = ok ? '#c2410c' : '#92400e';
     }
 
-    async function sbRun(promise, label = 'Kayıt') {
-      const { error } = await promise;
-      if (error) {
-        console.error(label, error);
-        setSyncBadge('Veritabanı hatası', false);
-        showLiveToast('İşlem Başarısız', error.message || 'Supabase kaydı tamamlanamadı.', true);
-        return false;
-      }
-      setSyncBadge('Supabase Bağlı', true);
-      return true;
-    }
-
     async function syncAdminData() {
-      if (!sb) { setSyncBadge('Supabase Bağlantısı Yok', false); return false; }
+      const token = getSessionToken();
+      if (!sb || !token) return false;
+
       const [usrRes, logRes] = await Promise.all([
-        sb.from('portal_users').select('*'),
+        sb.rpc('rpc_admin_list_users', { p_token: token }),
         sb.from('portal_audit_logs').select('*').order('created_at', { ascending: false }).limit(200)
       ]);
 
       if (usrRes.error) {
-        setSyncBadge('Bağlantı Hatası', false);
+        setSyncBadge('Yetki / Oturum Hatası', false);
         return false;
       }
 
       usersList = (usrRes.data || []).map(u => ({
         id: u.id,
         username: u.username,
-        pass: u.password,
-        name: u.full_name,
-        userRole: normalizeRole(u.role),
-        allowedTeam: normalizeTeamId(u.allowed_team)
+        name: u.name,
+        userRole: normalizeRole(u.userRole),
+        allowedTeam: normalizeTeamId(u.allowedTeam)
       }));
 
       if (!logRes.error && Array.isArray(logRes.data)) {
@@ -650,57 +622,36 @@
           detail: row.detail
         }));
       }
-      setSyncBadge('Supabase Bağlı', true);
+      setSyncBadge('Supabase Güvenli Oturum', true);
       return true;
     }
 
-    async function upsertUserSupabase(userObj) {
-      if (!sb || !userObj) return false;
-      return sbRun(
-        sb.from('portal_users').upsert({
-          id: String(userObj.id),
-          username: userObj.username,
-          password: String(userObj.pass || ''),
-          full_name: userObj.name || userObj.username,
-          role: normalizeRole(userObj.userRole),
-          allowed_team: normalizeTeamId(userObj.allowedTeam || 'a-takimi')
-        }, { onConflict: 'id' }),
-        'Kullanıcı kaydetme'
-      );
-    }
-
-    async function deleteUserSupabase(userId) {
-      if (!sb || !userId) return false;
-      return sbRun(sb.from('portal_users').delete().eq('id', String(userId)), 'Kullanıcı silme');
-    }
-
     async function logAuditAction(category, action, detail) {
-      const actor = currentUser ? `${currentUser.name || currentUser.username} (ADMIN)` : 'ADMIN';
+      const token = getSessionToken();
       const now = new Date();
       const timestamp = now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
         ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const id = 'log-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
 
-      const logItem = {
-        id: 'log-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      if (sb) {
+        await sb.rpc('rpc_write_audit_log', {
+          p_token: token,
+          p_id: id,
+          p_timestamp_label: timestamp,
+          p_category: category,
+          p_action: action,
+          p_detail: detail
+        });
+      }
+      auditLogsList.unshift({
+        id,
         timestamp,
-        actor,
+        actor: currentUser ? `${currentUser.name} (ADMIN)` : 'ADMIN',
         category,
         action,
         detail
-      };
-
-      auditLogsList.unshift(logItem);
+      });
       renderAuditLogsTable();
-      if (sb) {
-        await sbRun(sb.from('portal_audit_logs').insert({
-          id: String(logItem.id),
-          timestamp_label: logItem.timestamp,
-          actor: logItem.actor,
-          category: logItem.category,
-          action: logItem.action,
-          detail: logItem.detail
-        }), 'Log kaydı');
-      }
     }
 
     function applyAdminSessionUI() {
@@ -724,9 +675,8 @@
     document.getElementById('adminLoginForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const errEl = document.getElementById('adminLoginError');
-      const ok = await syncAdminData();
-      if (!ok) {
-        errEl.textContent = 'Veritabanına bağlanılamadı. İnternet bağlantısını kontrol edin.';
+      if (!sb) {
+        errEl.textContent = 'Supabase bağlantısı kurulamadı.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -734,28 +684,31 @@
       const cleanUser = (document.getElementById('adminLoginUsername').value || '').trim().toLowerCase();
       const cleanPass = String(document.getElementById('adminLoginPassword').value || '').trim();
 
-      const found = usersList.find(u => String(u.username).toLowerCase() === cleanUser && String(u.pass) === cleanPass);
-      if (!found) {
-        errEl.textContent = 'Kullanıcı adı veya şifre hatalı.';
+      const { data, error } = await sb.rpc('rpc_login', { p_username: cleanUser, p_password: cleanPass });
+      if (error || !data?.ok) {
+        errEl.textContent = data?.error || error?.message || 'Kullanıcı adı veya şifre hatalı.';
         errEl.classList.remove('hidden');
         return;
       }
 
-      if (normalizeRole(found.userRole) !== 'ADMIN') {
+      if (normalizeRole(data.user?.userRole) !== 'ADMIN') {
+        await sb.rpc('rpc_logout', { p_token: data.token });
         errEl.textContent = 'Bu panele yalnızca ADMIN yetkisine sahip kullanıcılar girebilir.';
         errEl.classList.remove('hidden');
         return;
       }
 
       errEl.classList.add('hidden');
+      setSessionToken(data.token);
       currentUser = {
-        ...found,
-        userRole: normalizeRole(found.userRole),
-        allowedTeam: normalizeTeamId(found.allowedTeam)
+        ...data.user,
+        userRole: normalizeRole(data.user.userRole),
+        allowedTeam: normalizeTeamId(data.user.allowedTeam)
       };
-      writeSession(SESSION_KEY, currentUser);
+
+      await syncAdminData();
       applyAdminSessionUI();
-      await logAuditAction('AUTH', 'Admin Paneline Giriş', `${currentUser.username} hesabı ile admin paneli açıldı.`);
+      await logAuditAction('AUTH', 'Admin Paneline Giriş', `${currentUser.username} hesabı ile güvenli oturum açıldı.`);
       renderUsersTable();
       renderAuditLogsTable();
     });
@@ -787,9 +740,6 @@
       tbody.innerHTML = filteredUsers.map(u => {
         const safeId = escapeHtml(u.id);
         const isCurrentSessionUser = currentUser && String(currentUser.id) === String(u.id);
-        const isPassVisible = visiblePasswordUserIds.has(String(u.id));
-        const rawPass = String(u.pass || '');
-        const maskedPass = rawPass ? '•'.repeat(Math.min(Math.max(rawPass.length, 6), 12)) : '-';
         const athleteTeamBadge = normalizeRole(u.userRole) === 'ATHLETE'
           ? `<div style="font-size:10px;font-weight:700;color:#c2410c;margin-top:3px;">Takım: ${TEAM_LABELS[normalizeTeamId(u.allowedTeam)]}</div>`
           : '';
@@ -798,12 +748,7 @@
           <tr data-user-id="${safeId}">
             <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(u.name)}</td>
             <td class="py-3 px-4 text-slate-700">${escapeHtml(u.username)}</td>
-            <td class="py-3 px-4">
-              <div class="pass-cell-wrap">
-                <span class="font-mono text-xs text-slate-700">${isPassVisible ? escapeHtml(rawPass) : maskedPass}</span>
-                <button type="button" data-user-action="toggle-pass" data-id="${safeId}" class="pass-toggle-mini-btn">${isPassVisible ? 'Gizle' : 'Göster'}</button>
-              </div>
-            </td>
+            <td class="py-3 px-4"><span class="notif-pill" style="background:#dcfce7;color:#166534;">Bcrypt Hashli</span></td>
             <td class="py-3 px-4">
               <select data-user-action="role" data-id="${safeId}" class="portal-select" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;">
                 ${roleOptionsHtml(u.userRole)}
@@ -811,7 +756,7 @@
               ${athleteTeamBadge}
             </td>
             <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
-              <button type="button" data-user-action="edit" data-id="${safeId}" class="portal-btn portal-btn-sky">Düzenle</button>
+              <button type="button" data-user-action="edit" data-id="${safeId}" class="portal-btn portal-btn-sky">Düzenle / Şifre</button>
               ${!isCurrentSessionUser ? `<button type="button" data-user-action="delete" data-id="${safeId}" class="portal-btn portal-btn-rose">Sil</button>` : `<span style="font-size:11px;color:#94a3b8;">Aktif</span>`}
             </td>
           </tr>
@@ -863,9 +808,11 @@
     document.getElementById('themeToggleBtn')?.addEventListener('click', () => applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark'));
 
     document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+      const token = getSessionToken();
       if (currentUser) await logAuditAction('AUTH', 'Çıkış Yapıldı', `${currentUser.username} hesabından çıkış yapıldı.`);
+      if (sb && token) await sb.rpc('rpc_logout', { p_token: token });
       currentUser = null;
-      writeSession(SESSION_KEY, null);
+      setSessionToken('');
       applyAdminSessionUI();
     });
 
@@ -881,17 +828,11 @@
 
     document.getElementById('auditSearchInput')?.addEventListener('input', (e) => { auditSearchQuery = e.target.value || ''; renderAuditLogsTable(); });
     document.getElementById('auditCategoryFilter')?.addEventListener('change', (e) => { auditCategoryFilter = e.target.value || 'all'; renderAuditLogsTable(); });
-    document.getElementById('clearAuditLogsBtn')?.addEventListener('click', async () => {
-      if (!confirm('Tüm işlem geçmişini veritabanından silmek istediğinize emin misiniz?')) return;
-      const ok = sb ? await sbRun(sb.from('portal_audit_logs').delete().neq('id', ''), 'Log temizleme') : false;
-      if (!ok) return;
-      auditLogsList = [];
-      renderAuditLogsTable();
-    });
 
     document.getElementById('addUserForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!currentUser || normalizeRole(currentUser.userRole) !== 'ADMIN') return;
+      const token = getSessionToken();
+      if (!sb || !token) return;
       const name = document.getElementById('newUserName').value.trim();
       const username = document.getElementById('newUserUsername').value.trim();
       const pass = String(document.getElementById('newUserPass')?.value || '').trim();
@@ -900,45 +841,59 @@
       if (!name || !username) return;
       const passError = validatePasswordComplexity(pass);
       if (passError) { alert(passError); return; }
-      if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) { alert('Bu kullanıcı adı zaten mevcut.'); return; }
 
-      const newUser = { id: 'u-' + Date.now(), name, username, pass, userRole, allowedTeam };
-      const saved = await upsertUserSupabase(newUser);
-      if (!saved) return;
-      usersList.push(newUser);
+      const newId = 'u-' + Date.now();
+      const { error } = await sb.rpc('rpc_admin_upsert_user', {
+        p_token: token,
+        p_id: newId,
+        p_username: username,
+        p_full_name: name,
+        p_role: userRole,
+        p_allowed_team: allowedTeam,
+        p_plain_password: pass
+      });
+      if (error) { showLiveToast('Hata', error.message, true); return; }
+
+      await syncAdminData();
       const roleLogText = userRole === 'ATHLETE' ? `${ROLE_LABELS[userRole]} (${TEAM_LABELS[allowedTeam]})` : ROLE_LABELS[userRole];
       await logAuditAction('USER', 'Kullanıcı Eklendi', `${name} (@${username}) • Rol: ${roleLogText}`);
       renderUsersTable();
       e.target.reset();
       toggleAthleteTeamFields();
-      showLiveToast('Veritabanına Kaydedildi', `${name} (${roleLogText}) oluşturuldu.`);
+      showLiveToast('Kullanıcı Oluşturuldu', `${name} Bcrypt şifre korumasıyla kaydedildi.`);
     });
 
     document.getElementById('adminUsersTableBody').addEventListener('change', async (e) => {
       const target = e.target;
       if (target?.dataset?.userAction !== 'role') return;
-      if (!currentUser || normalizeRole(currentUser.userRole) !== 'ADMIN') return;
+      const token = getSessionToken();
       const userId = String(target.dataset.id);
       const nextRole = normalizeRole(target.value);
-      const idx = usersList.findIndex(item => String(item.id) === userId);
-      if (idx < 0) return;
+      const u = usersList.find(item => String(item.id) === userId);
+      if (!u || !sb || !token) return;
 
-      const adminCount = usersList.filter(u => normalizeRole(u.userRole) === 'ADMIN').length;
-      if (normalizeRole(usersList[idx].userRole) === 'ADMIN' && nextRole !== 'ADMIN' && adminCount <= 1) {
-        alert('Sistemde en az bir ADMIN kalmalıdır.');
+      const { error } = await sb.rpc('rpc_admin_upsert_user', {
+        p_token: token,
+        p_id: u.id,
+        p_username: u.username,
+        p_full_name: u.name,
+        p_role: nextRole,
+        p_allowed_team: u.allowedTeam,
+        p_plain_password: null
+      });
+      if (error) {
+        alert(error.message);
         renderUsersTable();
         return;
       }
 
-      const updatedUser = { ...usersList[idx], userRole: nextRole };
-      const saved = await upsertUserSupabase(updatedUser);
-      if (!saved) { renderUsersTable(); return; }
-      usersList[idx] = updatedUser;
-      await logAuditAction('USER', 'Rol Değiştirildi', `${usersList[idx].name} (@${usersList[idx].username}) → ${ROLE_LABELS[nextRole]}`);
-      if (currentUser && String(currentUser.id) === userId) {
-        currentUser = { ...currentUser, userRole: nextRole };
-        writeSession(SESSION_KEY, currentUser);
+      await syncAdminData();
+      await logAuditAction('USER', 'Rol Değiştirildi', `${u.name} (@${u.username}) → ${ROLE_LABELS[nextRole]}`);
+      if (currentUser && String(currentUser.id) === userId && nextRole !== 'ADMIN') {
+        currentUser = null;
+        setSessionToken('');
         applyAdminSessionUI();
+        return;
       }
       renderUsersTable();
     });
@@ -950,17 +905,13 @@
 
     document.getElementById('adminUsersTableBody').addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-user-action]');
-      if (!btn || !currentUser || normalizeRole(currentUser.userRole) !== 'ADMIN') return;
+      if (!btn) return;
       const action = btn.dataset.userAction;
       const userId = String(btn.dataset.id);
       const targetUser = usersList.find(item => String(item.id) === userId);
       if (!targetUser) return;
 
-      if (action === 'toggle-pass') {
-        if (visiblePasswordUserIds.has(userId)) visiblePasswordUserIds.delete(userId);
-        else visiblePasswordUserIds.add(userId);
-        renderUsersTable();
-      } else if (action === 'edit') {
+      if (action === 'edit') {
         document.getElementById('editUserId').value = targetUser.id;
         document.getElementById('editUserName').value = targetUser.name || '';
         document.getElementById('editUserUsername').value = targetUser.username || '';
@@ -971,13 +922,10 @@
         editUserModal?.classList.remove('hidden');
         editUserModal?.classList.add('flex');
       } else if (action === 'delete') {
-        if (currentUser && String(currentUser.id) === userId) { alert('Oturumu açık olan kendi hesabınızı silemezsiniz.'); return; }
-        const adminCount = usersList.filter(u => normalizeRole(u.userRole) === 'ADMIN').length;
-        if (normalizeRole(targetUser.userRole) === 'ADMIN' && adminCount <= 1) { alert('Sistemde en az bir ADMIN kalmalıdır.'); return; }
-        const deleted = await deleteUserSupabase(userId);
-        if (!deleted) return;
-        visiblePasswordUserIds.delete(userId);
-        usersList = usersList.filter(item => String(item.id) !== userId);
+        const token = getSessionToken();
+        const { error } = await sb.rpc('rpc_admin_delete_user', { p_token: token, p_user_id: userId });
+        if (error) { alert(error.message); return; }
+        await syncAdminData();
         await logAuditAction('USER', 'Kullanıcı Silindi', `${targetUser.name} (@${targetUser.username})`);
         renderUsersTable();
       }
@@ -985,48 +933,37 @@
 
     document.getElementById('editUserForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!currentUser || normalizeRole(currentUser.userRole) !== 'ADMIN') return;
+      const token = getSessionToken();
       const userId = String(document.getElementById('editUserId').value || '');
       const name = document.getElementById('editUserName').value.trim();
       const username = document.getElementById('editUserUsername').value.trim();
       const userRole = normalizeRole(document.getElementById('editUserRole').value);
       const allowedTeam = normalizeTeamId(document.getElementById('editUserTeam')?.value || 'a-takimi');
-      if (!userId || !name || !username) return;
-
-      const idx = usersList.findIndex(item => String(item.id) === userId);
-      if (idx < 0) return;
-
-      const adminCount = usersList.filter(u => normalizeRole(u.userRole) === 'ADMIN').length;
-      if (normalizeRole(usersList[idx].userRole) === 'ADMIN' && userRole !== 'ADMIN' && adminCount <= 1) {
-        alert('Sistemde en az bir ADMIN kalmalıdır.');
-        return;
-      }
-
       const passRaw = document.getElementById('editUserPass').value.trim();
-      const pass = passRaw || usersList[idx].pass;
+      if (!userId || !name || !username || !sb || !token) return;
+
       if (passRaw) {
         const passError = validatePasswordComplexity(passRaw);
         if (passError) { alert(passError); return; }
       }
 
-      if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase() && String(u.id) !== userId)) {
-        alert('Bu kullanıcı adı başka bir kayıtta kullanılıyor.');
-        return;
-      }
+      const { error } = await sb.rpc('rpc_admin_upsert_user', {
+        p_token: token,
+        p_id: userId,
+        p_username: username,
+        p_full_name: name,
+        p_role: userRole,
+        p_allowed_team: allowedTeam,
+        p_plain_password: passRaw || null
+      });
+      if (error) { alert(error.message); return; }
 
-      const updatedUser = { ...usersList[idx], name, username, pass, userRole, allowedTeam };
-      const saved = await upsertUserSupabase(updatedUser);
-      if (!saved) return;
-      usersList[idx] = updatedUser;
+      await syncAdminData();
       const roleLogText = userRole === 'ATHLETE' ? `${ROLE_LABELS[userRole]} (${TEAM_LABELS[allowedTeam]})` : ROLE_LABELS[userRole];
       await logAuditAction('USER', 'Kullanıcı Güncellendi', `${name} (@${username}) • Rol: ${roleLogText}`);
-      if (currentUser && String(currentUser.id) === userId) {
-        currentUser = { ...updatedUser };
-        writeSession(SESSION_KEY, currentUser);
-      }
       renderUsersTable();
       closeEditUserModal();
-      showLiveToast('Veritabanına Kaydedildi', `${name} bilgileri güncellendi.`);
+      showLiveToast('Güncellendi', `${name} bilgileri kaydedildi.`);
     });
 
     document.addEventListener('keydown', (e) => {
@@ -1035,20 +972,19 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
       toggleAthleteTeamFields();
-      await syncAdminData();
-
-      if (currentUser) {
-        const fresh = usersList.find(u => String(u.id) === String(currentUser.id));
-        if (!fresh || normalizeRole(fresh.userRole) !== 'ADMIN') {
-          currentUser = null;
-          writeSession(SESSION_KEY, null);
-        } else {
+      const token = getSessionToken();
+      if (sb && token) {
+        const { data } = await sb.rpc('rpc_verify_session', { p_token: token });
+        if (data?.ok && normalizeRole(data.user?.userRole) === 'ADMIN') {
           currentUser = {
-            ...fresh,
-            userRole: normalizeRole(fresh.userRole),
-            allowedTeam: normalizeTeamId(fresh.allowedTeam)
+            ...data.user,
+            userRole: normalizeRole(data.user.userRole),
+            allowedTeam: normalizeTeamId(data.user.allowedTeam)
           };
-          writeSession(SESSION_KEY, currentUser);
+          await syncAdminData();
+        } else {
+          setSessionToken('');
+          currentUser = null;
         }
       }
 
