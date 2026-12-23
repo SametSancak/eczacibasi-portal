@@ -315,7 +315,7 @@
               <h1 style="font-size:17px;font-weight:800;color:#0f172a;line-height:1.2;">Admin Yönetim Paneli</h1>
             </div>
           </a>
-          <span id="syncStatusBadge" style="padding:3px 10px;border-radius:999px;background:#fff7ed;border:1px solid #fdba74;font-size:11px;font-weight:700;color:#c2410c;">Senkronize ediliyor</span>
+          <span id="syncStatusBadge" style="padding:3px 10px;border-radius:999px;background:#fff7ed;border:1px solid #fdba74;font-size:11px;font-weight:700;color:#c2410c;">Supabase Bağlı</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -334,7 +334,7 @@
       <div class="portal-card p-3" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
         <div>
           <h3 style="font-size:16px;font-weight:800;color:#0f172a;">Kullanıcı, Rol &amp; İşlem Yönetimi</h3>
-          <p style="font-size:11px;color:#64748b;margin-top:2px;">Yeni kullanıcı ekleyin, mevcut yetkileri düzenleyin ve sistem hareketlerini tek ekrandan izleyin.</p>
+          <p style="font-size:11px;color:#64748b;margin-top:2px;">Tüm işlemler doğrudan Supabase veritabanına kaydedilir; tarayıcıda veri tutulmaz.</p>
         </div>
         <div id="adminUserCountLabel" style="font-size:12px;font-weight:800;color:#c2410c;background:#fff7ed;border:1px solid #fed7aa;padding:4px 10px;border-radius:999px;">0 kullanıcı</div>
       </div>
@@ -500,6 +500,10 @@
       }[c]));
     }
 
+    // Eski localStorage kalıntılarını temizle
+    ['ecz_portal_users_v3', 'ecz_portal_events_v3', 'ecz_portal_notifications_v1', 'ecz_portal_notif_reads_v1', 'ecz_portal_session_v3', 'ecz_portal_audit_logs_v1', 'ecz_portal_theme_v1']
+      .forEach(k => { try { localStorage.removeItem(k); } catch {} });
+
     const SUPABASE_URL = 'https://dcspybhbrxqsqhrmvzsg.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjc3B5Ymhicnhxc3Focm12enNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzY1NTAsImV4cCI6MjExMTcxMjU1MH0.K7YhDKAe0dCRkqI4U_klmdOtL9MXNzkvWkSs13PncCE';
 
@@ -507,12 +511,8 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
-    const KEYS = {
-      users: 'ecz_portal_users_v3',
-      session: 'ecz_portal_session_v3',
-      auditLogs: 'ecz_portal_audit_logs_v1',
-      theme: 'ecz_portal_theme_v1'
-    };
+    const SESSION_KEY = 'ecz_admin_session_ram';
+    const THEME_KEY = 'ecz_admin_theme_ram';
 
     const ROLE_LABELS = {
       ADMIN: 'ADMIN',
@@ -533,10 +533,6 @@
       'minik-takim': 'Minik Takım',
       'spor-okulu': 'Spor Okulu'
     };
-
-    const defaultUsers = [
-      { id: 'u-1', username: 'admin', pass: 'Eczacibasi1966!', name: 'BT Yöneticisi', userRole: 'ADMIN', allowedTeam: 'a-takimi' }
-    ];
 
     function normalizeRole(roleVal) {
       const r = String(roleVal || '').trim().toUpperCase();
@@ -564,12 +560,15 @@
       return '';
     }
 
-    function readJson(key, fallback) {
-      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+    function readSession(key, fallback) {
+      try { const raw = sessionStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
     }
 
-    function writeJson(key, value) {
-      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { console.error(e); }
+    function writeSession(key, value) {
+      try {
+        if (value === null) sessionStorage.removeItem(key);
+        else sessionStorage.setItem(key, JSON.stringify(value));
+      } catch {}
     }
 
     function applyTheme(mode) {
@@ -577,7 +576,7 @@
       document.body.classList.toggle('dark-mode', isDark);
       const btn = document.getElementById('themeToggleBtn');
       if (btn) btn.textContent = isDark ? 'Açık Mod' : 'Karanlık Mod';
-      try { localStorage.setItem(KEYS.theme, isDark ? 'dark' : 'light'); } catch {}
+      try { sessionStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch {}
     }
 
     function showLiveToast(title, bodyText, isCritical = false) {
@@ -591,21 +590,9 @@
       setTimeout(() => card.remove(), 5500);
     }
 
-    let currentUser = readJson(KEYS.session, null);
-    if (currentUser) {
-      currentUser = {
-        ...currentUser,
-        userRole: normalizeRole(currentUser.userRole),
-        allowedTeam: normalizeTeamId(currentUser.allowedTeam)
-      };
-    }
-
-    let usersList = readJson(KEYS.users, defaultUsers).map(u => ({
-      ...u,
-      userRole: normalizeRole(u.userRole),
-      allowedTeam: normalizeTeamId(u.allowedTeam)
-    }));
-    let auditLogsList = readJson(KEYS.auditLogs, []);
+    let currentUser = readSession(SESSION_KEY, null);
+    let usersList = [];
+    let auditLogsList = [];
     let userSearchQuery = '';
     let selectedUserRoleFilter = 'all';
     let auditSearchQuery = '';
@@ -624,8 +611,8 @@
       const { error } = await promise;
       if (error) {
         console.error(label, error);
-        setSyncBadge('Kayıt hatası', false);
-        showLiveToast('Kaydedilemedi', error.message || 'Veritabanı işlemi başarısız.', true);
+        setSyncBadge('Veritabanı hatası', false);
+        showLiveToast('İşlem Başarısız', error.message || 'Supabase kaydı tamamlanamadı.', true);
         return false;
       }
       setSyncBadge('Supabase Bağlı', true);
@@ -633,23 +620,25 @@
     }
 
     async function syncAdminData() {
-      if (!sb) { setSyncBadge('Yerel Mod', false); return; }
+      if (!sb) { setSyncBadge('Supabase Bağlantısı Yok', false); return false; }
       const [usrRes, logRes] = await Promise.all([
         sb.from('portal_users').select('*'),
         sb.from('portal_audit_logs').select('*').order('created_at', { ascending: false }).limit(200)
       ]);
 
-      if (!usrRes.error && Array.isArray(usrRes.data) && usrRes.data.length > 0) {
-        usersList = usrRes.data.map(u => ({
-          id: u.id,
-          username: u.username,
-          pass: u.password,
-          name: u.full_name,
-          userRole: normalizeRole(u.role),
-          allowedTeam: normalizeTeamId(u.allowed_team)
-        }));
-        writeJson(KEYS.users, usersList);
+      if (usrRes.error) {
+        setSyncBadge('Bağlantı Hatası', false);
+        return false;
       }
+
+      usersList = (usrRes.data || []).map(u => ({
+        id: u.id,
+        username: u.username,
+        pass: u.password,
+        name: u.full_name,
+        userRole: normalizeRole(u.role),
+        allowedTeam: normalizeTeamId(u.allowed_team)
+      }));
 
       if (!logRes.error && Array.isArray(logRes.data)) {
         auditLogsList = logRes.data.map(row => ({
@@ -660,9 +649,9 @@
           action: row.action,
           detail: row.detail
         }));
-        writeJson(KEYS.auditLogs, auditLogsList);
       }
       setSyncBadge('Supabase Bağlı', true);
+      return true;
     }
 
     async function upsertUserSupabase(userObj) {
@@ -685,7 +674,7 @@
       return sbRun(sb.from('portal_users').delete().eq('id', String(userId)), 'Kullanıcı silme');
     }
 
-    function logAuditAction(category, action, detail) {
+    async function logAuditAction(category, action, detail) {
       const actor = currentUser ? `${currentUser.name || currentUser.username} (ADMIN)` : 'ADMIN';
       const now = new Date();
       const timestamp = now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
@@ -701,11 +690,9 @@
       };
 
       auditLogsList.unshift(logItem);
-      if (auditLogsList.length > 200) auditLogsList = auditLogsList.slice(0, 200);
-      writeJson(KEYS.auditLogs, auditLogsList);
       renderAuditLogsTable();
       if (sb) {
-        sbRun(sb.from('portal_audit_logs').insert({
+        await sbRun(sb.from('portal_audit_logs').insert({
           id: String(logItem.id),
           timestamp_label: logItem.timestamp,
           actor: logItem.actor,
@@ -736,10 +723,16 @@
 
     document.getElementById('adminLoginForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      await syncAdminData();
+      const errEl = document.getElementById('adminLoginError');
+      const ok = await syncAdminData();
+      if (!ok) {
+        errEl.textContent = 'Veritabanına bağlanılamadı. İnternet bağlantısını kontrol edin.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
       const cleanUser = (document.getElementById('adminLoginUsername').value || '').trim().toLowerCase();
       const cleanPass = String(document.getElementById('adminLoginPassword').value || '').trim();
-      const errEl = document.getElementById('adminLoginError');
 
       const found = usersList.find(u => String(u.username).toLowerCase() === cleanUser && String(u.pass) === cleanPass);
       if (!found) {
@@ -760,9 +753,9 @@
         userRole: normalizeRole(found.userRole),
         allowedTeam: normalizeTeamId(found.allowedTeam)
       };
-      writeJson(KEYS.session, currentUser);
+      writeSession(SESSION_KEY, currentUser);
       applyAdminSessionUI();
-      logAuditAction('AUTH', 'Admin Paneline Giriş', `${currentUser.username} hesabı ile admin paneli açıldı.`);
+      await logAuditAction('AUTH', 'Admin Paneline Giriş', `${currentUser.username} hesabı ile admin paneli açıldı.`);
       renderUsersTable();
       renderAuditLogsTable();
     });
@@ -783,7 +776,7 @@
       if (countLabel) countLabel.textContent = `${filteredUsers.length} / ${usersList.length} kullanıcı`;
 
       if (filteredUsers.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center text-xs font-semibold text-slate-500">Arama veya rol filtresine uygun kullanıcı bulunamadı.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center text-xs font-semibold text-slate-500">Kayıtlı kullanıcı bulunamadı.</td></tr>`;
         return;
       }
 
@@ -866,13 +859,13 @@
     document.getElementById('newUserRole')?.addEventListener('change', toggleAthleteTeamFields);
     document.getElementById('editUserRole')?.addEventListener('change', toggleAthleteTeamFields);
 
-    applyTheme(localStorage.getItem(KEYS.theme) || 'light');
+    applyTheme(sessionStorage.getItem(THEME_KEY) || 'light');
     document.getElementById('themeToggleBtn')?.addEventListener('click', () => applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark'));
 
-    document.getElementById('logoutBtn')?.addEventListener('click', () => {
-      if (currentUser) logAuditAction('AUTH', 'Çıkış Yapıldı', `${currentUser.username} hesabından çıkış yapıldı.`);
+    document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+      if (currentUser) await logAuditAction('AUTH', 'Çıkış Yapıldı', `${currentUser.username} hesabından çıkış yapıldı.`);
       currentUser = null;
-      localStorage.removeItem(KEYS.session);
+      writeSession(SESSION_KEY, null);
       applyAdminSessionUI();
     });
 
@@ -889,10 +882,10 @@
     document.getElementById('auditSearchInput')?.addEventListener('input', (e) => { auditSearchQuery = e.target.value || ''; renderAuditLogsTable(); });
     document.getElementById('auditCategoryFilter')?.addEventListener('change', (e) => { auditCategoryFilter = e.target.value || 'all'; renderAuditLogsTable(); });
     document.getElementById('clearAuditLogsBtn')?.addEventListener('click', async () => {
-      if (!confirm('Tüm işlem geçmişini temizlemek istediğinize emin misiniz?')) return;
-      if (sb) await sbRun(sb.from('portal_audit_logs').delete().neq('id', ''), 'Log temizleme');
+      if (!confirm('Tüm işlem geçmişini veritabanından silmek istediğinize emin misiniz?')) return;
+      const ok = sb ? await sbRun(sb.from('portal_audit_logs').delete().neq('id', ''), 'Log temizleme') : false;
+      if (!ok) return;
       auditLogsList = [];
-      writeJson(KEYS.auditLogs, auditLogsList);
       renderAuditLogsTable();
     });
 
@@ -911,15 +904,14 @@
 
       const newUser = { id: 'u-' + Date.now(), name, username, pass, userRole, allowedTeam };
       const saved = await upsertUserSupabase(newUser);
-      if (!saved && sb) return;
+      if (!saved) return;
       usersList.push(newUser);
-      writeJson(KEYS.users, usersList);
       const roleLogText = userRole === 'ATHLETE' ? `${ROLE_LABELS[userRole]} (${TEAM_LABELS[allowedTeam]})` : ROLE_LABELS[userRole];
-      logAuditAction('USER', 'Kullanıcı Eklendi', `${name} (@${username}) • Rol: ${roleLogText}`);
+      await logAuditAction('USER', 'Kullanıcı Eklendi', `${name} (@${username}) • Rol: ${roleLogText}`);
       renderUsersTable();
       e.target.reset();
       toggleAthleteTeamFields();
-      showLiveToast('Kullanıcı Eklendi', `${name} (${roleLogText}) başarıyla oluşturuldu.`);
+      showLiveToast('Veritabanına Kaydedildi', `${name} (${roleLogText}) oluşturuldu.`);
     });
 
     document.getElementById('adminUsersTableBody').addEventListener('change', async (e) => {
@@ -940,13 +932,12 @@
 
       const updatedUser = { ...usersList[idx], userRole: nextRole };
       const saved = await upsertUserSupabase(updatedUser);
-      if (!saved && sb) { renderUsersTable(); return; }
+      if (!saved) { renderUsersTable(); return; }
       usersList[idx] = updatedUser;
-      writeJson(KEYS.users, usersList);
-      logAuditAction('USER', 'Rol Değiştirildi', `${usersList[idx].name} (@${usersList[idx].username}) → ${ROLE_LABELS[nextRole]}`);
+      await logAuditAction('USER', 'Rol Değiştirildi', `${usersList[idx].name} (@${usersList[idx].username}) → ${ROLE_LABELS[nextRole]}`);
       if (currentUser && String(currentUser.id) === userId) {
         currentUser = { ...currentUser, userRole: nextRole };
-        writeJson(KEYS.session, currentUser);
+        writeSession(SESSION_KEY, currentUser);
         applyAdminSessionUI();
       }
       renderUsersTable();
@@ -984,11 +975,10 @@
         const adminCount = usersList.filter(u => normalizeRole(u.userRole) === 'ADMIN').length;
         if (normalizeRole(targetUser.userRole) === 'ADMIN' && adminCount <= 1) { alert('Sistemde en az bir ADMIN kalmalıdır.'); return; }
         const deleted = await deleteUserSupabase(userId);
-        if (!deleted && sb) return;
+        if (!deleted) return;
         visiblePasswordUserIds.delete(userId);
         usersList = usersList.filter(item => String(item.id) !== userId);
-        writeJson(KEYS.users, usersList);
-        logAuditAction('USER', 'Kullanıcı Silindi', `${targetUser.name} (@${targetUser.username})`);
+        await logAuditAction('USER', 'Kullanıcı Silindi', `${targetUser.name} (@${targetUser.username})`);
         renderUsersTable();
       }
     });
@@ -1026,18 +1016,17 @@
 
       const updatedUser = { ...usersList[idx], name, username, pass, userRole, allowedTeam };
       const saved = await upsertUserSupabase(updatedUser);
-      if (!saved && sb) return;
+      if (!saved) return;
       usersList[idx] = updatedUser;
-      writeJson(KEYS.users, usersList);
       const roleLogText = userRole === 'ATHLETE' ? `${ROLE_LABELS[userRole]} (${TEAM_LABELS[allowedTeam]})` : ROLE_LABELS[userRole];
-      logAuditAction('USER', 'Kullanıcı Güncellendi', `${name} (@${username}) • Rol: ${roleLogText}`);
+      await logAuditAction('USER', 'Kullanıcı Güncellendi', `${name} (@${username}) • Rol: ${roleLogText}`);
       if (currentUser && String(currentUser.id) === userId) {
         currentUser = { ...updatedUser };
-        writeJson(KEYS.session, currentUser);
+        writeSession(SESSION_KEY, currentUser);
       }
       renderUsersTable();
       closeEditUserModal();
-      showLiveToast('Güncellendi', `${name} bilgileri kaydedildi.`);
+      showLiveToast('Veritabanına Kaydedildi', `${name} bilgileri güncellendi.`);
     });
 
     document.addEventListener('keydown', (e) => {
@@ -1052,14 +1041,14 @@
         const fresh = usersList.find(u => String(u.id) === String(currentUser.id));
         if (!fresh || normalizeRole(fresh.userRole) !== 'ADMIN') {
           currentUser = null;
-          localStorage.removeItem(KEYS.session);
+          writeSession(SESSION_KEY, null);
         } else {
           currentUser = {
             ...fresh,
             userRole: normalizeRole(fresh.userRole),
             allowedTeam: normalizeTeamId(fresh.allowedTeam)
           };
-          writeJson(KEYS.session, currentUser);
+          writeSession(SESSION_KEY, currentUser);
         }
       }
 

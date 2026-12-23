@@ -741,7 +741,7 @@
         <div class="login-badge-row">
           <div class="login-mini-stat"><div style="font-size:12px;font-weight:700;">6 Alan</div><div style="font-size:11px;color:#ffedd5;margin-top:2px;">Kort 1–3, Gym, Basın</div></div>
           <div class="login-mini-stat"><div style="font-size:12px;font-weight:700;">7 Takım Grubu</div><div style="font-size:11px;color:#ffedd5;margin-top:2px;">A Takımı &amp; Altyapı</div></div>
-          <div class="login-mini-stat"><div style="font-size:12px;font-weight:700;">Mobil &amp; Web</div><div style="font-size:11px;color:#ffedd5;margin-top:2px;">Sürükle-Bırak Takvim</div></div>
+          <div class="login-mini-stat"><div style="font-size:12px;font-weight:700;">Canlı Bulut</div><div style="font-size:11px;color:#ffedd5;margin-top:2px;">%100 Supabase Senkron</div></div>
         </div>
       </div>
 
@@ -776,7 +776,7 @@
           </div>
         </button>
         <div class="portal-status-pill" style="display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:#fff7ed;border:1px solid #fed7aa;padding:5px 12px;font-size:12px;font-weight:600;color:#9a3412;">
-          <span id="syncStatusBadge" style="padding:2px 8px;border-radius:999px;background:#ffffff;border:1px solid #fdba74;font-size:11px;color:#c2410c;">Senkronize bekleniyor</span>
+          <span id="syncStatusBadge" style="padding:2px 8px;border-radius:999px;background:#ffffff;border:1px solid #fdba74;font-size:11px;color:#c2410c;">Supabase Bağlı</span>
         </div>
       </div>
 
@@ -1187,13 +1187,20 @@
   <script>
     function escapeHtml(v) {
       return String(v ?? '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[c]));
     }
+
+    // Eski localStorage verilerini açılışta tamamen temizle
+    [
+      'ecz_portal_users_v3',
+      'ecz_portal_events_v3',
+      'ecz_portal_notifications_v1',
+      'ecz_portal_notif_reads_v1',
+      'ecz_portal_session_v3',
+      'ecz_portal_audit_logs_v1',
+      'ecz_portal_theme_v1'
+    ].forEach(k => { try { localStorage.removeItem(k); } catch {} });
 
     const SUPABASE_URL = 'https://dcspybhbrxqsqhrmvzsg.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjc3B5Ymhicnhxc3Focm12enNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzY1NTAsImV4cCI6MjExMTcxMjU1MH0.K7YhDKAe0dCRkqI4U_klmdOtL9MXNzkvWkSs13PncCE';
@@ -1203,14 +1210,9 @@
       : null;
     window.sb = sb;
 
-    const KEYS = {
-      users: 'ecz_portal_users_v3',
-      events: 'ecz_portal_events_v3',
-      notifications: 'ecz_portal_notifications_v1',
-      notificationReads: 'ecz_portal_notif_reads_v1',
-      session: 'ecz_portal_session_v3',
-      auditLogs: 'ecz_portal_audit_logs_v1',
-      theme: 'ecz_portal_theme_v1'
+    const SESSION_KEYS = {
+      session: 'ecz_portal_session_ram',
+      theme: 'ecz_portal_theme_ram'
     };
 
     const ROLE_LABELS = {
@@ -1253,47 +1255,6 @@
     };
 
     const VALID_COURT_IDS = Object.keys(COURT_LABELS);
-
-    const defaultUsers = [
-      { id: 'u-1', username: 'admin', pass: 'Eczacibasi1966!', name: 'BT Yöneticisi', userRole: 'ADMIN', allowedTeam: 'a-takimi' },
-      { id: 'u-2', username: 'ateam_teknik', pass: 'ATeam2026!', name: 'A Takımı Teknik Sorumlusu', userRole: 'A_TEAM_STAFF', allowedTeam: 'a-takimi' },
-      { id: 'u-4', username: 'altyapi_teknik', pass: 'YStaff2026!', name: 'Altyapı Teknik Sorumlusu', userRole: 'YOUTH_STAFF', allowedTeam: 'genc-takim' },
-      { id: 'u-6', username: 'tesis', pass: 'Tesis2026!', name: 'Tesis Operasyon Sorumlusu', userRole: 'FACILITY_STAFF', allowedTeam: 'a-takimi' }
-    ];
-
-    const defaultEvents = [
-      {
-        id: 'ev-1',
-        title: 'A Takımı Top Antrenmanı',
-        start: '2026-12-07T10:00:00',
-        end: '2026-12-07T12:00:00',
-        backgroundColor: TEAM_THEMES['a-takimi'].bg,
-        borderColor: TEAM_THEMES['a-takimi'].border,
-        textColor: TEAM_THEMES['a-takimi'].text,
-        extendedProps: { team: 'a-takimi', court: 'ana-saha', category: 'training' }
-      },
-      {
-        id: 'ev-2',
-        title: 'Genç Takım Teknik Antrenmanı',
-        start: '2026-12-07T14:00:00',
-        end: '2026-12-07T16:00:00',
-        backgroundColor: TEAM_THEMES['genc-takim'].bg,
-        borderColor: TEAM_THEMES['genc-takim'].border,
-        textColor: TEAM_THEMES['genc-takim'].text,
-        extendedProps: { team: 'genc-takim', court: 'kort-1', category: 'training' }
-      }
-    ];
-
-    const defaultNotifications = [
-      {
-        id: 'n-1',
-        target: 'Tüm Kadro',
-        priority: 'Normal',
-        message: 'Kartal Tesisleri günlük saha ve antrenman programı yayında.',
-        createdAt: 'Bugün • 09:00',
-        read: false
-      }
-    ];
 
     function validatePasswordComplexity(pass) {
       const val = String(pass || '');
@@ -1348,21 +1309,20 @@
       };
     }
 
-    function readJson(key, fallback) {
+    function readSession(key, fallback) {
       try {
-        const raw = localStorage.getItem(key);
+        const raw = sessionStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
       } catch {
         return fallback;
       }
     }
 
-    function writeJson(key, value) {
+    function writeSession(key, value) {
       try {
-        localStorage.setItem(key, JSON.stringify(value));
-      } catch (e) {
-        console.error('localStorage yazma hatası:', e);
-      }
+        if (value === null) sessionStorage.removeItem(key);
+        else sessionStorage.setItem(key, JSON.stringify(value));
+      } catch {}
     }
 
     function applyTheme(mode) {
@@ -1370,7 +1330,7 @@
       document.body.classList.toggle('dark-mode', isDark);
       const btn = document.getElementById('themeToggleBtn');
       if (btn) btn.textContent = isDark ? 'Açık Mod' : 'Karanlık Mod';
-      try { localStorage.setItem(KEYS.theme, isDark ? 'dark' : 'light'); } catch {}
+      try { sessionStorage.setItem(SESSION_KEYS.theme, isDark ? 'dark' : 'light'); } catch {}
     }
 
     function triggerBrowserPush(title, body) {
@@ -1380,16 +1340,11 @@
       }
     }
 
-    let usersList = readJson(KEYS.users, defaultUsers).map(u => ({
-      ...u,
-      userRole: normalizeRole(u.userRole),
-      allowedTeam: normalizeTeamId(u.allowedTeam)
-    }));
-    let eventsList = readJson(KEYS.events, sb ? [] : defaultEvents).map(applyTeamThemeToEvent);
-    let notificationsList = readJson(KEYS.notifications, defaultNotifications);
-    let notificationReadsList = readJson(KEYS.notificationReads, []);
-    let auditLogsList = readJson(KEYS.auditLogs, []);
-    let currentUser = readJson(KEYS.session, null);
+    let usersList = [];
+    let eventsList = [];
+    let notificationsList = [];
+    let notificationReadsList = [];
+    let currentUser = readSession(SESSION_KEYS.session, null);
     if (currentUser) {
       currentUser = {
         ...currentUser,
@@ -1424,7 +1379,6 @@
       }
     }
 
-    function isAdminRole() { return getRole() === 'ADMIN'; }
     function isAthleteRole() { return getRole() === 'ATHLETE'; }
     function canManageSchedule() { return ['ADMIN', 'A_TEAM_STAFF', 'YOUTH_STAFF'].includes(getRole()); }
     function canPostNotifications() { return ['ADMIN', 'A_TEAM_STAFF', 'YOUTH_STAFF'].includes(getRole()); }
@@ -1480,7 +1434,7 @@
       const { error } = await promise;
       if (error) {
         console.error(label, error);
-        setSyncBadge('Kayıt hatası', false);
+        setSyncBadge('Veritabanı hatası', false);
         showLiveToast('Kaydedilemedi', error.message || 'Veritabanı işlemi başarısız.', true);
         return false;
       }
@@ -1489,7 +1443,7 @@
     }
 
     async function testSupabaseConnection() {
-      if (!sb) { setSyncBadge('Yerel Mod', false); return false; }
+      if (!sb) { setSyncBadge('Bağlantı Yok', false); return false; }
       const { error } = await sb.from('portal_users').select('id').limit(1);
       if (error) { setSyncBadge('Bağlantı Hatası', false); return false; }
       setSyncBadge('Supabase Bağlı', true);
@@ -1513,7 +1467,6 @@
           team: normalizeTeamId(r.team),
           readAt: r.read_at
         }));
-        writeJson(KEYS.notificationReads, notificationReadsList);
       }
     }
 
@@ -1534,7 +1487,6 @@
           createdAt: n.created_label,
           read: prevReadMap.get(String(n.id)) || false
         }));
-        writeJson(KEYS.notifications, notificationsList);
         renderNotificationsUI();
       }
     }
@@ -1572,9 +1524,9 @@
     }
 
     async function syncFromSupabase() {
-      if (!sb) return;
+      if (!sb) return false;
       const ok = await testSupabaseConnection();
-      if (!ok) return;
+      if (!ok) return false;
 
       const [evRes, usrRes] = await Promise.all([
         sb.from('calendar_events').select('*').order('start_time', { ascending: true }),
@@ -1592,10 +1544,9 @@
           textColor: row.text_color || '#FFFFFF',
           extendedProps: row.extended_props || { court: 'ana-saha', team: 'a-takimi' }
         }));
-        writeJson(KEYS.events, eventsList);
       }
 
-      if (!usrRes.error && Array.isArray(usrRes.data) && usrRes.data.length > 0) {
+      if (!usrRes.error && Array.isArray(usrRes.data)) {
         usersList = usrRes.data.map(u => ({
           id: u.id,
           username: u.username,
@@ -1604,8 +1555,8 @@
           userRole: normalizeRole(u.role),
           allowedTeam: normalizeTeamId(u.allowed_team)
         }));
-        writeJson(KEYS.users, usersList);
       }
+      return true;
     }
 
     async function insertAuditLogSupabase(logItem) {
@@ -1640,9 +1591,6 @@
         detail
       };
 
-      auditLogsList.unshift(logItem);
-      if (auditLogsList.length > 200) auditLogsList = auditLogsList.slice(0, 200);
-      writeJson(KEYS.auditLogs, auditLogsList);
       insertAuditLogSupabase(logItem);
     }
 
@@ -1792,12 +1740,19 @@
     }
 
     async function attemptLogin(username, password) {
-      await syncFromSupabase();
+      const errEl = document.getElementById('loginError');
+      const connected = await syncFromSupabase();
+      if (!connected) {
+        errEl.textContent = 'Veritabanı bağlantısı kurulamadı. Lütfen internet bağlantınızı kontrol edin.';
+        errEl.classList.remove('hidden');
+        return false;
+      }
+
       const cleanUser = (username || '').trim().toLowerCase();
       const cleanPass = String(password || '').trim();
       const found = usersList.find(u => String(u.username).toLowerCase() === cleanUser && String(u.pass) === cleanPass);
-      const errEl = document.getElementById('loginError');
       if (!found) {
+        errEl.textContent = 'Kullanıcı adı veya şifre hatalı.';
         errEl.classList.remove('hidden');
         logAuditAction('AUTH', 'Başarısız Giriş', `"${cleanUser || 'boş'}" kullanıcı adıyla hatalı giriş denemesi.`);
         return false;
@@ -1808,7 +1763,7 @@
         userRole: normalizeRole(found.userRole),
         allowedTeam: normalizeTeamId(found.allowedTeam)
       };
-      writeJson(KEYS.session, currentUser);
+      writeSession(SESSION_KEYS.session, currentUser);
       activeDate = new Date();
       viewMode = 'daily';
       selectedTeam = getRole() === 'ATHLETE' ? currentUser.allowedTeam : 'all';
@@ -2641,12 +2596,8 @@
         readAt
       };
 
-      notificationReadsList.unshift(readItem);
-      writeJson(KEYS.notificationReads, notificationReadsList);
-      renderNotificationsUI();
-
       if (sb) {
-        await sbRun(
+        const ok = await sbRun(
           sb.from('portal_notification_reads').upsert({
             id: readItem.id,
             notification_id: readItem.notificationId,
@@ -2657,7 +2608,11 @@
           }, { onConflict: 'id' }),
           'Duyuru okundu onayı'
         );
+        if (!ok) return;
       }
+
+      notificationReadsList.unshift(readItem);
+      renderNotificationsUI();
     }
 
     function renderNotificationsUI() {
@@ -2775,7 +2730,7 @@
       return `${dateStr} ${sTime}${eTime ? '-' + eTime : ''} • ${courtName}`;
     }
 
-    function addNotificationItem(target, priority, message, showToast = true, persistToSupabase = true) {
+    async function addNotificationItem(target, priority, message, showToast = true, persistToSupabase = true) {
       const nowStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
       const newItem = {
         id: 'n-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
@@ -2785,10 +2740,12 @@
         createdAt: `Bugün • ${nowStr}`,
         read: false
       };
+      if (persistToSupabase) {
+        const ok = await insertNotificationSupabase(newItem);
+        if (!ok) return;
+      }
       notificationsList.unshift(newItem);
-      writeJson(KEYS.notifications, notificationsList);
       renderNotificationsUI();
-      if (persistToSupabase) insertNotificationSupabase(newItem);
       if (showToast && isNotificationVisibleForCurrentUser(newItem)) {
         showLiveToast(`${target} • ${priority}`, message, priority === 'Kritik');
       }
@@ -2805,11 +2762,11 @@
         logAuditAction('AUTH', 'Çıkış Yapıldı', `${currentUser.username} hesabından çıkış yapıldı.`);
       }
       currentUser = null;
-      localStorage.removeItem(KEYS.session);
+      writeSession(SESSION_KEYS.session, null);
       applySessionUI();
     }
 
-    applyTheme(localStorage.getItem(KEYS.theme) || 'light');
+    applyTheme(sessionStorage.getItem(SESSION_KEYS.theme) || 'light');
     document.getElementById('themeToggleBtn')?.addEventListener('click', () => applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark'));
     document.getElementById('mobileThemeBtn')?.addEventListener('click', () => applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark'));
 
@@ -2844,14 +2801,13 @@
       const idx = usersList.findIndex(u => String(u.id) === String(currentUser.id));
       const updatedUser = { ...(idx >= 0 ? usersList[idx] : currentUser), pass: newPass };
       const saved = await upsertUserSupabase(updatedUser);
-      if (!saved && sb) return;
+      if (!saved) return;
       if (idx >= 0) usersList[idx] = updatedUser;
       currentUser = { ...updatedUser };
 
-      writeJson(KEYS.users, usersList);
-      writeJson(KEYS.session, currentUser);
+      writeSession(SESSION_KEYS.session, currentUser);
       logAuditAction('USER', 'Şifre Değiştirildi', `${currentUser.name || currentUser.username} kendi şifresini güncelledi.`);
-      alert('Şifreniz başarıyla güncellendi.');
+      alert('Şifreniz Supabase veritabanında güncellendi.');
       closeChangePassModal();
     });
 
@@ -3120,19 +3076,17 @@
         const existing = idx >= 0 ? { ...eventsList[idx] } : null;
         const updatedEv = applyTeamThemeToEvent({ ...(existing || {}), id: String(editingEventId), title, start, end, extendedProps: { ...(existing?.extendedProps || {}), court, team } });
         const saved = await upsertEventSupabase(updatedEv);
-        if (!saved && sb) return;
+        if (!saved) return;
         if (idx >= 0) eventsList[idx] = updatedEv; else eventsList.push(updatedEv);
-        writeJson(KEYS.events, eventsList);
         logAuditAction('EVENT', 'Etkinlik Güncellendi', `"${title}" (${targetGroup} • ${formatEventSummary(updatedEv)})`);
-        addNotificationItem(targetGroup, 'Kritik', `Program güncellendi: "${title}" (${formatEventSummary(updatedEv)})`, true, true);
+        await addNotificationItem(targetGroup, 'Kritik', `Program güncellendi: "${title}" (${formatEventSummary(updatedEv)})`, true, true);
       } else {
         const newEv = applyTeamThemeToEvent({ id: 'ev-' + Date.now(), title, start, end, extendedProps: { court, team } });
         const saved = await upsertEventSupabase(newEv);
-        if (!saved && sb) return;
+        if (!saved) return;
         eventsList.push(newEv);
-        writeJson(KEYS.events, eventsList);
         logAuditAction('EVENT', 'Etkinlik Eklendi', `"${title}" (${targetGroup} • ${formatEventSummary(newEv)})`);
-        addNotificationItem(targetGroup, 'Normal', `Yeni plan eklendi: "${title}" (${formatEventSummary(newEv)})`, true, true);
+        await addNotificationItem(targetGroup, 'Normal', `Yeni plan eklendi: "${title}" (${formatEventSummary(newEv)})`, true, true);
       }
       renderDashboard();
       renderSchedule();
@@ -3144,13 +3098,12 @@
       const targetId = String(editingEventId);
       const removedEv = eventsList.find(item => String(item.id) === targetId);
       const deleted = await deleteEventSupabase(targetId);
-      if (!deleted && sb) return;
+      if (!deleted) return;
       eventsList = eventsList.filter(item => String(item.id) !== targetId);
-      writeJson(KEYS.events, eventsList);
       if (removedEv) {
         const targetGroup = TEAM_LABELS[normalizeTeamId(removedEv.extendedProps?.team)] || 'A Takımı';
         logAuditAction('EVENT', 'Etkinlik Silindi', `"${removedEv.title}" (${targetGroup})`);
-        addNotificationItem(targetGroup, 'Kritik', `Etkinlik silindi: "${removedEv.title}"`, true, true);
+        await addNotificationItem(targetGroup, 'Kritik', `Etkinlik silindi: "${removedEv.title}"`, true, true);
       }
       renderDashboard();
       renderSchedule();
@@ -3161,7 +3114,6 @@
     document.getElementById('notifyBtn').addEventListener('click', () => {
       if (!isAthleteRole()) {
         notificationsList = notificationsList.map(n => ({ ...n, read: true }));
-        writeJson(KEYS.notifications, notificationsList);
       }
       renderNotificationsUI();
       notificationModal?.classList.remove('hidden');
@@ -3173,14 +3125,14 @@
       notificationModal?.classList.remove('flex');
     });
 
-    document.getElementById('notificationForm')?.addEventListener('submit', (e) => {
+    document.getElementById('notificationForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!canPostNotifications()) return;
       const target = document.getElementById('notifTargetSelect')?.value || 'Tüm Kadro';
       const priority = document.getElementById('notifPrioritySelect')?.value || 'Normal';
       const message = (document.getElementById('notifMessageInput')?.value || '').trim();
       if (!message) return;
-      addNotificationItem(target, priority, message, true, true);
+      await addNotificationItem(target, priority, message, true, true);
       document.getElementById('notifMessageInput').value = '';
     });
 
@@ -3193,11 +3145,10 @@
 
     document.getElementById('clearNotificationsBtn')?.addEventListener('click', async () => {
       if (!canPostNotifications()) return;
-      await clearNotificationsSupabase();
+      const ok = await clearNotificationsSupabase();
+      if (!ok) return;
       notificationsList = [];
       notificationReadsList = [];
-      writeJson(KEYS.notifications, notificationsList);
-      writeJson(KEYS.notificationReads, notificationReadsList);
       renderNotificationsUI();
     });
 
@@ -3220,11 +3171,10 @@
       const delBtn = e.target.closest('button[data-notif-delete]');
       if (!delBtn || !canPostNotifications()) return;
       const targetId = String(delBtn.dataset.notifDelete);
-      await deleteNotificationSupabase(targetId);
+      const ok = await deleteNotificationSupabase(targetId);
+      if (!ok) return;
       notificationsList = notificationsList.filter(n => String(n.id) !== targetId);
       notificationReadsList = notificationReadsList.filter(r => String(r.notificationId) !== targetId);
-      writeJson(KEYS.notifications, notificationsList);
-      writeJson(KEYS.notificationReads, notificationReadsList);
       renderNotificationsUI();
     });
 
@@ -3258,7 +3208,7 @@
             userRole: normalizeRole(fresh.userRole),
             allowedTeam: normalizeTeamId(fresh.allowedTeam)
           };
-          writeJson(KEYS.session, currentUser);
+          writeSession(SESSION_KEYS.session, currentUser);
         }
       }
 
@@ -3292,7 +3242,6 @@
               read: false
             };
             notificationsList.unshift(incoming);
-            writeJson(KEYS.notifications, notificationsList);
             renderNotificationsUI();
             if (isNotificationVisibleForCurrentUser(incoming)) {
               showLiveToast(`${row.target} • ${row.priority}`, row.message, row.priority === 'Kritik');
