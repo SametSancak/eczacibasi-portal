@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ea580c" />
+  <title>Eczacıbaşı SK — Admin Yönetim Paneli</title>
+  <link rel="icon" type="image/png" href="./esk-logo.png" />
+  <link rel="stylesheet" href="./dist/output.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+
+    .portal-page-bg {
+      background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 42%, #f8fafc 100%) !important;
+      min-height: 100vh;
+      color: #0f172a;
+    }
+
+    .portal-topbar {
+      background: #ffffff;
+      border-bottom: 1px solid #fed7aa;
+      box-shadow: 0 10px 25px -12px rgba(234, 88, 12, 0.16);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .portal-topbar-inner {
+      width: 100%;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .portal-brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #9a3412 0%, #ea580c 60%, #f97316 100%);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(234, 88, 12, 0.25);
+      flex-shrink: 0;
+    }
+
+    .portal-brand-badge img {
+      width: 38px !important;
+      height: 38px !important;
+      object-fit: contain;
+      border-radius: 9999px;
+      background: #ffffff;
+    }
+
+    .portal-main-shell {
+      width: 100%;
+      padding: 14px 14px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .portal-card {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #fed7aa;
+      border-radius: 16px;
+      box-shadow: 0 14px 30px -15px rgba(15, 23, 42, 0.12);
+    }
+
+    .portal-select {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .portal-select:focus { background: #ffffff; border-color: #ea580c; }
+
+    .portal-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .portal-btn:hover { opacity: 0.94; transform: translateY(-1px); }
+    .portal-btn-orange { background: linear-gradient(135deg, #ea580c 0%, #f97316 100%); box-shadow: 0 6px 14px rgba(234, 88, 12, 0.24); }
+    .portal-btn-sky { background: #0284c7; }
+    .portal-btn-rose { background: #e11d48; }
+    .portal-btn-dark { background: #0f172a; }
+
+    .admin-three-col {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1.25fr) minmax(0, 1.15fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .admin-compact-form { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+    .admin-panel-scroll { max-height: calc(100vh - 220px); overflow-y: auto; overflow-x: auto; }
+    .admin-compact-table th, .admin-compact-table td { padding: 8px 10px !important; font-size: 12px; }
+
+    .admin-filter-bar {
+      padding: 10px 12px;
+      border-bottom: 1px solid #ffedd5;
+      background: #fffaf5;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .admin-filter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+
+    .admin-search-input {
+      flex: 1;
+      min-width: 120px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .admin-search-input:focus { border-color: #ea580c; }
+    .pass-cell-wrap { display: inline-flex; align-items: center; gap: 8px; }
+
+    .pass-toggle-mini-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pass-toggle-mini-btn:hover { border-color: #ea580c; color: #c2410c; background: #fff7ed; }
+    .notif-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+
+    #editUserModal {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9998 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      background: rgba(15, 23, 42, 0.58) !important;
+      backdrop-filter: blur(3px);
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 20px !important;
+    }
+
+    #editUserModal.hidden { display: none !important; }
+
+    .event-modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 24px;
+      border-top: 5px solid #ea580c;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.4);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .event-modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #fed7aa;
+    }
+
+    .event-field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .event-field-control {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .event-field-control:focus { background: #ffffff; border-color: #ea580c; }
+    .password-rule-hint { font-size: 10px; color: #64748b; margin-top: 4px; line-height: 1.4; }
+    .event-modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding-top: 12px; border-top: 1px solid #f1f5f9; }
+
+    /* Dark Mode */
+    body.dark-mode.portal-page-bg { background: linear-gradient(180deg, #0b1120 0%, #0f172a 55%, #111827 100%) !important; color: #e2e8f0; }
+    body.dark-mode .portal-topbar, body.dark-mode .portal-card, body.dark-mode .event-modal-card { background: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+    body.dark-mode .admin-filter-bar { background: #0f172a !important; border-color: #334155 !important; }
+    body.dark-mode h1, body.dark-mode h3, body.dark-mode h4, body.dark-mode td, body.dark-mode th { color: #f8fafc !important; }
+    body.dark-mode .portal-select, body.dark-mode .admin-search-input, body.dark-mode .event-field-control { background: #0f172a !important; border-color: #475569 !important; color: #f8fafc !important; }
+
+    @media (max-width: 1280px) {
+      .admin-three-col { grid-template-columns: 260px minmax(0, 1fr); }
+      .admin-three-col > .admin-log-col { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 820px) {
+      .admin-three-col { grid-template-columns: 1fr; }
+      .admin-panel-scroll { max-height: none; }
+    }
+  </style>
+</head>
+<body class="portal-page-bg antialiased">
+
+  <header class="portal-topbar">
+    <div class="portal-topbar-inner">
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="./index.html" class="flex items-center gap-3 text-left" style="text-decoration:none;">
+          <div class="portal-brand-badge"><img src="./esk-logo.png" alt="Eczacıbaşı SK Logo" /></div>
+          <div>
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#ea580c;">Eczacıbaşı SK • 1966</div>
+            <h1 style="font-size:17px;font-weight:800;color:#0f172a;line-height:1.2;">Admin Yönetim Paneli</h1>
+          </div>
+        </a>
+        <span id="syncStatusBadge" style="padding:3px 10px;border-radius:999px;background:#fff7ed;border:1px solid #fdba74;font-size:11px;font-weight:700;color:#c2410c;">Senkronize ediliyor</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;font-size:12px;">
+          <span id="activeUserLabel" style="font-weight:700;color:#0f172a;">Yönetici</span>
+          <span style="padding:2px 7px;border-radius:8px;background:#ea580c;color:#ffffff;font-weight:700;font-size:10px;">ADMIN</span>
+        </div>
+        <a href="./index.html" class="portal-btn portal-btn-orange">Takvime Dön</a>
+        <button type="button" id="themeToggleBtn" class="portal-btn" style="background:#334155;color:#ffffff;">Karanlık Mod</button>
+        <button type="button" id="logoutBtn" class="portal-btn" style="background:#ffffff;color:#334155;border:1px solid #cbd5e1;">Çıkış</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-main-shell">
+    <div class="portal-card p-3" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <div>
+        <h3 style="font-size:16px;font-weight:800;color:#0f172a;">Kullanıcı, Rol &amp; İşlem Yönetimi</h3>
+        <p style="font-size:11px;color:#64748b;margin-top:2px;">Yeni kullanıcı ekleyin, mevcut yetkileri düzenleyin ve sistem hareketlerini tek ekrandan izleyin.</p>
+      </div>
+      <div id="adminUserCountLabel" style="font-size:12px;font-weight:800;color:#c2410c;background:#fff7ed;border:1px solid #fed7aa;padding:4px 10px;border-radius:999px;">0 kullanıcı</div>
+    </div>
+
+    <div class="admin-three-col">
+      <div class="portal-card overflow-hidden">
+        <div style="padding:10px 14px;border-bottom:1px solid #fed7aa;background:#fff7ed;">
+          <h4 style="font-size:13px;font-weight:800;color:#0f172a;">Yeni Kullanıcı Ekle</h4>
+        </div>
+        <form id="addUserForm" class="admin-compact-form">
+          <input id="newUserName" type="text" required placeholder="Ad Soyad" class="portal-select" style="background:#ffffff;padding:9px 10px;width:100%;" />
+          <input id="newUserUsername" type="text" required placeholder="Kullanıcı Adı (ör. ahmet)" class="portal-select" style="background:#ffffff;padding:9px 10px;width:100%;" />
+          <div>
+            <input id="newUserPass" type="password" required placeholder="Güçlü Şifre" class="portal-select" style="background:#ffffff;padding:9px 10px;width:100%;" />
+            <div class="password-rule-hint">En az 8 karakter, büyük/küçük harf, rakam ve özel karakter</div>
+          </div>
+          <select id="newUserRole" class="portal-select" style="background:#ffffff;padding:9px 10px;width:100%;">
+            <option value="ADMIN">ADMIN</option>
+            <option value="A_TEAM_STAFF">A Takımı Teknik Ekibi</option>
+            <option value="YOUTH_STAFF">Altyapı Teknik Ekibi</option>
+            <option value="FACILITY_STAFF">Tesis Personeli</option>
+            <option value="ATHLETE">Sporcu</option>
+          </select>
+          <div id="newUserTeamWrap" style="display:none;">
+            <label for="newUserTeam" class="event-field-label" style="margin-bottom:4px;">Sporcu Takımı</label>
+            <select id="newUserTeam" class="portal-select" style="background:#ffffff;padding:9px 10px;width:100%;">
+              <option value="a-takimi">A Takımı</option>
+              <option value="genc-takim">Genç Takım</option>
+              <option value="yildiz-takim">Yıldız Takım</option>
+              <option value="kucuk-takim">Küçük Takım</option>
+              <option value="midi-takim">Midi Takım</option>
+              <option value="minik-takim">Minik Takım</option>
+              <option value="spor-okulu">Spor Okulu</option>
+            </select>
+          </div>
+          <button type="submit" class="portal-btn portal-btn-orange justify-center" style="width:100%;padding:10px;">Kullanıcı Ekle</button>
+        </form>
+      </div>
+
+      <div class="portal-card overflow-hidden">
+        <div class="admin-filter-bar">
+          <div class="admin-filter-controls">
+            <input id="userSearchInput" type="search" placeholder="Kullanıcı ara..." class="admin-search-input" />
+            <select id="userRoleFilterSelect" class="portal-select" style="background:#ffffff;padding:6px 8px;">
+              <option value="all">Tüm Roller</option>
+              <option value="ADMIN">ADMIN</option>
+              <option value="A_TEAM_STAFF">A Takımı</option>
+              <option value="YOUTH_STAFF">Altyapı</option>
+              <option value="FACILITY_STAFF">Tesis</option>
+              <option value="ATHLETE">Sporcu</option>
+            </select>
+            <button type="button" id="resetUserFilterBtn" class="portal-btn" style="background:#ffffff;color:#334155;border:1px solid #cbd5e1;padding:6px 9px;">Temizle</button>
+          </div>
+        </div>
+        <div class="admin-panel-scroll">
+          <table class="w-full text-left admin-compact-table">
+            <thead style="border-bottom:1px solid #fed7aa;background:#fff7ed;color:#334155;font-size:10px;text-transform:uppercase;position:sticky;top:0;z-index:2;">
+              <tr>
+                <th>Ad Soyad</th>
+                <th>Kullanıcı</th>
+                <th>Şifre</th>
+                <th>Yetki / Rol</th>
+                <th class="text-right">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="portal-card overflow-hidden admin-log-col">
+        <div class="admin-filter-bar">
+          <div class="admin-filter-controls">
+            <input id="auditSearchInput" type="search" placeholder="Log ara..." class="admin-search-input" />
+            <select id="auditCategoryFilter" class="portal-select" style="background:#ffffff;padding:6px 8px;">
+              <option value="all">Tümü</option>
+              <option value="EVENT">Etkinlik</option>
+              <option value="USER">Kullanıcı</option>
+              <option value="AUTH">Oturum</option>
+            </select>
+            <button type="button" id="clearAuditLogsBtn" class="portal-btn portal-btn-rose" style="padding:6px 9px;">Temizle</button>
+          </div>
+        </div>
+        <div class="admin-panel-scroll">
+          <table class="w-full text-left admin-compact-table">
+            <thead style="border-bottom:1px solid #fed7aa;background:#fff7ed;color:#334155;font-size:10px;text-transform:uppercase;position:sticky;top:0;z-index:2;">
+              <tr>
+                <th>Tarih</th>
+                <th>Yapan</th>
+                <th>Tip</th>
+                <th>İşlem</th>
+                <th>Detay</th>
+              </tr>
+            </thead>
+            <tbody id="auditLogsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="editUserModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="editUserModalHeading">
+    <div class="event-modal-card">
+      <div class="event-modal-head">
+        <div>
+          <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#ffedd5;color:#c2410c;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">Yetki &amp; Hesap Yönetimi</span>
+          <h4 id="editUserModalHeading" style="font-size:18px;font-weight:800;color:#0f172a;margin-top:6px;">Kullanıcı &amp; Yetki Düzenle</h4>
+        </div>
+        <button type="button" id="closeEditUserTopBtn" aria-label="Kapat" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">✕</button>
+      </div>
+      <form id="editUserForm" style="display:flex;flex-direction:column;gap:12px;">
+        <input id="editUserId" type="hidden" />
+        <div>
+          <label for="editUserName" class="event-field-label">Ad Soyad</label>
+          <input id="editUserName" type="text" required class="event-field-control" />
+        </div>
+        <div>
+          <label for="editUserUsername" class="event-field-label">Kullanıcı Adı</label>
+          <input id="editUserUsername" type="text" required class="event-field-control" />
+        </div>
+        <div>
+          <label for="editUserPass" class="event-field-label">Yeni Şifre (İsteğe Bağlı)</label>
+          <input id="editUserPass" type="password" autocomplete="new-password" placeholder="Değiştirmek istemiyorsanız boş bırakın" class="event-field-control" />
+          <div class="password-rule-hint">Değiştirilecekse en az 8 karakter, büyük/küçük harf, rakam ve özel karakter (!@#$%^&amp;*)</div>
+        </div>
+        <div>
+          <label for="editUserRole" class="event-field-label">Yetki / Rol</label>
+          <select id="editUserRole" class="event-field-control">
+            <option value="ADMIN">ADMIN</option>
+            <option value="A_TEAM_STAFF">A Takımı Teknik Ekibi</option>
+            <option value="YOUTH_STAFF">Altyapı Teknik Ekibi</option>
+            <option value="FACILITY_STAFF">Tesis Personeli</option>
+            <option value="ATHLETE">Sporcu</option>
+          </select>
+        </div>
+        <div id="editUserTeamWrap" style="display:none;">
+          <label for="editUserTeam" class="event-field-label">Sporcu Takımı</label>
+          <select id="editUserTeam" class="event-field-control">
+            <option value="a-takimi">A Takımı</option>
+            <option value="genc-takim">Genç Takım</option>
+            <option value="yildiz-takim">Yıldız Takım</option>
+            <option value="kucuk-takim">Küçük Takım</option>
+            <option value="midi-takim">Midi Takım</option>
+            <option value="minik-takim">Minik Takım</option>
+            <option value="spor-okulu">Spor Okulu</option>
+          </select>
+        </div>
+        <div class="event-modal-footer">
+          <button type="button" id="closeEditUserModalBtn" style="border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;color:#334155;font-size:13px;font-weight:700;padding:10px 16px;cursor:pointer;">İptal</button>
+          <button type="submit" style="border:none;border-radius:12px;background:linear-gradient(135deg,#ea580c 0%,#f97316 100%);color:#ffffff;font-size:13px;font-weight:700;padding:10px 18px;cursor:pointer;">Değişiklikleri Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="liveToastContainer" style="position:fixed;right:20px;bottom:20px;z-index:9998;display:flex;flex-direction:column;gap:10px;max-width:360px;pointer-events:none;"></div>
+
+  <script>
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    const SUPABASE_URL = 'https://dcspybhbrxqsqhrmvzsg.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjc3B5Ymhicnhxc3Focm12enNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzY1NTAsImV4cCI6MjExMTcxMjU1MH0.K7YhDKAe0dCRkqI4U_klmdOtL9MXNzkvWkSs13PncCE';
+
+    const sb = (window.supabase && SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const KEYS = {
+      users: 'ecz_portal_users_v3',
+      session: 'ecz_portal_session_v3',
+      auditLogs: 'ecz_portal_audit_logs_v1',
+      theme: 'ecz_portal_theme_v1'
+    };
+
+    const ROLE_LABELS = {
+      ADMIN: 'ADMIN',
+      A_TEAM_STAFF: 'A Takımı Teknik Ekibi',
+      YOUTH_STAFF: 'Altyapı Teknik Ekibi',
+      FACILITY_STAFF: 'Tesis Personeli',
+      ATHLETE: 'Sporcu'
+    };
+
+    const VALID_ROLES = Object.keys(ROLE_LABELS);
+
+    const TEAM_LABELS = {
+      'a-takimi': 'A Takımı',
+      'genc-takim': 'Genç Takım',
+      'yildiz-takim': 'Yıldız Takım',
+      'kucuk-takim': 'Küçük Takım',
+      'midi-takim': 'Midi Takım',
+      'minik-takim': 'Minik Takım',
+      'spor-okulu': 'Spor Okulu'
+    };
+
+    function normalizeRole(roleVal) {
+      const r = String(roleVal || '').trim().toUpperCase();
+      return VALID_ROLES.includes(r) ? r : 'FACILITY_STAFF';
+    }
+
+    function normalizeTeamId(teamVal) {
+      const raw = String(teamVal || '').trim().toLowerCase();
+      if (raw === 'altyapi' || raw === 'genç takım' || raw === 'genc-takim' || raw === 'genc takim') return 'genc-takim';
+      if (raw === 'yıldız takım' || raw === 'yildiz-takim' || raw === 'yildiz takim') return 'yildiz-takim';
+      if (raw === 'küçük takım' || raw === 'kucuk-takim' || raw === 'kucuk takim') return 'kucuk-takim';
+      if (raw === 'midi takım' || raw === 'midi-takim' || raw === 'midi takim') return 'midi-takim';
+      if (raw === 'minik takım' || raw === 'minik-takim' || raw === 'minik takim') return 'minik-takim';
+      if (raw === 'spor okulu' || raw === 'spor-okulu') return 'spor-okulu';
+      return TEAM_LABELS[raw] ? raw : 'a-takimi';
+    }
+
+    function validatePasswordComplexity(pass) {
+      const val = String(pass || '');
+      if (val.length < 8) return 'Şifre en az 8 karakter olmalıdır.';
+      if (!/[A-ZÇĞİÖŞÜ]/.test(val)) return 'Şifre en az 1 büyük harf içermelidir.';
+      if (!/[a-zçğıöşü]/.test(val)) return 'Şifre en az 1 küçük harf içermelidir.';
+      if (!/[0-9]/.test(val)) return 'Şifre en az 1 rakam içermelidir.';
+      if (!/[^A-Za-z0-9çğıöşüÇĞİÖŞÜ]/.test(val)) return 'Şifre en az 1 özel karakter içermelidir.';
+      return '';
+    }
+
+    function readJson(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+    }
+
+    function writeJson(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { console.error(e); }
+    }
+
+    function applyTheme(mode) {
+      const isDark = mode === 'dark';
+      document.body.classList.toggle('dark-mode', isDark);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = isDark ? 'Açık Mod' : 'Karanlık Mod';
+      try { localStorage.setItem(KEYS.theme, isDark ? 'dark' : 'light'); } catch {}
+    }
+
+    function showLiveToast(title, bodyText, isCritical = false) {
+      const container = document.getElementById('liveToastContainer');
+      if (!container) return;
+      const card = document.createElement('div');
+      card.style.cssText = `pointer-events:auto;background:#ffffff;border:1px solid ${isCritical ? '#fda4af' : '#fdba74'};border-left:5px solid ${isCritical ? '#e11d48' : '#ea580c'};border-radius:14px;padding:12px 14px;box-shadow:0 14px 30px -10px rgba(15,23,42,0.25);color:#0f172a;font-size:12px;`;
+      card.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;"><span style="font-weight:800;color:${isCritical ? '#be123c' : '#c2410c'};">${escapeHtml(title)}</span><button type="button" aria-label="Kapat" style="border:none;background:transparent;color:#94a3b8;font-weight:700;cursor:pointer;">✕</button></div><div style="color:#334155;line-height:1.45;font-weight:500;">${escapeHtml(bodyText)}</div>`;
+      card.querySelector('button')?.addEventListener('click', () => card.remove());
+      container.appendChild(card);
+      setTimeout(() => card.remove(), 5500);
+    }
+
+    let currentUser = readJson(KEYS.session, null);
+    if (!currentUser || normalizeRole(currentUser.userRole) !== 'ADMIN') {
+      window.location.replace('./index.html');
+    }
+
+    let usersList = readJson(KEYS.users, []).map(u => ({
+      ...u,
+      userRole: normalizeRole(u.userRole),
+      allowedTeam: normalizeTeamId(u.allowedTeam)
+    }));
+    let auditLogsList = readJson(KEYS.auditLogs, []);
+    let userSearchQuery = '';
+    let selectedUserRoleFilter = 'all';
+    let auditSearchQuery = '';
+    let auditCategoryFilter = 'all';
+    const visiblePasswordUserIds = new Set();
+
+    function setSyncBadge(text, ok = true) {
+      const el = document.getElementById('syncStatusBadge');
+      if (!el) return;
+      el.textContent = text;
+      el.style.background = ok ? '#fff7ed' : '#fef3c7';
+      el.style.color = ok ? '#c2410c' : '#92400e';
+    }
+
+    async function sbRun(promise, label = 'Kayıt') {
+      const { error } = await promise;
+      if (error) {
+        console.error(label, error);
+        setSyncBadge('Kayıt hatası', false);
+        showLiveToast('Kaydedilemedi', error.message || 'Veritabanı işlemi başarısız.', true);
+        return false;
+      }
+      setSyncBadge('Supabase Bağlı', true);
+      return true;
+    }
+
+    async function syncAdminData() {
+      if (!sb) { setSyncBadge('Yerel Mod', false); return; }
+      const [usrRes, logRes] = await Promise.all([
+        sb.from('portal_users').select('*'),
+        sb.from('portal_audit_logs').select('*').order('created_at', { ascending: false }).limit(200)
+      ]);
+
+      if (!usrRes.error && Array.isArray(usrRes.data) && usrRes.data.length > 0) {
+        usersList = usrRes.data.map(u => ({
+          id: u.id,
+          username: u.username,
+          pass: u.password,
+          name: u.full_name,
+          userRole: normalizeRole(u.role),
+          allowedTeam: normalizeTeamId(u.allowed_team)
+        }));
+        writeJson(KEYS.users, usersList);
+      }
+
+      if (!logRes.error && Array.isArray(logRes.data)) {
+        auditLogsList = logRes.data.map(row => ({
+          id: row.id,
+          timestamp: row.timestamp_label,
+          actor: row.actor,
+          category: row.category,
+          action: row.action,
+          detail: row.detail
+        }));
+        writeJson(KEYS.auditLogs, auditLogsList);
+      }
+      setSyncBadge('Supabase Bağlı', true);
+    }
+
+    async function upsertUserSupabase(userObj) {
+      if (!sb || !userObj) return false;
+      return sbRun(
+        sb.from('portal_users').upsert({
+          id: String(userObj.id),
+          username: userObj.username,
+          password: String(userObj.pass || ''),
+          full_name: userObj.name || userObj.username,
+          role: normalizeRole(userObj.userRole),
+          allowed_team: normalizeTeamId(userObj.allowedTeam || 'a-takimi')
+        }, { onConflict: 'id' }),
+        'Kullanıcı kaydetme'
+      );
+    }
+
+    async function deleteUserSupabase(userId) {
+      if (!sb || !userId) return false;
+      return sbRun(sb.from('portal_users').delete().eq('id', String(userId)), 'Kullanıcı silme');
+    }
+
+    function logAuditAction(category, action, detail) {
+      const actor = currentUser ? `${currentUser.name || currentUser.username} (ADMIN)` : 'ADMIN';
+      const now = new Date();
+      const timestamp = now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+        ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      const logItem = {
+        id: 'log-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        timestamp,
+        actor,
+        category,
+        action,
+        detail
+      };
+
+      auditLogsList.unshift(logItem);
+      if (auditLogsList.length > 200) auditLogsList = auditLogsList.slice(0, 200);
+      writeJson(KEYS.auditLogs, auditLogsList);
+      renderAuditLogsTable();
+      if (sb) {
+        sbRun(sb.from('portal_audit_logs').insert({
+          id: String(logItem.id),
+          timestamp_label: logItem.timestamp,
+          actor: logItem.actor,
+          category: logItem.category,
+          action: logItem.action,
+          detail: logItem.detail
+        }), 'Log kaydı');
+      }
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('adminUsersTableBody');
+      const countLabel = document.getElementById('adminUserCountLabel');
+      if (!tbody) return;
+
+      const q = String(userSearchQuery || '').trim().toLowerCase();
+      const filteredUsers = usersList.filter(u => {
+        const role = normalizeRole(u.userRole);
+        const roleOk = selectedUserRoleFilter === 'all' || role === selectedUserRoleFilter;
+        const searchOk = !q || String(u.name || '').toLowerCase().includes(q) || String(u.username || '').toLowerCase().includes(q);
+        return roleOk && searchOk;
+      });
+
+      if (countLabel) countLabel.textContent = `${filteredUsers.length} / ${usersList.length} kullanıcı`;
+
+      if (filteredUsers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center text-xs font-semibold text-slate-500">Arama veya rol filtresine uygun kullanıcı bulunamadı.</td></tr>`;
+        return;
+      }
+
+      const roleOptionsHtml = (selectedRole) => VALID_ROLES.map(rk =>
+        `<option value="${rk}" ${normalizeRole(selectedRole) === rk ? 'selected' : ''}>${ROLE_LABELS[rk]}</option>`
+      ).join('');
+
+      tbody.innerHTML = filteredUsers.map(u => {
+        const safeId = escapeHtml(u.id);
+        const isCurrentSessionUser = currentUser && String(currentUser.id) === String(u.id);
+        const isPassVisible = visiblePasswordUserIds.has(String(u.id));
+        const rawPass = String(u.pass || '');
+        const maskedPass = rawPass ? '•'.repeat(Math.min(Math.max(rawPass.length, 6), 12)) : '-';
+        const athleteTeamBadge = normalizeRole(u.userRole) === 'ATHLETE'
+          ? `<div style="font-size:10px;font-weight:700;color:#c2410c;margin-top:3px;">Takım: ${TEAM_LABELS[normalizeTeamId(u.allowedTeam)]}</div>`
+          : '';
+
+        return `
+          <tr data-user-id="${safeId}">
+            <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(u.name)}</td>
+            <td class="py-3 px-4 text-slate-700">${escapeHtml(u.username)}</td>
+            <td class="py-3 px-4">
+              <div class="pass-cell-wrap">
+                <span class="font-mono text-xs text-slate-700">${isPassVisible ? escapeHtml(rawPass) : maskedPass}</span>
+                <button type="button" data-user-action="toggle-pass" data-id="${safeId}" class="pass-toggle-mini-btn">${isPassVisible ? 'Gizle' : 'Göster'}</button>
+              </div>
+            </td>
+            <td class="py-3 px-4">
+              <select data-user-action="role" data-id="${safeId}" class="portal-select" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;">
+                ${roleOptionsHtml(u.userRole)}
+              </select>
+              ${athleteTeamBadge}
+            </td>
+            <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+              <button type="button" data-user-action="edit" data-id="${safeId}" class="portal-btn portal-btn-sky">Düzenle</button>
+              ${!isCurrentSessionUser ? `<button type="button" data-user-action="delete" data-id="${safeId}" class="portal-btn portal-btn-rose">Sil</button>` : `<span style="font-size:11px;color:#94a3b8;">Aktif</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAuditLogsTable() {
+      const tbody = document.getElementById('auditLogsTableBody');
+      if (!tbody) return;
+
+      const q = String(auditSearchQuery || '').trim().toLowerCase();
+      const filtered = auditLogsList.filter(item => {
+        const catOk = auditCategoryFilter === 'all' || item.category === auditCategoryFilter;
+        const text = `${item.actor} ${item.action} ${item.detail} ${item.timestamp}`.toLowerCase();
+        return catOk && (!q || text.includes(q));
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-5 px-4 text-center text-xs font-semibold text-slate-500">Kayıtlı işlem geçmişi bulunamadı.</td></tr>`;
+        return;
+      }
+
+      const catBadges = { EVENT: 'background:#ffedd5;color:#c2410c;', USER: 'background:#e0f2fe;color:#0369a1;', AUTH: 'background:#dcfce7;color:#15803d;' };
+      const catNames = { EVENT: 'Etkinlik', USER: 'Kullanıcı', AUTH: 'Oturum' };
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td class="py-2.5 px-4 font-mono text-slate-600 whitespace-nowrap">${escapeHtml(item.timestamp)}</td>
+          <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(item.actor)}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap"><span class="notif-pill" style="${catBadges[item.category] || 'background:#f1f5f9;color:#334155;'}">${escapeHtml(catNames[item.category] || item.category)}</span></td>
+          <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(item.action)}</td>
+          <td class="py-2.5 px-4 text-slate-700">${escapeHtml(item.detail)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleAthleteTeamFields() {
+      const addRole = normalizeRole(document.getElementById('newUserRole')?.value);
+      document.getElementById('newUserTeamWrap').style.display = addRole === 'ATHLETE' ? 'block' : 'none';
+      const editRole = normalizeRole(document.getElementById('editUserRole')?.value);
+      document.getElementById('editUserTeamWrap').style.display = editRole === 'ATHLETE' ? 'block' : 'none';
+    }
+
+    document.getElementById('newUserRole')?.addEventListener('change', toggleAthleteTeamFields);
+    document.getElementById('editUserRole')?.addEventListener('change', toggleAthleteTeamFields);
+
+    applyTheme(localStorage.getItem(KEYS.theme) || 'light');
+    document.getElementById('themeToggleBtn')?.addEventListener('click', () => applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark'));
+
+    document.getElementById('logoutBtn')?.addEventListener('click', () => {
+      if (currentUser) logAuditAction('AUTH', 'Çıkış Yapıldı', `${currentUser.username} hesabından çıkış yapıldı.`);
+      localStorage.removeItem(KEYS.session);
+      window.location.replace('./index.html');
+    });
+
+    document.getElementById('userSearchInput')?.addEventListener('input', (e) => { userSearchQuery = e.target.value || ''; renderUsersTable(); });
+    document.getElementById('userRoleFilterSelect')?.addEventListener('change', (e) => { selectedUserRoleFilter = e.target.value || 'all'; renderUsersTable(); });
+    document.getElementById('resetUserFilterBtn')?.addEventListener('click', () => {
+      userSearchQuery = '';
+      selectedUserRoleFilter = 'all';
+      document.getElementById('userSearchInput').value = '';
+      document.getElementById('userRoleFilterSelect').value = 'all';
+      renderUsersTable();
+    });
+
+    document.getElementById('auditSearchInput')?.addEventListener('input', (e) => { auditSearchQuery = e.target.value || ''; renderAuditLogsTable(); });
+    document.getElementById('auditCategoryFilter')?.addEventListener('change', (e) => { auditCategoryFilter = e.target.value || 'all'; renderAuditLogsTable(); });
+    document.getElementById('clearAuditLogsBtn')?.addEventListener('click', async () => {
+      if (!confirm('Tüm işlem geçmişini temizlemek istediğinize emin misiniz?')) return;
+      if (sb) await sbRun(sb.from('portal_audit_logs').delete().neq('id', ''), 'Log temizleme');
+      auditLogsList = [];
+      writeJson(KEYS.auditLogs, auditLogsList);
+      renderAuditLogsTable();
+    });
+
+    document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newUserName').value.trim();
+      const username = document.getElementById('newUserUsername').value.trim();
+      const pass = String(document.getElementById('newUserPass')?.value || '').trim();
+      const userRole = normalizeRole(document.getElementById('newUserRole').value);
+      const allowedTeam = normalizeTeamId(document.getElementById('newUserTeam')?.value || 'a-takimi');
+      if (!name || !username) return;
+      const passError = validatePasswordComplexity(pass);
+      if (passError) { alert(passError); return; }
+      if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) { alert('Bu kullanıcı adı zaten mevcut.'); return; }
+
+      const newUser = { id: 'u-' + Date.now(), name, username, pass, userRole, allowedTeam };
+      const saved = await upsertUserSupabase(newUser);
+      if (!saved && sb) return;
+      usersList.push(newUser);
+      writeJson(KEYS.users, usersList);
+      const roleLogText = userRole === 'ATHLETE' ? `${ROLE_LABELS[userRole]} (${TEAM_LABELS[allowedTeam]})` : ROLE_LABELS[userRole];
+      logAuditAction('USER', 'Kullanıcı Eklendi', `${name} (@${username}) • Rol: ${roleLogText}`);
+      renderUsersTable();
+      e.target.reset();
+      toggleAthleteTeamFields();
+      showLiveToast('Kullanıcı Eklendi', `${name} (${roleLogText}) başarıyla oluşturuldu.`);
+    });
+
+    document.getElementById('adminUsersTableBody').addEventListener('change', async (e) => {
+      const target = e.target;
+      if (target?.dataset?.userAction !== 'role') return;
+      const userId = String(target.dataset.id);
+      const nextRole = normalizeRole(target.value);
+      const idx = usersList.findIndex(item => String(item.id) === userId);
+      if (idx < 0) return;
+
+      const adminCount = usersList.filter(u => normalizeRole(u.userRole) === 'ADMIN').length;
+      if (normalizeRole(usersList[idx].userRole) === 'ADMIN' && nextRole !== 'ADMIN' && adminCount <= 1) {
+        alert('Sistemde en az bir ADMIN kalmalıdır.');
+        renderUsersTable();
+        return;
+      }
+
+      const updatedUser = { ...usersList[idx], userRole: nextRole };
+      const saved = await upsertUserSupabase(updatedUser);
+      if (!saved && sb) { renderUsersTable(); return; }
+      usersList[idx] = updatedUser;
+      writeJson(KEYS.users, usersList);
+      logAuditAction('USER', 'Rol Değiştirildi', `${usersList[idx].name} (@${usersList[idx].username}) → ${ROLE_LABELS[nextRole]}`);
+      if (currentUser && String(currentUser.id) === userId) {
+        currentUser = { ...currentUser, userRole: nextRole };
+        writeJson(KEYS.session, currentUser);
+        if (nextRole !== 'ADMIN') window.location.replace('./index.html');
+      }
+      renderUsersTable();
+    });
+
+    const editUserModal = document.getElementById('editUserModal');
+    function closeEditUserModal() { editUserModal?.classList.add('hidden'); editUserModal?.classList.remove('flex'); document.getElementById('editUserForm')?.reset(); }
+    document.getElementById('closeEditUserModalBtn')?.addEventListener('click', closeEditUserModal);
+    document.getElementById('closeEditUserTopBtn')?.addEventListener('click', closeEditUserModal);
+
+    document.getElementById('adminUsersTableBody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-user-action]');
+      if (!btn) return;
+      const action = btn.dataset.userAction;
+      const userId = String(btn.dataset.id);
+      const targetUser = usersList.find(item => String(item.id) === userId);
+      if (!targetUser) return;
+
+      if (action === 'toggle-pass') {
+        if (visiblePasswordUserIds.has(userId)) visiblePasswordUserIds.delete(userId);
+        else visiblePasswordUserIds.add(userId);
+        renderUsersTable();
+      } else if (action === 'edit') {
+        document.getElementById('editUserId').value = targetUser.id;
+        document.getElementById('editUserName').value = targetUser.name || '';
+        document.getElementById('editUserUsername').value = targetUser.username || '';
+        document.getElementById('editUserPass').value = '';
+        document.getElementById('editUserRole').value = normalizeRole(targetUser.userRole);
+        document.getElementById('editUserTeam').value = normalizeTeamId(targetUser.allowedTeam);
+        toggleAthleteTeamFields();
+        editUserModal?.classList.remove('hidden');
+        editUserModal?.classList.add('flex');
+      } else if (action === 'delete') {
+        if (currentUser && String(currentUser.id) === userId) { alert('Oturumu açık olan kendi hesabınızı silemezsiniz.'); return; }
+        const adminCount = usersList.filter(u => normalizeRole(u.userRole) === 'ADMIN').length;
+        if (normalizeRole(targetUser.userRole) === 'ADMIN' && adminCount <= 1) { alert('Sistemde en az bir ADMIN kalmalıdır.'); return; }
+        const deleted = await deleteUserSupabase(userId);
+        if (!deleted && sb) return;
+        visiblePasswordUserIds.delete(userId);
+        usersList = usersList.filter(item => String(item.id) !== userId);
+        writeJson(KEYS.users, usersList);
+        logAuditAction('USER', 'Kullanıcı Silindi', `${targetUser.name} (@${targetUser.username})`);
+        renderUsersTable();
+      }
+    });
+
+    document.getElementById('editUserForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const userId = String(document.getElementById('editUserId').value || '');
+      const name = document.getElementById('editUserName').value.trim();
+      const username = document.getElementById('editUserUsername').value.trim();
+      const userRole = normalizeRole(document.getElementById('editUserRole').value);
+      const allowedTeam = normalizeTeamId(document.getElementById('editUserTeam')?.value || 'a-takimi');
+      if (!userId || !name || !username) return;
+
+      const idx = usersList.findIndex(item => String(item.id) === userId);
+      if (idx < 0) return;
+
+      const adminCount = usersList.filter(u => normalizeRole(u.userRole) === 'ADMIN').length;
+      if (normalizeRole(usersList[idx].userRole) === 'ADMIN' && userRole !== 'ADMIN' && adminCount <= 1) {
+        alert('Sistemde en az bir ADMIN kalmalıdır.');
+        return;
+      }
+
+      const passRaw = document.getElementById('editUserPass').value.trim();
+      const pass = passRaw || usersList[idx].pass;
+      if (passRaw) {
+        const passError = validatePasswordComplexity(passRaw);
+        if (passError) { alert(passError); return; }
+      }
+
+      if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase() && String(u.id) !== userId)) {
+        alert('Bu kullanıcı adı başka bir kayıtta kullanılıyor.');
+        return;
+      }
+
+      const updatedUser = { ...usersList[idx], name, username, pass, userRole, allowedTeam };
+      const saved = await upsertUserSupabase(updatedUser);
+      if (!saved && sb) return;
+      usersList[idx] = updatedUser;
+      writeJson(KEYS.users, usersList);
+      const roleLogText = userRole === 'ATHLETE' ? `${ROLE_LABELS[userRole]} (${TEAM_LABELS[allowedTeam]})` : ROLE_LABELS[userRole];
+      logAuditAction('USER', 'Kullanıcı Güncellendi', `${name} (@${username}) • Rol: ${roleLogText}`);
+      if (currentUser && String(currentUser.id) === userId) {
+        currentUser = { ...updatedUser };
+        writeJson(KEYS.session, currentUser);
+      }
+      renderUsersTable();
+      closeEditUserModal();
+      showLiveToast('Güncellendi', `${name} bilgileri kaydedildi.`);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !editUserModal?.classList.contains('hidden')) closeEditUserModal();
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      toggleAthleteTeamFields();
+      await syncAdminData();
+      if (currentUser) {
+        const fresh = usersList.find(u => String(u.id) === String(currentUser.id));
+        if (!fresh || normalizeRole(fresh.userRole) !== 'ADMIN') {
+          localStorage.removeItem(KEYS.session);
+          window.location.replace('./index.html');
+          return;
+        }
+        currentUser = { ...fresh, userRole: normalizeRole(fresh.userRole), allowedTeam: normalizeTeamId(fresh.allowedTeam) };
+        writeJson(KEYS.session, currentUser);
+        document.getElementById('activeUserLabel').textContent = currentUser.name || currentUser.username;
+      }
+      renderUsersTable();
+      renderAuditLogsTable();
+    });
+  </script>
+</body>
+</html>

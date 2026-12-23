@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ea580c" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="./dist/output.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4" crossorigin="anonymous"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
   <style>
     :root {
       --ecz-orange: #ea580c;
@@ -26,14 +26,8 @@
       --ecz-ink: #0f172a;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
 
     .portal-page-bg {
       background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 42%, #f8fafc 100%) !important;
@@ -114,10 +108,7 @@
       outline: none;
     }
 
-    .portal-select:focus {
-      background: #ffffff;
-      border-color: #ea580c;
-    }
+    .portal-select:focus { background: #ffffff; border-color: #ea580c; }
 
     .portal-btn {
       border: none;
@@ -132,19 +123,12 @@
       justify-content: center;
       gap: 6px;
       white-space: nowrap;
+      text-decoration: none;
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
-    .portal-btn:hover {
-      opacity: 0.94;
-      transform: translateY(-1px);
-    }
-
-    .portal-btn-orange {
-      background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
-      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.24);
-    }
-
+    .portal-btn:hover { opacity: 0.94; transform: translateY(-1px); }
+    .portal-btn-orange { background: linear-gradient(135deg, #ea580c 0%, #f97316 100%); box-shadow: 0 6px 14px rgba(234, 88, 12, 0.24); }
     .portal-btn-sky { background: #0284c7; }
     .portal-btn-rose { background: #e11d48; }
     .portal-btn-emerald { background: #10b981; }
@@ -161,33 +145,11 @@
       gap: 10px;
     }
 
-    .dash-filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      gap: 10px;
-    }
+    .dash-filter-group { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+    .dash-filter-field { display: flex; flex-direction: column; gap: 4px; }
+    .dash-filter-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
 
-    .dash-filter-field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .dash-filter-label {
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #64748b;
-    }
-
-    .dash-kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-
+    .dash-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .dash-kpi-card {
       background: #ffffff;
       border: 1px solid #fed7aa;
@@ -196,33 +158,10 @@
       box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.12);
     }
 
-    .dash-kpi-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #64748b;
-    }
-
-    .dash-kpi-value {
-      font-size: 22px;
-      font-weight: 800;
-      color: #0f172a;
-      margin-top: 6px;
-    }
-
-    .dash-kpi-sub {
-      font-size: 11px;
-      font-weight: 600;
-      color: #c2410c;
-      margin-top: 4px;
-    }
-
-    .dash-two-col {
-      display: grid;
-      grid-template-columns: 1.6fr 1fr;
-      gap: 12px;
-    }
+    .dash-kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
+    .dash-kpi-value { font-size: 22px; font-weight: 800; color: #0f172a; margin-top: 6px; }
+    .dash-kpi-sub { font-size: 11px; font-weight: 600; color: #c2410c; margin-top: 4px; }
+    .dash-two-col { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; }
 
     .dash-team-dot {
       width: 11px;
@@ -233,107 +172,8 @@
       flex-shrink: 0;
     }
 
-    .dash-bar-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: #ffedd5;
-      overflow: hidden;
-      margin-top: 5px;
-    }
-
-    .dash-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #ea580c 0%, #f97316 100%);
-    }
-
-    .admin-three-col {
-      display: grid;
-      grid-template-columns: 270px minmax(0, 1.25fr) minmax(0, 1.15fr);
-      gap: 12px;
-      align-items: start;
-    }
-
-    .admin-compact-form {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 14px;
-    }
-
-    .admin-panel-scroll {
-      max-height: calc(100vh - 230px);
-      overflow-y: auto;
-      overflow-x: auto;
-    }
-
-    .admin-compact-table th,
-    .admin-compact-table td {
-      padding: 8px 10px !important;
-      font-size: 12px;
-    }
-
-    .admin-filter-bar {
-      padding: 12px 16px;
-      border-bottom: 1px solid #ffedd5;
-      background: #fffaf5;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .admin-filter-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      min-width: 240px;
-    }
-
-    .admin-search-input {
-      flex: 1;
-      min-width: 200px;
-      max-width: 340px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #0f172a;
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      outline: none;
-    }
-
-    .admin-search-input:focus {
-      border-color: #ea580c;
-    }
-
-    .pass-cell-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pass-toggle-mini-btn {
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #334155;
-      border-radius: 8px;
-      padding: 3px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .pass-toggle-mini-btn:hover {
-      border-color: #ea580c;
-      color: #c2410c;
-      background: #fff7ed;
-    }
+    .dash-bar-track { width: 100%; height: 8px; border-radius: 999px; background: #ffedd5; overflow: hidden; margin-top: 5px; }
+    .dash-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ea580c 0%, #f97316 100%); }
 
     .portal-schedule-head {
       padding: 14px 18px;
@@ -358,13 +198,7 @@
       font-size: 12px;
     }
 
-    .portal-summary-chips {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .portal-summary-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .portal-team-chip {
       border: 1px solid #fed7aa;
       border-radius: 999px;
@@ -395,13 +229,9 @@
       cursor: pointer;
     }
 
-    .portal-view-switch .view-mode-btn.bg-orange-600 {
-      background: #ea580c !important;
-      color: #ffffff !important;
-    }
+    .portal-view-switch .view-mode-btn.bg-orange-600 { background: #ea580c !important; color: #ffffff !important; }
 
     .daily-hour-row { height: 44px; }
-
     .daily-hour-cell {
       height: 44px;
       padding: 0;
@@ -409,27 +239,11 @@
       vertical-align: top;
       user-select: none;
       -webkit-user-select: none;
-      touch-action: pan-y;
     }
 
-    .daily-slot-hit {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      min-height: 44px;
-      padding: 2px 6px;
-      cursor: default;
-    }
-
-    .daily-slot-hit.is-editable-slot {
-      cursor: crosshair;
-    }
-
-    .daily-hour-cell.is-drag-selecting {
-      background: rgba(234, 88, 12, 0.16) !important;
-      outline: 1px dashed #ea580c;
-      outline-offset: -1px;
-    }
+    .daily-slot-hit { position: relative; width: 100%; height: 100%; min-height: 44px; padding: 2px 6px; cursor: default; }
+    .daily-slot-hit.is-editable-slot { cursor: crosshair; }
+    .daily-hour-cell.is-drag-selecting { background: rgba(234, 88, 12, 0.16) !important; outline: 1px dashed #ea580c; outline-offset: -1px; }
 
     .daily-event-span-block {
       position: absolute;
@@ -447,27 +261,10 @@
       overflow: hidden;
     }
 
-    .daily-event-meta-line {
-      font-size: 10px;
-      line-height: 1.15;
-      opacity: 0.94;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .daily-event-meta-line { font-size: 10px; line-height: 1.15; opacity: 0.94; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .daily-event-title-line { font-size: 11px; line-height: 1.2; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .daily-event-title-line {
-      font-size: 11px;
-      line-height: 1.2;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .mobile-app-strip,
-    .mobile-bottom-nav { display: none; }
+    .mobile-app-strip, .mobile-bottom-nav { display: none; }
 
     #loginOverlay {
       position: fixed !important;
@@ -505,13 +302,7 @@
       justify-content: space-between;
     }
 
-    .login-form-side {
-      background: #ffffff;
-      padding: 2.5rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
+    .login-form-side { background: #ffffff; padding: 2.5rem; display: flex; flex-direction: column; justify-content: center; }
 
     .login-badge-row {
       display: grid;
@@ -522,17 +313,13 @@
       border-top: 1px solid rgba(255, 255, 255, 0.25);
     }
 
-    .login-mini-stat {
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 0.7rem;
-    }
+    .login-mini-stat { background: rgba(255, 255, 255, 0.14); border-radius: 14px; padding: 0.7rem; }
 
     #notificationModal,
     #eventModal,
-    #editUserModal,
     #filterModal,
-    #changePassModal {
+    #changePassModal,
+    #icsSubscribeModal {
       position: fixed !important;
       inset: 0 !important;
       z-index: 9998 !important;
@@ -549,9 +336,12 @@
 
     #notificationModal.hidden,
     #eventModal.hidden,
-    #editUserModal.hidden,
     #filterModal.hidden,
-    #changePassModal.hidden { display: none !important; }
+    #changePassModal.hidden,
+    #icsSubscribeModal.hidden { display: none !important; }
+
+    #eventShareActions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+    #eventShareActions.hidden { display: none !important; }
 
     .notif-modal-card {
       width: 100%;
@@ -568,8 +358,7 @@
       gap: 16px;
     }
 
-    .notif-modal-top,
-    .event-modal-head {
+    .notif-modal-top, .event-modal-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -589,16 +378,9 @@
     }
 
     .notif-form-box.hidden { display: none !important; }
+    .notif-grid-2, .event-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-    .notif-grid-2,
-    .event-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .notif-label,
-    .event-field-label {
+    .notif-label, .event-field-label {
       display: block;
       font-size: 11px;
       font-weight: 700;
@@ -608,8 +390,7 @@
       letter-spacing: 0.04em;
     }
 
-    .notif-control,
-    .event-field-control {
+    .notif-control, .event-field-control {
       width: 100%;
       border-radius: 12px;
       border: 1px solid #cbd5e1;
@@ -622,27 +403,9 @@
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
-    .notif-control:focus,
-    .event-field-control:focus {
-      background: #ffffff;
-      border-color: #ea580c;
-    }
-
-    .password-rule-hint {
-      font-size: 11px;
-      color: #64748b;
-      margin-top: 5px;
-      line-height: 1.4;
-    }
-
-    .notif-actions-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 4px;
-    }
+    .notif-control:focus, .event-field-control:focus { background: #ffffff; border-color: #ea580c; }
+    .password-rule-hint { font-size: 11px; color: #64748b; margin-top: 5px; line-height: 1.4; }
+    .notif-actions-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 4px; }
 
     .notif-item-card {
       border-radius: 14px;
@@ -655,17 +418,56 @@
       gap: 12px;
     }
 
-    .notif-item-card.is-critical {
-      border-color: #fecdd3;
-      background: #fff1f2;
+    .notif-item-card.is-critical { border-color: #fecdd3; background: #fff1f2; }
+    .notif-item-card.is-unread-athlete { border-left: 4px solid #ea580c; box-shadow: 0 4px 12px rgba(234, 88, 12, 0.1); }
+    .notif-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+
+    .notif-ack-btn {
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
     }
 
-    .notif-pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 10px;
+    .notif-ack-done {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 10px;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+      font-size: 11px;
       font-weight: 800;
+      padding: 5px 10px;
+      white-space: nowrap;
+    }
+
+    .notif-readers-bar {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #fed7aa;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .notif-reader-chip {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
     }
 
     .event-modal-card {
@@ -697,15 +499,7 @@
     }
 
     .conflict-alert-card.hidden { display: none !important; }
-
-    .conflict-item-pill {
-      background: #ffffff;
-      border: 1px solid #fed7aa;
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-weight: 600;
-      color: #7c2d12;
-    }
+    .conflict-item-pill { background: #ffffff; border: 1px solid #fed7aa; border-radius: 10px; padding: 7px 10px; font-weight: 600; color: #7c2d12; }
 
     .conflict-check-row {
       display: flex;
@@ -718,12 +512,7 @@
       cursor: pointer;
     }
 
-    .conflict-check-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: #ea580c;
-      cursor: pointer;
-    }
+    .conflict-check-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #ea580c; cursor: pointer; }
 
     .event-modal-footer {
       display: flex;
@@ -748,10 +537,7 @@
     .btn-danger-solid.hidden { display: none !important; }
 
     /* Dark Mode */
-    body.dark-mode.portal-page-bg {
-      background: linear-gradient(180deg, #0b1120 0%, #0f172a 55%, #111827 100%) !important;
-      color: #e2e8f0;
-    }
+    body.dark-mode.portal-page-bg { background: linear-gradient(180deg, #0b1120 0%, #0f172a 55%, #111827 100%) !important; color: #e2e8f0; }
 
     body.dark-mode .portal-topbar,
     body.dark-mode .portal-card,
@@ -768,7 +554,6 @@
 
     body.dark-mode .portal-schedule-head,
     body.dark-mode .portal-summary-strip,
-    body.dark-mode .admin-filter-bar,
     body.dark-mode .notif-form-box {
       background: #0f172a !important;
       border-color: #334155 !important;
@@ -777,29 +562,16 @@
 
     body.dark-mode h1, body.dark-mode h2, body.dark-mode h3, body.dark-mode h4,
     body.dark-mode #activeDateHeading, body.dark-mode #activeUserLabel,
-    body.dark-mode .dash-kpi-value, body.dark-mode td, body.dark-mode th {
-      color: #f8fafc !important;
-    }
+    body.dark-mode .dash-kpi-value, body.dark-mode td, body.dark-mode th { color: #f8fafc !important; }
 
     body.dark-mode .portal-select,
-    body.dark-mode .admin-search-input,
     body.dark-mode .event-field-control,
-    body.dark-mode .notif-control {
-      background: #0f172a !important;
-      border-color: #475569 !important;
-      color: #f8fafc !important;
-    }
+    body.dark-mode .notif-control { background: #0f172a !important; border-color: #475569 !important; color: #f8fafc !important; }
 
     body.dark-mode #dailyCourtsGrid thead tr,
-    body.dark-mode #dailyCourtsGrid td:first-child {
-      background: #0f172a !important;
-      color: #cbd5e1 !important;
-    }
-
+    body.dark-mode #dailyCourtsGrid td:first-child { background: #0f172a !important; color: #cbd5e1 !important; }
     body.dark-mode #dailyCourtsGrid td,
-    body.dark-mode #dailyCourtsGrid th {
-      border-color: #334155 !important;
-    }
+    body.dark-mode #dailyCourtsGrid th { border-color: #334155 !important; }
 
     body.dark-mode .fc {
       --fc-page-bg-color: #1e293b;
@@ -813,52 +585,21 @@
     body.dark-mode .fc .fc-col-header-cell-cushion,
     body.dark-mode .fc .fc-timegrid-slot-label-cushion { color: #e2e8f0; }
 
-    @media (max-width: 1280px) {
-      .admin-three-col {
-        grid-template-columns: 260px minmax(0, 1fr);
-      }
-      .admin-three-col > .admin-log-col {
-        grid-column: 1 / -1;
-      }
-    }
-
     @media (max-width: 1024px) {
       .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .dash-two-col { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 820px) {
-      .admin-three-col {
-        grid-template-columns: 1fr;
-      }
-      .admin-panel-scroll {
-        max-height: none;
-      }
       .login-shell-card { grid-template-columns: 1fr; }
       .login-brand-side, .login-form-side { padding: 1.5rem; }
-      .login-badge-row {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.45rem;
-        margin-top: 1.25rem;
-        padding-top: 1rem;
-      }
+      .login-badge-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; margin-top: 1.25rem; padding-top: 1rem; }
     }
 
     @media (max-width: 768px) {
       .dash-kpi-grid { grid-template-columns: 1fr; }
-      .portal-topbar {
-        position: sticky;
-        top: 0;
-        z-index: 50;
-        border-bottom-left-radius: 18px;
-        border-bottom-right-radius: 18px;
-      }
-      .portal-topbar-inner {
-        padding: 10px 12px;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-      }
+      .portal-topbar { position: sticky; top: 0; z-index: 50; border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; }
+      .portal-topbar-inner { padding: 10px 12px; flex-direction: column; align-items: stretch; gap: 8px; }
       .portal-brand-row { width: 100%; justify-content: space-between; }
       .portal-status-pill { width: 100%; justify-content: space-between; font-size: 11px !important; }
       .portal-nav-bar { display: none !important; }
@@ -907,6 +648,7 @@
         color: #475569;
         cursor: pointer;
         position: relative;
+        text-decoration: none;
       }
       .mobile-bottom-btn.is-active { background: #fff7ed; color: #ea580c; }
       .mobile-bottom-btn.hidden { display: none !important; }
@@ -940,10 +682,7 @@
       #dailyCourtsGrid td:first-child { background: #f8fafc; }
       #dailyCourtsGrid .court-col { min-width: 165px; }
       .notif-grid-2, .event-grid-2 { grid-template-columns: 1fr; }
-      #notificationModal, #eventModal, #editUserModal, #filterModal, #changePassModal {
-        padding: 10px !important;
-        align-items: flex-end !important;
-      }
+      #notificationModal, #eventModal, #filterModal, #changePassModal, #icsSubscribeModal { padding: 10px !important; align-items: flex-end !important; }
       .notif-modal-card, .event-modal-card { padding: 18px 16px; border-radius: 22px; max-height: 92vh; }
       .notif-actions-row { flex-direction: column; align-items: stretch; }
       .notif-actions-row > div, .notif-actions-row > button { width: 100%; }
@@ -1056,7 +795,7 @@
           <span>Filtrele</span>
           <span id="activeFilterCountBadge" class="hidden" style="background:#ffffff;color:#0369a1;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800;">0</span>
         </button>
-        <button type="button" data-tab="users" id="navUsersBtn" class="nav-tab portal-btn portal-btn-dark">Admin Paneli</button>
+        <a href="./admin.html" id="navUsersBtn" class="portal-btn portal-btn-dark">Admin Paneli</a>
         <button type="button" id="themeToggleBtn" class="portal-btn" style="background:#334155;color:#ffffff;">Karanlık Mod</button>
         <button type="button" id="openChangePassBtn" class="portal-btn" style="background:#fff7ed;color:#9a3412;border:1px solid #fdba74;">Şifre Değiştir</button>
         <button type="button" id="logoutBtn" class="portal-btn" style="background:#ffffff;color:#334155;border:1px solid #cbd5e1;">Çıkış</button>
@@ -1104,9 +843,7 @@
               <label for="dashEndDate" class="dash-filter-label">Sezon Bitiş</label>
               <input id="dashEndDate" type="date" class="portal-select" style="background:#ffffff;padding:7px 10px;" />
             </div>
-            <button type="button" id="dashResetFilterBtn" class="portal-btn" style="background:#ffffff;color:#334155;border:1px solid #cbd5e1;">
-              Sıfırla
-            </button>
+            <button type="button" id="dashResetFilterBtn" class="portal-btn" style="background:#ffffff;color:#334155;border:1px solid #cbd5e1;">Sıfırla</button>
           </div>
           <div id="dashActiveRangeLabel" style="font-size:12px;font-weight:700;color:#c2410c;">Dönem: Tüm Sezon</div>
         </div>
@@ -1154,6 +891,7 @@
           </div>
           <div id="activeDateHeading" style="font-size:15px;font-weight:800;color:#0f172a;">Bugün</div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <button type="button" id="openIcsSubscribeBtn" class="portal-btn portal-btn-sky">Takvime Abone Ol (.ics)</button>
             <button type="button" id="shareDayWhatsappBtn" class="portal-btn portal-btn-emerald">WhatsApp Paylaş</button>
             <div class="portal-view-switch">
               <button type="button" data-view-mode="daily" class="view-mode-btn bg-orange-600">Günlük</button>
@@ -1171,9 +909,9 @@
               <tr style="background:#fff7ed;border-bottom:1px solid #fed7aa;color:#0f172a;">
                 <th class="w-16 py-2.5 px-2 border-r border-slate-200 text-center font-bold">Saat</th>
                 <th id="colHeader-ana-saha" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">Ana Saha</th>
-                <th id="colHeader-kort-1" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">Antreman Salonu / Kort 1</th>
-                <th id="colHeader-kort-2" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">Antreman Salonu / Kort 2</th>
-                <th id="colHeader-kort-3" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">Antreman Salonu / Kort 3</th>
+                <th id="colHeader-kort-1" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">Antrenman Salonu / Kort 1</th>
+                <th id="colHeader-kort-2" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">Antrenman Salonu / Kort 2</th>
+                <th id="colHeader-kort-3" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">Antrenman Salonu / Kort 3</th>
                 <th id="colHeader-fitness-salonu" class="court-col py-2.5 px-3 border-r border-slate-200 text-center font-bold">Fitness Salonu</th>
                 <th id="colHeader-basin-odasi" class="court-col py-2.5 px-3 text-center font-bold">Basın Odası</th>
               </tr>
@@ -1187,112 +925,6 @@
         </div>
       </div>
     </section>
-
-    <section id="tab-users" class="tab-panel hidden space-y-3">
-      <div class="portal-card p-3" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
-        <div>
-          <h3 style="font-size:16px;font-weight:800;color:#0f172a;">Kullanıcı, Rol &amp; İşlem Yönetimi</h3>
-          <p style="font-size:11px;color:#64748b;margin-top:2px;">Yeni kullanıcı ekleyin, mevcut yetkileri düzenleyin ve sistem hareketlerini tek ekrandan izleyin.</p>
-        </div>
-        <div id="adminUserCountLabel" style="font-size:12px;font-weight:800;color:#c2410c;background:#fff7ed;border:1px solid #fed7aa;padding:4px 10px;border-radius:999px;">0 kullanıcı</div>
-      </div>
-
-      <div class="admin-three-col">
-        <div class="portal-card overflow-hidden">
-          <div style="padding:10px 14px;border-bottom:1px solid #fed7aa;background:#fff7ed;">
-            <h4 style="font-size:13px;font-weight:800;color:#0f172a;">Yeni Kullanıcı Ekle</h4>
-          </div>
-          <form id="addUserForm" class="admin-compact-form">
-            <input id="newUserName" type="text" required placeholder="Ad Soyad" class="portal-select" style="background:#ffffff;padding:9px 10px;width:100%;" />
-            <input id="newUserUsername" type="text" required placeholder="Kullanıcı Adı (ör. ahmet)" class="portal-select" style="background:#ffffff;padding:9px 10px;width:100%;" />
-            <div>
-              <input id="newUserPass" type="password" required placeholder="Güçlü Şifre" class="portal-select" style="background:#ffffff;padding:9px 10px;width:100%;" />
-              <div class="password-rule-hint" style="font-size:10px;">En az 8 karakter, büyük/küçük harf, rakam ve özel karakter</div>
-            </div>
-            <select id="newUserRole" class="portal-select" style="background:#ffffff;padding:9px 10px;width:100%;">
-              <option value="ADMIN">ADMIN</option>
-              <option value="A_TEAM_STAFF">A Takımı Teknik Ekibi</option>
-              <option value="YOUTH_STAFF">Altyapı Teknik Ekibi</option>
-              <option value="FACILITY_STAFF">Tesis Personeli</option>
-              <option value="ATHLETE">Sporcu</option>
-            </select>
-            <div id="newUserTeamWrap" style="display:none;">
-              <label for="newUserTeam" class="event-field-label" style="margin-bottom:4px;">Sporcu Takımı</label>
-              <select id="newUserTeam" class="portal-select" style="background:#ffffff;padding:9px 10px;width:100%;">
-                <option value="a-takimi">A Takımı</option>
-                <option value="genc-takim">Genç Takım</option>
-                <option value="yildiz-takim">Yıldız Takım</option>
-                <option value="kucuk-takim">Küçük Takım</option>
-                <option value="midi-takim">Midi Takım</option>
-                <option value="minik-takim">Minik Takım</option>
-                <option value="spor-okulu">Spor Okulu</option>
-              </select>
-            </div>
-            <button type="submit" class="portal-btn portal-btn-orange justify-center" style="width:100%;padding:10px;">Kullanıcı Ekle</button>
-          </form>
-        </div>
-
-        <div class="portal-card overflow-hidden">
-          <div class="admin-filter-bar" style="padding:10px 12px;">
-            <div class="admin-filter-controls" style="min-width:0;gap:6px;">
-              <input id="userSearchInput" type="search" placeholder="Kullanıcı ara..." class="admin-search-input" style="min-width:120px;padding:6px 10px;" />
-              <select id="userRoleFilterSelect" class="portal-select" style="background:#ffffff;padding:6px 8px;">
-                <option value="all">Tüm Roller</option>
-                <option value="ADMIN">ADMIN</option>
-                <option value="A_TEAM_STAFF">A Takımı</option>
-                <option value="YOUTH_STAFF">Altyapı</option>
-                <option value="FACILITY_STAFF">Tesis</option>
-                <option value="ATHLETE">Sporcu</option>
-              </select>
-              <button type="button" id="resetUserFilterBtn" class="portal-btn" style="background:#ffffff;color:#334155;border:1px solid #cbd5e1;padding:6px 9px;">Temizle</button>
-            </div>
-          </div>
-          <div class="admin-panel-scroll">
-            <table class="w-full text-left admin-compact-table">
-              <thead style="border-bottom:1px solid #fed7aa;background:#fff7ed;color:#334155;font-size:10px;text-transform:uppercase;position:sticky;top:0;z-index:2;">
-                <tr>
-                  <th>Ad Soyad</th>
-                  <th>Kullanıcı</th>
-                  <th>Şifre</th>
-                  <th>Yetki / Rol</th>
-                  <th class="text-right">İşlem</th>
-                </tr>
-              </thead>
-              <tbody id="adminUsersTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="portal-card overflow-hidden admin-log-col">
-          <div class="admin-filter-bar" style="padding:10px 12px;">
-            <div class="admin-filter-controls" style="min-width:0;gap:6px;">
-              <input id="auditSearchInput" type="search" placeholder="Log ara..." class="admin-search-input" style="min-width:110px;padding:6px 10px;" />
-              <select id="auditCategoryFilter" class="portal-select" style="background:#ffffff;padding:6px 8px;">
-                <option value="all">Tümü</option>
-                <option value="EVENT">Etkinlik</option>
-                <option value="USER">Kullanıcı</option>
-                <option value="AUTH">Oturum</option>
-              </select>
-              <button type="button" id="clearAuditLogsBtn" class="portal-btn portal-btn-rose" style="padding:6px 9px;">Temizle</button>
-            </div>
-          </div>
-          <div class="admin-panel-scroll">
-            <table class="w-full text-left admin-compact-table">
-              <thead style="border-bottom:1px solid #fed7aa;background:#fff7ed;color:#334155;font-size:10px;text-transform:uppercase;position:sticky;top:0;z-index:2;">
-                <tr>
-                  <th>Tarih</th>
-                  <th>Yapan</th>
-                  <th>Tip</th>
-                  <th>İşlem</th>
-                  <th>Detay</th>
-                </tr>
-              </thead>
-              <tbody id="auditLogsTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Mobil Uygulama Menüsü">
@@ -1300,17 +932,17 @@
     <button type="button" data-mobile-tab="calendar" id="mNavCalendar" class="mobile-bottom-btn is-active"><span>Takvim</span></button>
     <button type="button" id="mNavFilter" class="mobile-bottom-btn"><span>Filtrele</span></button>
     <button type="button" id="mNavNotify" class="mobile-bottom-btn"><span id="mobileUnreadBadge" class="mobile-bottom-dot">0</span><span>Duyuru</span></button>
-    <button type="button" data-mobile-tab="users" id="mNavUsers" class="mobile-bottom-btn"><span>Admin</span></button>
+    <a href="./admin.html" id="mNavUsers" class="mobile-bottom-btn"><span>Admin</span></a>
   </nav>
 
-  <div id="filterModal" class="hidden">
+  <div id="filterModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="filterModalHeading">
     <div class="event-modal-card" style="max-width:440px;">
       <div class="event-modal-head">
         <div>
           <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">Takvim Görünüm Filtresi</span>
-          <h4 style="font-size:18px;font-weight:800;color:#0f172a;margin-top:6px;">Saha &amp; Takım Filtrele</h4>
+          <h4 id="filterModalHeading" style="font-size:18px;font-weight:800;color:#0f172a;margin-top:6px;">Saha &amp; Takım Filtrele</h4>
         </div>
-        <button type="button" id="closeFilterModalTopBtn" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">✕</button>
+        <button type="button" id="closeFilterModalTopBtn" aria-label="Kapat" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">✕</button>
       </div>
 
       <form id="filterModalForm" style="display:flex;flex-direction:column;gap:14px;">
@@ -1319,9 +951,9 @@
           <select id="areaFilterSelect" class="event-field-control">
             <option value="all">Tüm Sahalar</option>
             <option value="ana-saha">Ana Saha</option>
-            <option value="kort-1">Antreman Salonu / Kort 1</option>
-            <option value="kort-2">Antreman Salonu / Kort 2</option>
-            <option value="kort-3">Antreman Salonu / Kort 3</option>
+            <option value="kort-1">Antrenman Salonu / Kort 1</option>
+            <option value="kort-2">Antrenman Salonu / Kort 2</option>
+            <option value="kort-3">Antrenman Salonu / Kort 3</option>
             <option value="fitness-salonu">Fitness Salonu</option>
             <option value="basin-odasi">Basın Odası</option>
           </select>
@@ -1342,33 +974,24 @@
         </div>
 
         <div class="event-modal-footer">
-          <button type="button" id="resetFilterModalBtn"
-            style="border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#334155;font-size:13px;font-weight:700;padding:10px 14px;cursor:pointer;">
-            Sıfırla
-          </button>
+          <button type="button" id="resetFilterModalBtn" style="border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#334155;font-size:13px;font-weight:700;padding:10px 14px;cursor:pointer;">Sıfırla</button>
           <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
-            <button type="button" id="closeFilterModalBtn"
-              style="border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;color:#334155;font-size:13px;font-weight:700;padding:10px 14px;cursor:pointer;">
-              Kapat
-            </button>
-            <button type="submit"
-              style="border:none;border-radius:12px;background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%);color:#ffffff;font-size:13px;font-weight:700;padding:10px 18px;cursor:pointer;">
-              Uygula
-            </button>
+            <button type="button" id="closeFilterModalBtn" style="border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;color:#334155;font-size:13px;font-weight:700;padding:10px 14px;cursor:pointer;">Kapat</button>
+            <button type="submit" style="border:none;border-radius:12px;background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%);color:#ffffff;font-size:13px;font-weight:700;padding:10px 18px;cursor:pointer;">Uygula</button>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="eventModal" class="hidden">
+  <div id="eventModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
     <div class="event-modal-card">
       <div class="event-modal-head">
         <div>
           <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#ffedd5;color:#c2410c;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">Eczacıbaşı SK Saha Planlama</span>
           <h4 id="eventModalTitle" style="font-size:18px;font-weight:800;color:#0f172a;margin-top:6px;">Yeni Etkinlik Ekle</h4>
         </div>
-        <button type="button" id="closeEventModalTopBtn" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">✕</button>
+        <button type="button" id="closeEventModalTopBtn" aria-label="Kapat" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">✕</button>
       </div>
       <form id="eventForm" style="display:flex;flex-direction:column;gap:12px;">
         <div>
@@ -1380,9 +1003,9 @@
             <label for="eventCourtInput" class="event-field-label">Saha / Alan</label>
             <select id="eventCourtInput" class="event-field-control">
               <option value="ana-saha">Ana Saha</option>
-              <option value="kort-1">Antreman Salonu / Kort 1</option>
-              <option value="kort-2">Antreman Salonu / Kort 2</option>
-              <option value="kort-3">Antreman Salonu / Kort 3</option>
+              <option value="kort-1">Antrenman Salonu / Kort 1</option>
+              <option value="kort-2">Antrenman Salonu / Kort 2</option>
+              <option value="kort-3">Antrenman Salonu / Kort 3</option>
               <option value="fitness-salonu">Fitness Salonu</option>
               <option value="basin-odasi">Basın Odası</option>
             </select>
@@ -1418,7 +1041,7 @@
             <span>Çakışmaya rağmen yine de kaydet</span>
           </label>
         </div>
-        <div id="eventShareActions" class="hidden" style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
+        <div id="eventShareActions" class="hidden">
           <button type="button" id="addGoogleCalendarBtn" class="portal-btn portal-btn-sky" style="flex:1;">Google Takvim'e Ekle</button>
           <button type="button" id="shareEventWhatsappBtn" class="portal-btn portal-btn-emerald" style="flex:1;">WhatsApp'ta Paylaş</button>
         </div>
@@ -1433,69 +1056,16 @@
     </div>
   </div>
 
-  <div id="editUserModal" class="hidden">
-    <div class="event-modal-card" style="max-width:460px;">
-      <div class="event-modal-head">
-        <div>
-          <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#ffedd5;color:#c2410c;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">Yetki &amp; Hesap Yönetimi</span>
-          <h4 style="font-size:18px;font-weight:800;color:#0f172a;margin-top:6px;">Kullanıcı &amp; Yetki Düzenle</h4>
-        </div>
-      </div>
-      <form id="editUserForm" style="display:flex;flex-direction:column;gap:12px;">
-        <input id="editUserId" type="hidden" />
-        <div>
-          <label for="editUserName" class="event-field-label">Ad Soyad</label>
-          <input id="editUserName" type="text" required class="event-field-control" />
-        </div>
-        <div>
-          <label for="editUserUsername" class="event-field-label">Kullanıcı Adı</label>
-          <input id="editUserUsername" type="text" required class="event-field-control" />
-        </div>
-        <div>
-          <label for="editUserPass" class="event-field-label">Yeni Şifre</label>
-          <input id="editUserPass" type="text" required class="event-field-control" />
-          <div class="password-rule-hint">En az 8 karakter, büyük/küçük harf, rakam ve özel karakter (!@#$%^&amp;*)</div>
-        </div>
-        <div>
-          <label for="editUserRole" class="event-field-label">Yetki / Rol</label>
-          <select id="editUserRole" class="event-field-control">
-            <option value="ADMIN">ADMIN</option>
-            <option value="A_TEAM_STAFF">A Takımı Teknik Ekibi</option>
-            <option value="YOUTH_STAFF">Altyapı Teknik Ekibi</option>
-            <option value="FACILITY_STAFF">Tesis Personeli</option>
-            <option value="ATHLETE">Sporcu</option>
-          </select>
-        </div>
-        <div id="editUserTeamWrap" style="display:none;">
-          <label for="editUserTeam" class="event-field-label">Sporcu Takımı</label>
-          <select id="editUserTeam" class="event-field-control">
-            <option value="a-takimi">A Takımı</option>
-            <option value="genc-takim">Genç Takım</option>
-            <option value="yildiz-takim">Yıldız Takım</option>
-            <option value="kucuk-takim">Küçük Takım</option>
-            <option value="midi-takim">Midi Takım</option>
-            <option value="minik-takim">Minik Takım</option>
-            <option value="spor-okulu">Spor Okulu</option>
-          </select>
-        </div>
-        <div class="event-modal-footer" style="justify-content:flex-end;">
-          <button type="button" id="closeEditUserModalBtn" style="border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;color:#334155;font-size:13px;font-weight:700;padding:10px 16px;cursor:pointer;">İptal</button>
-          <button type="submit" style="border:none;border-radius:12px;background:linear-gradient(135deg,#ea580c 0%,#f97316 100%);color:#ffffff;font-size:13px;font-weight:700;padding:10px 18px;cursor:pointer;">Değişiklikleri Kaydet</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="notificationModal" class="hidden">
+  <div id="notificationModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="notificationModalHeading">
     <div class="notif-modal-card">
       <div class="notif-modal-top">
         <div>
           <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#ffedd5;color:#c2410c;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">Eczacıbaşı SK Bildirim Merkezi</span>
-          <h4 style="font-size:18px;font-weight:800;color:#0f172a;margin-top:6px;">Antrenman &amp; Tesis Bildirimleri</h4>
+          <h4 id="notificationModalHeading" style="font-size:18px;font-weight:800;color:#0f172a;margin-top:6px;">Antrenman &amp; Tesis Bildirimleri</h4>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
-          <button type="button" id="enablePushBtn" class="portal-btn portal-btn-sky">Push Bildirimi Aç</button>
-          <button type="button" id="closeNotificationModalBtn" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">Kapat</button>
+          <button type="button" id="enablePushBtn" class="portal-btn portal-btn-sky">Tarayıcı Bildirimi Aç</button>
+          <button type="button" id="closeNotificationModalBtn" aria-label="Kapat" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">Kapat</button>
         </div>
       </div>
       <form id="notificationForm" class="notif-form-box">
@@ -1534,7 +1104,7 @@
       </form>
       <div style="display:flex;flex-direction:column;gap:10px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <h5 style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;">Son Bildirimler</h5>
+          <h5 id="notifListSectionHeading" style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;">Son Bildirimler</h5>
           <button type="button" id="clearNotificationsBtn" style="border:none;background:transparent;font-size:12px;font-weight:700;color:#dc2626;cursor:pointer;">Tümünü Temizle</button>
         </div>
         <div id="notificationsList" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -1542,14 +1112,14 @@
     </div>
   </div>
 
-  <div id="changePassModal" class="hidden">
+  <div id="changePassModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="changePassModalHeading">
     <div class="event-modal-card" style="max-width:420px;">
       <div class="event-modal-head">
         <div>
           <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#ffedd5;color:#c2410c;font-size:10px;font-weight:800;text-transform:uppercase;">Hesap Güvenliği</span>
-          <h4 style="font-size:18px;font-weight:800;margin-top:6px;">Şifre Değiştir</h4>
+          <h4 id="changePassModalHeading" style="font-size:18px;font-weight:800;margin-top:6px;">Şifre Değiştir</h4>
         </div>
-        <button type="button" id="closeChangePassTopBtn" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">✕</button>
+        <button type="button" id="closeChangePassTopBtn" aria-label="Kapat" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">✕</button>
       </div>
       <form id="changePassForm" style="display:flex;flex-direction:column;gap:12px;">
         <div>
@@ -1573,9 +1143,58 @@
     </div>
   </div>
 
+  <div id="icsSubscribeModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="icsModalHeading">
+    <div class="event-modal-card" style="max-width:500px;">
+      <div class="event-modal-head">
+        <div>
+          <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:10px;font-weight:800;text-transform:uppercase;">Canlı Takvim Aboneliği</span>
+          <h4 id="icsModalHeading" style="font-size:18px;font-weight:800;margin-top:6px;">Google Takvim'e URL ile Abone Ol</h4>
+        </div>
+        <button type="button" id="closeIcsModalTopBtn" aria-label="Kapat" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">✕</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label for="icsTeamSelect" class="event-field-label">Takım Seçimi</label>
+          <select id="icsTeamSelect" class="event-field-control"></select>
+        </div>
+
+        <div>
+          <label for="icsFeedUrlInput" class="event-field-label">Canlı Takvim URL Adresi (.ics)</label>
+          <input id="icsFeedUrlInput" type="text" readonly class="event-field-control" style="font-family:monospace;font-size:12px;" />
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" id="copyIcsUrlBtn" class="portal-btn portal-btn-orange" style="flex:1;">URL'yi Kopyala</button>
+          <button type="button" id="shareIcsWhatsappBtn" class="portal-btn portal-btn-emerald" style="flex:1;">WhatsApp'ta Gönder</button>
+          <a id="downloadIcsDirectLink" href="#" class="portal-btn portal-btn-sky" style="text-decoration:none;">.ics Aç / İndir</a>
+        </div>
+
+        <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px;font-size:12px;color:#7c2d12;line-height:1.5;">
+          <strong>Google Takvim'e Nasıl Eklenir?</strong>
+          <ol style="margin:6px 0 0 18px;padding:0;">
+            <li>Bilgisayarda <strong>calendar.google.com</strong> adresini açın.</li>
+            <li>Sol menüde <strong>Diğer takvimler (+)</strong> simgesine tıklayıp <strong>URL ile ekle</strong> seçeneğini seçin.</li>
+            <li>Yukarıdaki adresi yapıştırıp <strong>Takvim ekle</strong> butonuna basın. Program değiştiğinde telefonunuza otomatik yansır.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="liveToastContainer" style="position:fixed;right:20px;bottom:20px;z-index:9998;display:flex;flex-direction:column;gap:10px;max-width:360px;pointer-events:none;"></div>
 
   <script>
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c]));
+    }
+
     const SUPABASE_URL = 'https://dcspybhbrxqsqhrmvzsg.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjc3B5Ymhicnhxc3Focm12enNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzY1NTAsImV4cCI6MjExMTcxMjU1MH0.K7YhDKAe0dCRkqI4U_klmdOtL9MXNzkvWkSs13PncCE';
 
@@ -1588,6 +1207,7 @@
       users: 'ecz_portal_users_v3',
       events: 'ecz_portal_events_v3',
       notifications: 'ecz_portal_notifications_v1',
+      notificationReads: 'ecz_portal_notif_reads_v1',
       session: 'ecz_portal_session_v3',
       auditLogs: 'ecz_portal_audit_logs_v1',
       theme: 'ecz_portal_theme_v1'
@@ -1625,9 +1245,9 @@
 
     const COURT_LABELS = {
       'ana-saha': 'Ana Saha',
-      'kort-1': 'Antreman Salonu / Kort 1',
-      'kort-2': 'Antreman Salonu / Kort 2',
-      'kort-3': 'Antreman Salonu / Kort 3',
+      'kort-1': 'Antrenman Salonu / Kort 1',
+      'kort-2': 'Antrenman Salonu / Kort 2',
+      'kort-3': 'Antrenman Salonu / Kort 3',
       'fitness-salonu': 'Fitness Salonu',
       'basin-odasi': 'Basın Odası'
     };
@@ -1750,7 +1370,7 @@
       document.body.classList.toggle('dark-mode', isDark);
       const btn = document.getElementById('themeToggleBtn');
       if (btn) btn.textContent = isDark ? 'Açık Mod' : 'Karanlık Mod';
-      localStorage.setItem(KEYS.theme, isDark ? 'dark' : 'light');
+      try { localStorage.setItem(KEYS.theme, isDark ? 'dark' : 'light'); } catch {}
     }
 
     function triggerBrowserPush(title, body) {
@@ -1765,8 +1385,9 @@
       userRole: normalizeRole(u.userRole),
       allowedTeam: normalizeTeamId(u.allowedTeam)
     }));
-    let eventsList = readJson(KEYS.events, defaultEvents).map(applyTeamThemeToEvent);
+    let eventsList = readJson(KEYS.events, sb ? [] : defaultEvents).map(applyTeamThemeToEvent);
     let notificationsList = readJson(KEYS.notifications, defaultNotifications);
+    let notificationReadsList = readJson(KEYS.notificationReads, []);
     let auditLogsList = readJson(KEYS.auditLogs, []);
     let currentUser = readJson(KEYS.session, null);
     if (currentUser) {
@@ -1786,11 +1407,7 @@
     let dashStartDate = '';
     let dashEndDate = '';
     let dashSelectedMonth = 'all';
-    let userSearchQuery = '';
-    let selectedUserRoleFilter = 'all';
-    let auditSearchQuery = '';
-    let auditCategoryFilter = 'all';
-    const visiblePasswordUserIds = new Set();
+    const expandedReaderNotifIds = new Set();
 
     let dragState = { active: false, court: null, startHour: null, currentHour: null };
 
@@ -1802,17 +1419,38 @@
         case 'A_TEAM_STAFF':
         case 'YOUTH_STAFF': return { dashboard: true, calendar: true, notifications: true, users: false };
         case 'FACILITY_STAFF': return { dashboard: false, calendar: true, notifications: true, users: false };
-        case 'ATHLETE': return { dashboard: false, calendar: true, notifications: false, users: false };
+        case 'ATHLETE': return { dashboard: false, calendar: true, notifications: true, users: false };
         default: return { dashboard: false, calendar: true, notifications: false, users: false };
       }
     }
 
     function isAdminRole() { return getRole() === 'ADMIN'; }
+    function isAthleteRole() { return getRole() === 'ATHLETE'; }
     function canManageSchedule() { return ['ADMIN', 'A_TEAM_STAFF', 'YOUTH_STAFF'].includes(getRole()); }
     function canPostNotifications() { return ['ADMIN', 'A_TEAM_STAFF', 'YOUTH_STAFF'].includes(getRole()); }
 
+    function isNotificationVisibleForCurrentUser(notif) {
+      if (!isAthleteRole()) return true;
+      const myTeamId = normalizeTeamId(currentUser?.allowedTeam);
+      const myTeamLabel = TEAM_LABELS[myTeamId] || '';
+      const targetRaw = String(notif?.target || '').trim();
+      if (targetRaw === 'Tüm Kadro') return true;
+      return targetRaw.toLowerCase() === myTeamLabel.toLowerCase();
+    }
+
+    function hasUserReadNotification(notifId, userId) {
+      if (!notifId || !userId) return false;
+      return notificationReadsList.some(
+        r => String(r.notificationId) === String(notifId) && String(r.userId) === String(userId)
+      );
+    }
+
+    function getReadersForNotification(notifId) {
+      return notificationReadsList.filter(r => String(r.notificationId) === String(notifId));
+    }
+
     function getAllowedTeamIdsForRole() {
-      if (getRole() === 'ATHLETE') {
+      if (isAthleteRole()) {
         return [normalizeTeamId(currentUser?.allowedTeam)];
       }
       return Object.keys(TEAM_LABELS);
@@ -1838,6 +1476,18 @@
       el.style.borderColor = ok ? '#fdba74' : '#fcd34d';
     }
 
+    async function sbRun(promise, label = 'Kayıt') {
+      const { error } = await promise;
+      if (error) {
+        console.error(label, error);
+        setSyncBadge('Kayıt hatası', false);
+        showLiveToast('Kaydedilemedi', error.message || 'Veritabanı işlemi başarısız.', true);
+        return false;
+      }
+      setSyncBadge('Supabase Bağlı', true);
+      return true;
+    }
+
     async function testSupabaseConnection() {
       if (!sb) { setSyncBadge('Yerel Mod', false); return false; }
       const { error } = await sb.from('portal_users').select('id').limit(1);
@@ -1846,22 +1496,43 @@
       return true;
     }
 
-    async function syncNotificationsFromSupabase() {
+    async function syncNotificationReadsFromSupabase() {
       if (!sb) return;
       const { data, error } = await sb
-        .from('portal_notifications')
+        .from('portal_notification_reads')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(50);
+        .limit(500);
 
       if (!error && Array.isArray(data)) {
-        notificationsList = data.map(n => ({
+        notificationReadsList = data.map(r => ({
+          id: r.id,
+          notificationId: r.notification_id,
+          userId: r.user_id,
+          userName: r.user_name,
+          team: normalizeTeamId(r.team),
+          readAt: r.read_at
+        }));
+        writeJson(KEYS.notificationReads, notificationReadsList);
+      }
+    }
+
+    async function syncNotificationsFromSupabase() {
+      if (!sb) return;
+      const [notifRes] = await Promise.all([
+        sb.from('portal_notifications').select('*').order('created_at', { ascending: false }).limit(50),
+        syncNotificationReadsFromSupabase()
+      ]);
+
+      if (!notifRes.error && Array.isArray(notifRes.data)) {
+        const prevReadMap = new Map(notificationsList.map(n => [String(n.id), Boolean(n.read)]));
+        notificationsList = notifRes.data.map(n => ({
           id: n.id,
           target: n.target,
           priority: n.priority,
           message: n.message,
           createdAt: n.created_label,
-          read: false
+          read: prevReadMap.get(String(n.id)) || false
         }));
         writeJson(KEYS.notifications, notificationsList);
         renderNotificationsUI();
@@ -1869,24 +1540,35 @@
     }
 
     async function insertNotificationSupabase(item) {
-      if (!sb || !item) return;
-      await sb.from('portal_notifications').insert({
-        id: String(item.id),
-        target: item.target,
-        priority: item.priority,
-        message: item.message,
-        created_label: item.createdAt
-      });
+      if (!sb || !item) return false;
+      return sbRun(
+        sb.from('portal_notifications').insert({
+          id: String(item.id),
+          target: item.target,
+          priority: item.priority,
+          message: item.message,
+          created_label: item.createdAt
+        }),
+        'Bildirim ekleme'
+      );
     }
 
     async function deleteNotificationSupabase(id) {
-      if (!sb || !id) return;
-      await sb.from('portal_notifications').delete().eq('id', String(id));
+      if (!sb || !id) return false;
+      await sb.from('portal_notification_reads').delete().eq('notification_id', String(id));
+      return sbRun(
+        sb.from('portal_notifications').delete().eq('id', String(id)),
+        'Bildirim silme'
+      );
     }
 
     async function clearNotificationsSupabase() {
-      if (!sb) return;
-      await sb.from('portal_notifications').delete().neq('id', '');
+      if (!sb) return false;
+      await sb.from('portal_notification_reads').delete().neq('id', '');
+      return sbRun(
+        sb.from('portal_notifications').delete().neq('id', ''),
+        'Bildirimleri temizleme'
+      );
     }
 
     async function syncFromSupabase() {
@@ -1894,13 +1576,12 @@
       const ok = await testSupabaseConnection();
       if (!ok) return;
 
-      const [evRes, usrRes, logRes] = await Promise.all([
+      const [evRes, usrRes] = await Promise.all([
         sb.from('calendar_events').select('*').order('start_time', { ascending: true }),
-        sb.from('portal_users').select('*'),
-        sb.from('portal_audit_logs').select('*').order('created_at', { ascending: false }).limit(200)
+        sb.from('portal_users').select('*')
       ]);
 
-      if (!evRes.error && Array.isArray(evRes.data) && evRes.data.length > 0) {
+      if (!evRes.error && Array.isArray(evRes.data)) {
         eventsList = evRes.data.map(row => applyTeamThemeToEvent({
           id: row.id,
           title: row.title,
@@ -1925,35 +1606,21 @@
         }));
         writeJson(KEYS.users, usersList);
       }
-
-      if (!logRes.error && Array.isArray(logRes.data)) {
-        auditLogsList = logRes.data.map(row => ({
-          id: row.id,
-          timestamp: row.timestamp_label,
-          actor: row.actor,
-          category: row.category,
-          action: row.action,
-          detail: row.detail
-        }));
-        writeJson(KEYS.auditLogs, auditLogsList);
-      }
     }
 
     async function insertAuditLogSupabase(logItem) {
-      if (!sb || !logItem) return;
-      await sb.from('portal_audit_logs').insert({
-        id: String(logItem.id),
-        timestamp_label: logItem.timestamp,
-        actor: logItem.actor,
-        category: logItem.category,
-        action: logItem.action,
-        detail: logItem.detail
-      });
-    }
-
-    async function clearAuditLogsSupabase() {
-      if (!sb) return;
-      await sb.from('portal_audit_logs').delete().neq('id', '');
+      if (!sb || !logItem) return false;
+      return sbRun(
+        sb.from('portal_audit_logs').insert({
+          id: String(logItem.id),
+          timestamp_label: logItem.timestamp,
+          actor: logItem.actor,
+          category: logItem.category,
+          action: logItem.action,
+          detail: logItem.detail
+        }),
+        'İşlem logu ekleme'
+      );
     }
 
     function logAuditAction(category, action, detail) {
@@ -1976,81 +1643,48 @@
       auditLogsList.unshift(logItem);
       if (auditLogsList.length > 200) auditLogsList = auditLogsList.slice(0, 200);
       writeJson(KEYS.auditLogs, auditLogsList);
-      renderAuditLogsTable();
       insertAuditLogSupabase(logItem);
     }
 
-    function renderAuditLogsTable() {
-      const tbody = document.getElementById('auditLogsTableBody');
-      if (!tbody) return;
-
-      const q = String(auditSearchQuery || '').trim().toLowerCase();
-      const filtered = auditLogsList.filter(item => {
-        const catOk = auditCategoryFilter === 'all' || item.category === auditCategoryFilter;
-        const text = `${item.actor} ${item.action} ${item.detail} ${item.timestamp}`.toLowerCase();
-        return catOk && (!q || text.includes(q));
-      });
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-5 px-4 text-center text-xs font-semibold text-slate-500">Kayıtlı işlem geçmişi bulunamadı.</td></tr>`;
-        return;
-      }
-
-      const catBadges = {
-        EVENT: 'background:#ffedd5;color:#c2410c;',
-        USER: 'background:#e0f2fe;color:#0369a1;',
-        AUTH: 'background:#dcfce7;color:#15803d;'
-      };
-      const catNames = { EVENT: 'Etkinlik', USER: 'Kullanıcı', AUTH: 'Oturum' };
-
-      tbody.innerHTML = filtered.map(item => `
-        <tr>
-          <td class="py-2.5 px-4 font-mono text-slate-600 whitespace-nowrap">${item.timestamp}</td>
-          <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">${item.actor}</td>
-          <td class="py-2.5 px-4 whitespace-nowrap">
-            <span class="notif-pill" style="${catBadges[item.category] || 'background:#f1f5f9;color:#334155;'}">${catNames[item.category] || item.category}</span>
-          </td>
-          <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">${item.action}</td>
-          <td class="py-2.5 px-4 text-slate-700">${item.detail}</td>
-        </tr>
-      `).join('');
-    }
-
     async function upsertUserSupabase(userObj) {
-      if (!sb || !userObj) return;
-      await sb.from('portal_users').upsert({
-        id: String(userObj.id),
-        username: userObj.username,
-        password: String(userObj.pass || ''),
-        full_name: userObj.name || userObj.username,
-        role: normalizeRole(userObj.userRole),
-        allowed_team: normalizeTeamId(userObj.allowedTeam || 'a-takimi')
-      }, { onConflict: 'id' });
-    }
-
-    async function deleteUserSupabase(userId) {
-      if (!sb || !userId) return;
-      await sb.from('portal_users').delete().eq('id', String(userId));
+      if (!sb || !userObj) return false;
+      return sbRun(
+        sb.from('portal_users').upsert({
+          id: String(userObj.id),
+          username: userObj.username,
+          password: String(userObj.pass || ''),
+          full_name: userObj.name || userObj.username,
+          role: normalizeRole(userObj.userRole),
+          allowed_team: normalizeTeamId(userObj.allowedTeam || 'a-takimi')
+        }, { onConflict: 'id' }),
+        'Kullanıcı kaydetme'
+      );
     }
 
     async function upsertEventSupabase(evObj) {
-      if (!sb || !evObj) return;
+      if (!sb || !evObj) return false;
       const themed = applyTeamThemeToEvent(evObj);
-      await sb.from('calendar_events').upsert({
-        id: String(themed.id),
-        title: themed.title,
-        start_time: themed.start,
-        end_time: themed.end,
-        background_color: themed.backgroundColor,
-        border_color: themed.borderColor,
-        text_color: themed.textColor,
-        extended_props: themed.extendedProps || {}
-      }, { onConflict: 'id' });
+      return sbRun(
+        sb.from('calendar_events').upsert({
+          id: String(themed.id),
+          title: themed.title,
+          start_time: themed.start,
+          end_time: themed.end,
+          background_color: themed.backgroundColor,
+          border_color: themed.borderColor,
+          text_color: themed.textColor,
+          extended_props: themed.extendedProps || {}
+        }, { onConflict: 'id' }),
+        'Etkinlik kaydetme'
+      );
     }
 
     async function deleteEventSupabase(eventId) {
-      if (!sb || !eventId) return;
-      await sb.from('calendar_events').delete().eq('id', String(eventId));
+      if (!sb || !eventId) return false;
+      return sbRun(
+        sb.from('calendar_events').delete().eq('id', String(eventId)),
+        'Etkinlik silme'
+      );
     }
 
     function populateTeamDropdownsForRole() {
@@ -2137,12 +1771,23 @@
       document.getElementById('notificationForm')?.classList.toggle('hidden', !canNotifyPost);
       document.getElementById('clearNotificationsBtn')?.classList.toggle('hidden', !canNotifyPost);
 
+      const notifHeading = document.getElementById('notificationModalHeading');
+      const notifSubHeading = document.getElementById('notifListSectionHeading');
+      if (isAthleteRole()) {
+        const myTeamName = TEAM_LABELS[normalizeTeamId(currentUser.allowedTeam)] || 'Takım';
+        if (notifHeading) notifHeading.textContent = `${myTeamName} — Takım Duyuruları`;
+        if (notifSubHeading) notifSubHeading.textContent = 'Duyuruları okuyup "Okudum" butonuna basarak onaylayın';
+      } else {
+        if (notifHeading) notifHeading.textContent = 'Antrenman & Tesis Bildirimleri';
+        if (notifSubHeading) notifSubHeading.textContent = 'Son Bildirimler & Sporcu Okundu Onayları';
+      }
+
       populateTeamDropdownsForRole();
+      renderNotificationsUI();
 
       const activeSection = Array.from(document.querySelectorAll('.tab-panel')).find(el => !el.classList.contains('hidden'));
       let currentTabId = activeSection ? activeSection.id.replace('tab-', '') : 'calendar';
       if (currentTabId === 'dashboard' && !menuPerms.dashboard) currentTabId = 'calendar';
-      if (currentTabId === 'users' && !menuPerms.users) currentTabId = 'calendar';
       switchTab(currentTabId);
     }
 
@@ -2152,7 +1797,11 @@
       const cleanPass = String(password || '').trim();
       const found = usersList.find(u => String(u.username).toLowerCase() === cleanUser && String(u.pass) === cleanPass);
       const errEl = document.getElementById('loginError');
-      if (!found) { errEl.classList.remove('hidden'); return false; }
+      if (!found) {
+        errEl.classList.remove('hidden');
+        logAuditAction('AUTH', 'Başarısız Giriş', `"${cleanUser || 'boş'}" kullanıcı adıyla hatalı giriş denemesi.`);
+        return false;
+      }
       errEl.classList.add('hidden');
       currentUser = {
         ...found,
@@ -2172,7 +1821,10 @@
     function switchTab(tabName) {
       const perms = getMenuPermissionsForRole(getRole());
       if (tabName === 'dashboard' && !perms.dashboard) tabName = 'calendar';
-      if (tabName === 'users' && !perms.users) tabName = 'calendar';
+      if (tabName === 'users') {
+        if (perms.users) window.location.href = './admin.html';
+        return;
+      }
 
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tabName)?.classList.remove('hidden');
@@ -2180,10 +1832,6 @@
 
       if (tabName === 'dashboard') renderDashboard();
       else if (tabName === 'calendar') renderSchedule();
-      else if (tabName === 'users') {
-        renderUsersTable();
-        renderAuditLogsTable();
-      }
     }
 
     function toDatetimeLocalValue(dateObj) {
@@ -2240,9 +1888,7 @@
       const lbl = document.getElementById('dashActiveRangeLabel');
       if (!lbl) return;
       if (dashStartDate || dashEndDate) {
-        const sText = dashStartDate || 'Başlangıç';
-        const eText = dashEndDate || 'Bitiş';
-        lbl.textContent = `Dönem: ${sText} – ${eText}`;
+        lbl.textContent = `Dönem: ${dashStartDate || 'Başlangıç'} – ${dashEndDate || 'Bitiş'}`;
       } else if (dashSelectedMonth !== 'all') {
         const [yStr, mStr] = dashSelectedMonth.split('-');
         const mName = new Date(Number(yStr), Number(mStr) - 1, 1).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
@@ -2270,14 +1916,10 @@
       const rangeText = document.getElementById('dashActiveRangeLabel')?.textContent || 'Dönem: Tüm Sezon';
 
       const teamStats = {};
-      Object.keys(TEAM_LABELS).forEach(tId => {
-        teamStats[tId] = { count: 0, hours: 0, courtCounts: {} };
-      });
+      Object.keys(TEAM_LABELS).forEach(tId => { teamStats[tId] = { count: 0, hours: 0, courtCounts: {} }; });
 
       const courtStats = {};
-      VALID_COURT_IDS.forEach(cId => {
-        courtStats[cId] = { count: 0, hours: 0 };
-      });
+      VALID_COURT_IDS.forEach(cId => { courtStats[cId] = { count: 0, hours: 0 }; });
 
       let totalSessions = 0;
       let totalHours = 0;
@@ -2328,20 +1970,10 @@
         .map(ev => {
           const sDate = new Date(ev.start);
           const eDate = ev.end ? new Date(ev.end) : new Date(sDate.getTime() + 60 * 60 * 1000);
-          const dateStr = !Number.isNaN(sDate.getTime())
-            ? sDate.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })
-            : '-';
-          const startStr = !Number.isNaN(sDate.getTime())
-            ? sDate.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-            : '-';
-          const endStr = !Number.isNaN(eDate.getTime())
-            ? eDate.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-            : '-';
-
           return {
-            'Tarih': dateStr,
-            'Başlangıç': startStr,
-            'Bitiş': endStr,
+            'Tarih': !Number.isNaN(sDate.getTime()) ? sDate.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-',
+            'Başlangıç': !Number.isNaN(sDate.getTime()) ? sDate.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '-',
+            'Bitiş': !Number.isNaN(eDate.getTime()) ? eDate.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '-',
             'Süre': formatDurationHours(getEventDurationHours(ev)),
             'Takım': TEAM_LABELS[normalizeTeamId(ev.extendedProps?.team)] || 'A Takımı',
             'Saha / Alan': COURT_LABELS[normalizeCourtId(ev.extendedProps?.court)] || 'Ana Saha',
@@ -2363,16 +1995,10 @@
       if (!kpiGrid || !teamBody || !courtBreakdown) return;
 
       const filteredEvs = getDashboardFilteredEvents();
-
       const teamStats = {};
-      Object.keys(TEAM_LABELS).forEach(tId => {
-        teamStats[tId] = { count: 0, hours: 0, courtCounts: {} };
-      });
-
+      Object.keys(TEAM_LABELS).forEach(tId => { teamStats[tId] = { count: 0, hours: 0, courtCounts: {} }; });
       const courtStats = {};
-      VALID_COURT_IDS.forEach(cId => {
-        courtStats[cId] = { count: 0, hours: 0 };
-      });
+      VALID_COURT_IDS.forEach(cId => { courtStats[cId] = { count: 0, hours: 0 }; });
 
       let totalSessions = 0;
       let totalHours = 0;
@@ -2381,7 +2007,6 @@
         const tId = normalizeTeamId(ev.extendedProps?.team);
         const cId = normalizeCourtId(ev.extendedProps?.court);
         const dur = getEventDurationHours(ev);
-
         totalSessions += 1;
         totalHours += dur;
 
@@ -2463,9 +2088,7 @@
               <span>${COURT_LABELS[cId]}</span>
               <span style="color:#c2410c;">${st.count} plan • ${formatDurationHours(st.hours)}</span>
             </div>
-            <div class="dash-bar-track">
-              <div class="dash-bar-fill" style="width:${pct}%;"></div>
-            </div>
+            <div class="dash-bar-track"><div class="dash-bar-fill" style="width:${pct}%;"></div></div>
           </div>
         `;
       }).join('');
@@ -2517,7 +2140,7 @@
         const e = ev.end ? new Date(ev.end).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
         const teamName = TEAM_LABELS[normalizeTeamId(ev.extendedProps?.team)] || 'A Takımı';
         const courtName = COURT_LABELS[normalizeCourtId(ev.extendedProps?.court)] || 'Ana Saha';
-        return `<div class="conflict-item-pill">${teamName} • <strong>${ev.title}</strong> (${s}${e ? ' - ' + e : ''} • ${courtName})</div>`;
+        return `<div class="conflict-item-pill">${teamName} • <strong>${escapeHtml(ev.title)}</strong> (${s}${e ? ' - ' + e : ''} • ${courtName})</div>`;
       }).join('');
     }
 
@@ -2689,6 +2312,62 @@
       openWhatsAppWithText(msg);
     });
 
+    // Canlı .ics Takvim Aboneliği
+    const icsSubscribeModal = document.getElementById('icsSubscribeModal');
+
+    function updateIcsFeedUrlDisplay() {
+      const sel = document.getElementById('icsTeamSelect');
+      const urlInput = document.getElementById('icsFeedUrlInput');
+      const directLink = document.getElementById('downloadIcsDirectLink');
+      if (!sel || !urlInput) return;
+
+      const teamVal = sel.value || 'all';
+      const feedUrl = `${window.location.origin}/api/calendar?team=${encodeURIComponent(teamVal)}`;
+      urlInput.value = feedUrl;
+      if (directLink) directLink.href = feedUrl;
+    }
+
+    document.getElementById('openIcsSubscribeBtn')?.addEventListener('click', () => {
+      const sel = document.getElementById('icsTeamSelect');
+      const allowed = getAllowedTeamIdsForRole();
+      if (sel) {
+        if (allowed.length === 1) {
+          sel.innerHTML = `<option value="${allowed[0]}">${TEAM_LABELS[allowed[0]]}</option>`;
+          sel.value = allowed[0];
+          sel.disabled = true;
+        } else {
+          sel.innerHTML = `<option value="all">Tüm Takımlar</option>` +
+            allowed.map(id => `<option value="${id}">${TEAM_LABELS[id]}</option>`).join('');
+          sel.disabled = false;
+          sel.value = selectedTeam !== 'all' ? selectedTeam : 'all';
+        }
+      }
+      updateIcsFeedUrlDisplay();
+      icsSubscribeModal?.classList.remove('hidden');
+      icsSubscribeModal?.classList.add('flex');
+    });
+
+    document.getElementById('icsTeamSelect')?.addEventListener('change', updateIcsFeedUrlDisplay);
+    document.getElementById('closeIcsModalTopBtn')?.addEventListener('click', () => {
+      icsSubscribeModal?.classList.add('hidden');
+      icsSubscribeModal?.classList.remove('flex');
+    });
+
+    document.getElementById('copyIcsUrlBtn')?.addEventListener('click', async () => {
+      const val = document.getElementById('icsFeedUrlInput')?.value || '';
+      if (!val) return;
+      try { await navigator.clipboard.writeText(val); alert('Canlı takvim URL adresi panoya kopyalandı.'); } catch { alert(val); }
+    });
+
+    document.getElementById('shareIcsWhatsappBtn')?.addEventListener('click', () => {
+      const sel = document.getElementById('icsTeamSelect');
+      const teamLabel = sel?.options[sel.selectedIndex]?.text || 'Antrenman Programı';
+      const feedUrl = document.getElementById('icsFeedUrlInput')?.value || '';
+      if (!feedUrl) return;
+      const msg = `*Eczacıbaşı SK — Canlı Antrenman Takvimi (${teamLabel})*\n\nAntrenman saatlerinin Google Takvim'inize otomatik düşmesi için aşağıdaki bağlantıyı kopyalayıp Google Takvim (calendar.google.com) → Diğer takvimler (+) → "URL ile ekle" bölümüne yapıştırın:\n\n${feedUrl}`;
+      openWhatsAppWithText(msg);
+    });
+
     function getFilteredEvents() {
       const allowedTeams = getAllowedTeamIdsForRole();
       return eventsList.filter(ev => {
@@ -2843,10 +2522,10 @@
               : `left:6px;right:6px;`;
 
             return `
-              <button type="button" data-edit-event-id="${ev.id}" class="daily-event-span-block"
+              <button type="button" data-edit-event-id="${escapeHtml(ev.id)}" class="daily-event-span-block"
                 style="top:${topInsideCellPx}px;${horizontalInset}height:${blockHeightPx}px;background:${theme.bg};border:1px solid ${theme.border};color:${theme.text};">
                 <div class="daily-event-meta-line">${timeRange} • ${teamTag} • ${courtTag}</div>
-                <div class="daily-event-title-line">${ev.title}</div>
+                <div class="daily-event-title-line">${escapeHtml(ev.title)}</div>
               </button>
             `;
           }).join('');
@@ -2874,7 +2553,7 @@
 
       calendarInstance = new FullCalendar.Calendar(calEl, {
         initialView: fcView,
-        initialDate: activeDate.toISOString().slice(0, 10),
+        initialDate: activeDate,
         locale: 'tr',
         firstDay: 1,
         selectable: canSched,
@@ -2890,18 +2569,28 @@
           return {
             html: `<div style="padding:2px 4px;line-height:1.25;">
               <div style="font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${timePrefix}${teamName} • ${courtName}</div>
-              <div style="font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${arg.event.title}</div>
+              <div style="font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(arg.event.title)}</div>
             </div>`
           };
         },
         select(info) {
           if (!canManageSchedule()) return;
-          openEventModalWithRange(info.start, info.end);
+          const startDt = new Date(info.start);
+          let endDt = new Date(info.end);
+          if (startDt.getHours() === 0 && startDt.getMinutes() === 0) {
+            startDt.setHours(18, 0, 0, 0);
+            endDt = new Date(startDt.getTime() + 60 * 60 * 1000);
+          }
+          openEventModalWithRange(startDt, endDt);
           calendarInstance.unselect();
         },
         dateClick(info) {
           if (!canManageSchedule()) return;
-          openEventModalWithRange(info.date, new Date(info.date.getTime() + 60 * 60 * 1000));
+          const startDt = new Date(info.date);
+          if (startDt.getHours() === 0 && startDt.getMinutes() === 0) {
+            startDt.setHours(18, 0, 0, 0);
+          }
+          openEventModalWithRange(startDt, new Date(startDt.getTime() + 60 * 60 * 1000));
         },
         eventClick(info) {
           const found = eventsList.find(e => String(e.id) === String(info.event.id));
@@ -2933,84 +2622,56 @@
       }
     }
 
-    function getFilteredUsers() {
-      const q = String(userSearchQuery || '').trim().toLowerCase();
-      return usersList.filter(u => {
-        const role = normalizeRole(u.userRole);
-        const roleOk = selectedUserRoleFilter === 'all' || role === selectedUserRoleFilter;
-        const nameMatch = String(u.name || '').toLowerCase().includes(q);
-        const userMatch = String(u.username || '').toLowerCase().includes(q);
-        const searchOk = !q || nameMatch || userMatch;
-        return roleOk && searchOk;
-      });
-    }
+    async function acknowledgeNotification(notifId) {
+      if (!currentUser || !notifId) return;
+      const cleanNotifId = String(notifId);
+      const cleanUserId = String(currentUser.id);
+      if (hasUserReadNotification(cleanNotifId, cleanUserId)) return;
 
-    function renderUsersTable() {
-      const tbody = document.getElementById('adminUsersTableBody');
-      const countLabel = document.getElementById('adminUserCountLabel');
-      if (!tbody) return;
+      const now = new Date();
+      const readAt = now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }) +
+        ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
-      const filteredUsers = getFilteredUsers();
-      if (countLabel) {
-        countLabel.textContent = `${filteredUsers.length} / ${usersList.length} kullanıcı`;
+      const readItem = {
+        id: `read-${cleanNotifId}-${cleanUserId}`,
+        notificationId: cleanNotifId,
+        userId: cleanUserId,
+        userName: currentUser.name || currentUser.username,
+        team: normalizeTeamId(currentUser.allowedTeam),
+        readAt
+      };
+
+      notificationReadsList.unshift(readItem);
+      writeJson(KEYS.notificationReads, notificationReadsList);
+      renderNotificationsUI();
+
+      if (sb) {
+        await sbRun(
+          sb.from('portal_notification_reads').upsert({
+            id: readItem.id,
+            notification_id: readItem.notificationId,
+            user_id: readItem.userId,
+            user_name: readItem.userName,
+            team: readItem.team,
+            read_at: readItem.readAt
+          }, { onConflict: 'id' }),
+          'Duyuru okundu onayı'
+        );
       }
-
-      if (filteredUsers.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="5" class="py-6 px-4 text-center text-xs font-semibold text-slate-500">
-              Arama veya rol filtresine uygun kullanıcı bulunamadı.
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      const roleOptionsHtml = (selectedRole) => VALID_ROLES.map(rk =>
-        `<option value="${rk}" ${normalizeRole(selectedRole) === rk ? 'selected' : ''}>${ROLE_LABELS[rk]}</option>`
-      ).join('');
-
-      tbody.innerHTML = filteredUsers.map(u => {
-        const isCurrentSessionUser = currentUser && String(currentUser.id) === String(u.id);
-        const isPassVisible = visiblePasswordUserIds.has(String(u.id));
-        const rawPass = String(u.pass || '');
-        const maskedPass = rawPass ? '•'.repeat(Math.min(Math.max(rawPass.length, 6), 12)) : '-';
-        const athleteTeamBadge = normalizeRole(u.userRole) === 'ATHLETE'
-          ? `<div style="font-size:10px;font-weight:700;color:#c2410c;margin-top:3px;">Takım: ${TEAM_LABELS[normalizeTeamId(u.allowedTeam)]}</div>`
-          : '';
-
-        return `
-          <tr data-user-id="${u.id}">
-            <td class="py-3 px-4 font-semibold text-slate-900">${u.name}</td>
-            <td class="py-3 px-4 text-slate-700">${u.username}</td>
-            <td class="py-3 px-4">
-              <div class="pass-cell-wrap">
-                <span class="font-mono text-xs text-slate-700">${isPassVisible ? rawPass : maskedPass}</span>
-                <button type="button" data-user-action="toggle-pass" data-id="${u.id}" class="pass-toggle-mini-btn">
-                  ${isPassVisible ? 'Gizle' : 'Göster'}
-                </button>
-              </div>
-            </td>
-            <td class="py-3 px-4">
-              <select data-user-action="role" data-id="${u.id}" class="portal-select" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;">
-                ${roleOptionsHtml(u.userRole)}
-              </select>
-              ${athleteTeamBadge}
-            </td>
-            <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
-              <button type="button" data-user-action="edit" data-id="${u.id}" class="portal-btn portal-btn-sky">Düzenle</button>
-              ${!isCurrentSessionUser ? `<button type="button" data-user-action="delete" data-id="${u.id}" class="portal-btn portal-btn-rose">Sil</button>` : `<span style="font-size:11px;color:#94a3b8;">Aktif</span>`}
-            </td>
-          </tr>
-        `;
-      }).join('');
     }
 
     function renderNotificationsUI() {
       const badge = document.getElementById('unreadBadge');
       const mobileBadge = document.getElementById('mobileUnreadBadge');
       const listEl = document.getElementById('notificationsList');
-      const unreadCount = notificationsList.filter(n => !n.read).length;
+
+      const visibleNotifications = notificationsList.filter(isNotificationVisibleForCurrentUser);
+      const isAthlete = isAthleteRole();
+      const myUserId = currentUser ? String(currentUser.id) : '';
+
+      const unreadCount = isAthlete
+        ? visibleNotifications.filter(n => !hasUserReadNotification(n.id, myUserId)).length
+        : visibleNotifications.filter(n => !n.read).length;
 
       if (badge) badge.textContent = String(unreadCount);
       if (mobileBadge) {
@@ -3019,26 +2680,68 @@
       }
 
       if (!listEl) return;
-      if (notificationsList.length === 0) {
-        listEl.innerHTML = `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">Henüz kayıtlı bildirim bulunmuyor.</div>`;
+      if (visibleNotifications.length === 0) {
+        listEl.innerHTML = `<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">Takımınıza ait kayıtlı duyuru bulunmuyor.</div>`;
         return;
       }
 
       const canPost = canPostNotifications();
-      listEl.innerHTML = notificationsList.map(n => {
+      listEl.innerHTML = visibleNotifications.map(n => {
         const isCritical = n.priority === 'Kritik';
         const pillStyle = isCritical ? 'background:#e11d48;color:#ffffff;' : 'background:#ffedd5;color:#c2410c;';
+        const safeId = escapeHtml(n.id);
+
+        if (isAthlete) {
+          const isAcked = hasUserReadNotification(n.id, myUserId);
+          const myReadObj = notificationReadsList.find(
+            r => String(r.notificationId) === String(n.id) && String(r.userId) === myUserId
+          );
+
+          return `
+            <div class="notif-item-card ${isCritical ? 'is-critical' : ''} ${!isAcked ? 'is-unread-athlete' : ''}">
+              <div style="display:flex;flex-direction:column;gap:5px;min-width:0;flex:1;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11px;font-weight:700;">
+                  <span class="notif-pill" style="${pillStyle}">${escapeHtml(n.priority)}</span>
+                  <span class="notif-pill" style="background:#f1f5f9;color:#334155;">${escapeHtml(n.target)}</span>
+                  <span style="color:#94a3b8;font-weight:600;">${escapeHtml(n.createdAt)}</span>
+                </div>
+                <p style="font-size:12px;font-weight:600;color:#0f172a;margin:0;line-height:1.45;">${escapeHtml(n.message)}</p>
+              </div>
+              <div style="flex-shrink:0;display:flex;align-items:center;">
+                ${isAcked
+                  ? `<span class="notif-ack-done">✓ Okundu${myReadObj?.readAt ? ' • ' + escapeHtml(myReadObj.readAt) : ''}</span>`
+                  : `<button type="button" data-notif-ack="${safeId}" class="notif-ack-btn">Okudum</button>`}
+              </div>
+            </div>
+          `;
+        }
+
+        const readers = getReadersForNotification(n.id);
+        const isExpanded = expandedReaderNotifIds.has(String(n.id));
+        const readersHtml = readers.length > 0
+          ? `<div class="notif-readers-bar">
+              <span style="font-weight:800;color:#158034;">✓ ${readers.length} Sporcu Okudu</span>
+              <button type="button" data-toggle-readers="${safeId}" style="border:1px solid #86efac;background:#f0fdf4;color:#166534;border-radius:8px;padding:2px 8px;font-size:10px;font-weight:800;cursor:pointer;">
+                ${isExpanded ? 'Gizle' : 'Okuyanları Gör'}
+              </button>
+              ${isExpanded ? `<div style="width:100%;display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;">
+                ${readers.map(r => `<span class="notif-reader-chip">${escapeHtml(r.userName)} (${escapeHtml(TEAM_LABELS[r.team] || r.team)} • ${escapeHtml(r.readAt)})</span>`).join('')}
+              </div>` : ''}
+            </div>`
+          : `<div class="notif-readers-bar"><span style="color:#94a3b8;font-weight:600;">Henüz sporcu onayı yok</span></div>`;
+
         return `
           <div class="notif-item-card ${isCritical ? 'is-critical' : ''}">
             <div style="display:flex;flex-direction:column;gap:5px;min-width:0;flex:1;">
               <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11px;font-weight:700;">
-                <span class="notif-pill" style="${pillStyle}">${n.priority}</span>
-                <span class="notif-pill" style="background:#f1f5f9;color:#334155;">${n.target}</span>
-                <span style="color:#94a3b8;font-weight:600;">${n.createdAt}</span>
+                <span class="notif-pill" style="${pillStyle}">${escapeHtml(n.priority)}</span>
+                <span class="notif-pill" style="background:#f1f5f9;color:#334155;">${escapeHtml(n.target)}</span>
+                <span style="color:#94a3b8;font-weight:600;">${escapeHtml(n.createdAt)}</span>
               </div>
-              <p style="font-size:12px;font-weight:600;color:#0f172a;margin:0;line-height:1.45;">${n.message}</p>
+              <p style="font-size:12px;font-weight:600;color:#0f172a;margin:0;line-height:1.45;">${escapeHtml(n.message)}</p>
+              ${readersHtml}
             </div>
-            ${canPost ? `<button type="button" data-notif-delete="${n.id}" style="border:none;background:transparent;font-size:13px;font-weight:700;color:#94a3b8;cursor:pointer;padding:2px 6px;">✕</button>` : ''}
+            ${canPost ? `<button type="button" aria-label="Kapat" data-notif-delete="${safeId}" style="border:none;background:transparent;font-size:13px;font-weight:700;color:#94a3b8;cursor:pointer;padding:2px 6px;">✕</button>` : ''}
           </div>
         `;
       }).join('');
@@ -3051,10 +2754,10 @@
       card.style.cssText = `pointer-events:auto;background:#ffffff;border:1px solid ${isCritical ? '#fda4af' : '#fdba74'};border-left:5px solid ${isCritical ? '#e11d48' : '#ea580c'};border-radius:14px;padding:12px 14px;box-shadow:0 14px 30px -10px rgba(15,23,42,0.25);color:#0f172a;font-size:12px;transition:opacity 0.25s ease,transform 0.25s ease;`;
       card.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-          <span style="font-weight:800;color:${isCritical ? '#be123c' : '#c2410c'};">${title}</span>
-          <button type="button" style="border:none;background:transparent;color:#94a3b8;font-weight:700;cursor:pointer;">✕</button>
+          <span style="font-weight:800;color:${isCritical ? '#be123c' : '#c2410c'};">${escapeHtml(title)}</span>
+          <button type="button" aria-label="Kapat" style="border:none;background:transparent;color:#94a3b8;font-weight:700;cursor:pointer;">✕</button>
         </div>
-        <div style="color:#334155;line-height:1.45;font-weight:500;">${bodyText}</div>
+        <div style="color:#334155;line-height:1.45;font-weight:500;">${escapeHtml(bodyText)}</div>
       `;
       const removeCard = () => { card.style.opacity = '0'; card.style.transform = 'translateY(8px)'; setTimeout(() => card.remove(), 250); };
       card.querySelector('button')?.addEventListener('click', removeCard);
@@ -3086,75 +2789,40 @@
       writeJson(KEYS.notifications, notificationsList);
       renderNotificationsUI();
       if (persistToSupabase) insertNotificationSupabase(newItem);
-      if (showToast) showLiveToast(`${target} • ${priority}`, message, priority === 'Kritik');
+      if (showToast && isNotificationVisibleForCurrentUser(newItem)) {
+        showLiveToast(`${target} • ${priority}`, message, priority === 'Kritik');
+      }
     }
 
     function refreshAll() {
       renderDashboard();
       renderSchedule();
-      renderUsersTable();
-      renderAuditLogsTable();
       renderNotificationsUI();
     }
 
     function performLogout() {
+      if (currentUser) {
+        logAuditAction('AUTH', 'Çıkış Yapıldı', `${currentUser.username} hesabından çıkış yapıldı.`);
+      }
       currentUser = null;
       localStorage.removeItem(KEYS.session);
       applySessionUI();
     }
 
-    function toggleAthleteTeamFields() {
-      const addRole = normalizeRole(document.getElementById('newUserRole')?.value);
-      const newTeamWrap = document.getElementById('newUserTeamWrap');
-      if (newTeamWrap) {
-        newTeamWrap.style.display = addRole === 'ATHLETE' ? 'block' : 'none';
-      }
-
-      const editRole = normalizeRole(document.getElementById('editUserRole')?.value);
-      const editTeamWrap = document.getElementById('editUserTeamWrap');
-      if (editTeamWrap) {
-        editTeamWrap.style.display = editRole === 'ATHLETE' ? 'block' : 'none';
-      }
-    }
-
-    document.getElementById('newUserRole')?.addEventListener('change', toggleAthleteTeamFields);
-    document.getElementById('editUserRole')?.addEventListener('change', toggleAthleteTeamFields);
-
-    // Tema geçişi
     applyTheme(localStorage.getItem(KEYS.theme) || 'light');
-    document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
-      applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark');
-    });
-    document.getElementById('mobileThemeBtn')?.addEventListener('click', () => {
-      applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark');
-    });
+    document.getElementById('themeToggleBtn')?.addEventListener('click', () => applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark'));
+    document.getElementById('mobileThemeBtn')?.addEventListener('click', () => applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark'));
 
-    // Push bildirimi izni
     document.getElementById('enablePushBtn')?.addEventListener('click', async () => {
-      if (!('Notification' in window)) {
-        alert('Bu tarayıcı bildirim özelliğini desteklemiyor.');
-        return;
-      }
+      if (!('Notification' in window)) { alert('Bu tarayıcı bildirim özelliğini desteklemiyor.'); return; }
       const perm = await Notification.requestPermission();
-      if (perm === 'granted') {
-        triggerBrowserPush('Eczacıbaşı SK Portal', 'Anlık bildirimler başarıyla aktifleştirildi.');
-      } else {
-        alert('Bildirim izni verilmedi. Tarayıcı ayarlarından izin verebilirsiniz.');
-      }
+      if (perm === 'granted') triggerBrowserPush('Eczacıbaşı SK Portal', 'Tarayıcı bildirimleri başarıyla aktifleştirildi.');
+      else alert('Bildirim izni verilmedi. Tarayıcı ayarlarından izin verebilirsiniz.');
     });
 
-    // Hızlı şifre değiştirme
     const changePassModal = document.getElementById('changePassModal');
-    function openChangePassModal() {
-      if (!currentUser) return;
-      changePassModal?.classList.remove('hidden');
-      changePassModal?.classList.add('flex');
-    }
-    function closeChangePassModal() {
-      changePassModal?.classList.add('hidden');
-      changePassModal?.classList.remove('flex');
-      document.getElementById('changePassForm')?.reset();
-    }
+    function openChangePassModal() { if (!currentUser) return; changePassModal?.classList.remove('hidden'); changePassModal?.classList.add('flex'); }
+    function closeChangePassModal() { changePassModal?.classList.add('hidden'); changePassModal?.classList.remove('flex'); document.getElementById('changePassForm')?.reset(); }
 
     document.getElementById('openChangePassBtn')?.addEventListener('click', openChangePassModal);
     document.getElementById('mobilePassBtn')?.addEventListener('click', openChangePassModal);
@@ -3168,49 +2836,37 @@
       const newPass = document.getElementById('newSelfPassInput').value.trim();
       const confPass = document.getElementById('confirmSelfPassInput').value.trim();
 
-      if (curPass !== String(currentUser.pass || '')) {
-        alert('Mevcut şifreniz hatalı.');
-        return;
-      }
+      if (curPass !== String(currentUser.pass || '')) { alert('Mevcut şifreniz hatalı.'); return; }
       const err = validatePasswordComplexity(newPass);
       if (err) { alert(err); return; }
-      if (newPass !== confPass) {
-        alert('Yeni şifreler birbiriyle eşleşmiyor.');
-        return;
-      }
+      if (newPass !== confPass) { alert('Yeni şifreler birbiriyle eşleşmiyor.'); return; }
 
       const idx = usersList.findIndex(u => String(u.id) === String(currentUser.id));
       const updatedUser = { ...(idx >= 0 ? usersList[idx] : currentUser), pass: newPass };
+      const saved = await upsertUserSupabase(updatedUser);
+      if (!saved && sb) return;
       if (idx >= 0) usersList[idx] = updatedUser;
       currentUser = { ...updatedUser };
 
       writeJson(KEYS.users, usersList);
       writeJson(KEYS.session, currentUser);
-      await upsertUserSupabase(updatedUser);
       logAuditAction('USER', 'Şifre Değiştirildi', `${currentUser.name || currentUser.username} kendi şifresini güncelledi.`);
       alert('Şifreniz başarıyla güncellendi.');
       closeChangePassModal();
     });
 
     const filterModal = document.getElementById('filterModal');
-
     function openFilterModal() {
       switchTab('calendar');
       const allowed = getAllowedTeamIdsForRole();
       const areaEl = document.getElementById('areaFilterSelect');
       const teamEl = document.getElementById('teamFilterSelect');
       if (areaEl) areaEl.value = selectedArea;
-      if (teamEl) {
-        teamEl.value = allowed.length === 1 ? allowed[0] : selectedTeam;
-      }
+      if (teamEl) teamEl.value = allowed.length === 1 ? allowed[0] : selectedTeam;
       filterModal?.classList.remove('hidden');
       filterModal?.classList.add('flex');
     }
-
-    function closeFilterModal() {
-      filterModal?.classList.add('hidden');
-      filterModal?.classList.remove('flex');
-    }
+    function closeFilterModal() { filterModal?.classList.add('hidden'); filterModal?.classList.remove('flex'); }
 
     document.getElementById('openFilterModalBtn')?.addEventListener('click', openFilterModal);
     document.getElementById('mNavFilter')?.addEventListener('click', openFilterModal);
@@ -3245,16 +2901,17 @@
         const [yStr, mStr] = dashSelectedMonth.split('-');
         const yearNum = Number(yStr);
         const monthIdx = Number(mStr) - 1;
-        const firstDay = `${yearNum}-${String(monthIdx + 1).padStart(2, '0')}-01`;
+        dashStartDate = `${yearNum}-${String(monthIdx + 1).padStart(2, '0')}-01`;
         const lastDateObj = new Date(yearNum, monthIdx + 1, 0);
-        const lastDay = `${yearNum}-${String(monthIdx + 1).padStart(2, '0')}-${String(lastDateObj.getDate()).padStart(2, '0')}`;
-        dashStartDate = firstDay;
-        dashEndDate = lastDay;
-        const startInp = document.getElementById('dashStartDate');
-        const endInp = document.getElementById('dashEndDate');
-        if (startInp) startInp.value = dashStartDate;
-        if (endInp) endInp.value = dashEndDate;
+        dashEndDate = `${yearNum}-${String(monthIdx + 1).padStart(2, '0')}-${String(lastDateObj.getDate()).padStart(2, '0')}`;
+      } else {
+        dashStartDate = '';
+        dashEndDate = '';
       }
+      const startInp = document.getElementById('dashStartDate');
+      const endInp = document.getElementById('dashEndDate');
+      if (startInp) startInp.value = dashStartDate;
+      if (endInp) endInp.value = dashEndDate;
       renderDashboard();
     });
 
@@ -3290,13 +2947,9 @@
     document.getElementById('dashboardGoCalendarBtn')?.addEventListener('click', () => switchTab('calendar'));
 
     document.getElementById('dashExportExcelBtn')?.addEventListener('click', () => {
-      if (!window.XLSX) {
-        alert('Excel kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.');
-        return;
-      }
+      if (!window.XLSX) { alert('Excel kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.'); return; }
       const { rangeText, totalSessions, totalHours, teamRows, courtRows, detailRows } = buildDashboardReportData();
       const wb = XLSX.utils.book_new();
-
       const summarySheet = XLSX.utils.json_to_sheet([
         { 'Bilgi': 'Rapor', 'Değer': 'Eczacıbaşı SK — Sezon Antrenman & Tesis Raporu' },
         { 'Bilgi': 'Filtre', 'Değer': rangeText },
@@ -3306,107 +2959,22 @@
       ]);
       const teamSheet = XLSX.utils.json_to_sheet(teamRows);
       const courtSheet = XLSX.utils.json_to_sheet(courtRows);
-      const detailSheet = XLSX.utils.json_to_sheet(
-        detailRows.length > 0 ? detailRows : [{ 'Bilgi': 'Seçili dönemde antrenman kaydı bulunamadı.' }]
-      );
-
-      detailSheet['!cols'] = [
-        { wch: 12 },
-        { wch: 10 },
-        { wch: 10 },
-        { wch: 10 },
-        { wch: 16 },
-        { wch: 26 },
-        { wch: 34 }
-      ];
-
+      const detailSheet = XLSX.utils.json_to_sheet(detailRows.length > 0 ? detailRows : [{ 'Bilgi': 'Seçili dönemde antrenman kaydı bulunamadı.' }]);
+      detailSheet['!cols'] = [{ wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 16 }, { wch: 26 }, { wch: 34 }];
       XLSX.utils.book_append_sheet(wb, summarySheet, 'Özet');
       XLSX.utils.book_append_sheet(wb, teamSheet, 'Takım İstatistikleri');
       XLSX.utils.book_append_sheet(wb, courtSheet, 'Saha Kullanımı');
       XLSX.utils.book_append_sheet(wb, detailSheet, 'Antrenman Detayları');
-
-      const fileDate = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(wb, `Eczacibasi_SK_Dashboard_Rapor_${fileDate}.xlsx`);
+      XLSX.writeFile(wb, `Eczacibasi_SK_Dashboard_Rapor_${new Date().toISOString().slice(0, 10)}.xlsx`);
     });
 
     document.getElementById('dashExportPdfBtn')?.addEventListener('click', () => {
       const { rangeText, totalSessions, totalHours, teamRows, courtRows } = buildDashboardReportData();
       const printWin = window.open('', '_blank', 'width=960,height=720');
-      if (!printWin) {
-        alert('Açılır pencere engellendi. Lütfen tarayıcı izinlerini kontrol edin.');
-        return;
-      }
-
-      const teamTrs = teamRows.map(r => `
-        <tr>
-          <td><strong>${r['Takım']}</strong></td>
-          <td style="text-align:center;">${r['Antrenman Sayısı']}</td>
-          <td style="text-align:center;">${r['Toplam Süre']}</td>
-          <td style="text-align:center;">${r['Ortalama Süre']}</td>
-          <td>${r['En Çok Kullanılan Saha']}</td>
-        </tr>
-      `).join('');
-
-      const courtTrs = courtRows.map(r => `
-        <tr>
-          <td><strong>${r['Saha / Alan']}</strong></td>
-          <td style="text-align:center;">${r['Plan Sayısı']}</td>
-          <td style="text-align:center;">${r['Toplam Kullanım']}</td>
-        </tr>
-      `).join('');
-
-      printWin.document.write(`
-        <!DOCTYPE html>
-        <html lang="tr">
-        <head>
-          <meta charset="UTF-8" />
-          <title>Eczacıbaşı SK — Dashboard Raporu</title>
-          <style>
-            body { font-family: Arial, sans-serif; color: #0f172a; padding: 24px; }
-            .head { border-bottom: 3px solid #ea580c; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; }
-            .head h1 { margin: 0; font-size: 20px; color: #c2410c; }
-            .meta { font-size: 12px; color: #475569; }
-            .kpi-row { display: flex; gap: 16px; margin-bottom: 20px; }
-            .kpi { flex: 1; border: 1px solid #fed7aa; background: #fff7ed; border-radius: 10px; padding: 12px; }
-            .kpi-label { font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: bold; }
-            .kpi-val { font-size: 20px; font-weight: bold; margin-top: 4px; color: #0f172a; }
-            h2 { font-size: 14px; margin: 18px 0 8px; color: #0f172a; }
-            table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 16px; }
-            th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
-            th { background: #fff7ed; color: #9a3412; text-transform: uppercase; font-size: 11px; }
-            @media print { body { padding: 0; } }
-          </style>
-        </head>
-        <body>
-          <div class="head">
-            <div>
-              <h1>Eczacıbaşı Spor Kulübü — Tesis &amp; Antrenman Raporu</h1>
-              <div class="meta">${rangeText}</div>
-            </div>
-            <div class="meta">Tarih: ${new Date().toLocaleString('tr-TR')}</div>
-          </div>
-          <div class="kpi-row">
-            <div class="kpi"><div class="kpi-label">Toplam Antrenman</div><div class="kpi-val">${totalSessions}</div></div>
-            <div class="kpi"><div class="kpi-label">Toplam Antrenman Süresi</div><div class="kpi-val">${formatDurationHours(totalHours)}</div></div>
-          </div>
-          <h2>Takımlara Göre Antrenman İstatistikleri</h2>
-          <table>
-            <thead>
-              <tr><th>Takım</th><th style="text-align:center;">Antrenman</th><th style="text-align:center;">Toplam Süre</th><th style="text-align:center;">Ort. Süre</th><th>En Çok Kullanılan Saha</th></tr>
-            </thead>
-            <tbody>${teamTrs}</tbody>
-          </table>
-          <h2>Saha Bazlı Kullanım</h2>
-          <table>
-            <thead>
-              <tr><th>Saha / Alan</th><th style="text-align:center;">Plan Sayısı</th><th style="text-align:center;">Toplam Kullanım</th></tr>
-            </thead>
-            <tbody>${courtTrs}</tbody>
-          </table>
-          <script>window.onload = function() { window.print(); };<\/script>
-        </body>
-        </html>
-      `);
+      if (!printWin) { alert('Açılır pencere engellendi.'); return; }
+      const teamTrs = teamRows.map(r => `<tr><td><strong>${escapeHtml(r['Takım'])}</strong></td><td style="text-align:center;">${r['Antrenman Sayısı']}</td><td style="text-align:center;">${r['Toplam Süre']}</td><td style="text-align:center;">${r['Ortalama Süre']}</td><td>${escapeHtml(r['En Çok Kullanılan Saha'])}</td></tr>`).join('');
+      const courtTrs = courtRows.map(r => `<tr><td><strong>${escapeHtml(r['Saha / Alan'])}</strong></td><td style="text-align:center;">${r['Plan Sayısı']}</td><td style="text-align:center;">${r['Toplam Kullanım']}</td></tr>`).join('');
+      printWin.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8" /><title>Eczacıbaşı SK — Dashboard Raporu</title><style>body{font-family:Arial,sans-serif;color:#0f172a;padding:24px}.head{border-bottom:3px solid #ea580c;padding-bottom:12px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end}.head h1{margin:0;font-size:20px;color:#c2410c}.meta{font-size:12px;color:#475569}.kpi-row{display:flex;gap:16px;margin-bottom:20px}.kpi{flex:1;border:1px solid #fed7aa;background:#fff7ed;border-radius:10px;padding:12px}.kpi-label{font-size:11px;text-transform:uppercase;color:#64748b;font-weight:bold}.kpi-val{font-size:20px;font-weight:bold;margin-top:4px;color:#0f172a}h2{font-size:14px;margin:18px 0 8px;color:#0f172a}table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left}th{background:#fff7ed;color:#9a3412;text-transform:uppercase;font-size:11px}@media print{body{padding:0}}</style></head><body><div class="head"><div><h1>Eczacıbaşı Spor Kulübü — Tesis &amp; Antrenman Raporu</h1><div class="meta">${escapeHtml(rangeText)}</div></div><div class="meta">Tarih: ${new Date().toLocaleString('tr-TR')}</div></div><div class="kpi-row"><div class="kpi"><div class="kpi-label">Toplam Antrenman</div><div class="kpi-val">${totalSessions}</div></div><div class="kpi"><div class="kpi-label">Toplam Antrenman Süresi</div><div class="kpi-val">${formatDurationHours(totalHours)}</div></div></div><h2>Takımlara Göre Antrenman İstatistikleri</h2><table><thead><tr><th>Takım</th><th style="text-align:center;">Antrenman</th><th style="text-align:center;">Toplam Süre</th><th style="text-align:center;">Ort. Süre</th><th>En Çok Kullanılan Saha</th></tr></thead><tbody>${teamTrs}</tbody></table><h2>Saha Bazlı Kullanım</h2><table><thead><tr><th>Saha / Alan</th><th style="text-align:center;">Plan Sayısı</th><th style="text-align:center;">Toplam Kullanım</th></tr></thead><tbody>${courtTrs}</tbody></table><script>window.onload=function(){window.print();};<\/script></body></html>`);
       printWin.document.close();
     });
 
@@ -3448,16 +3016,17 @@
     });
 
     document.querySelectorAll('.view-mode-btn').forEach(btn => btn.addEventListener('click', () => { viewMode = btn.dataset.viewMode; renderSchedule(); }));
-    document.getElementById('prevPeriodBtn').addEventListener('click', () => {
-      const step = viewMode === 'monthly' ? 30 : (viewMode === 'weekly' ? 7 : 1);
-      activeDate = new Date(activeDate.getTime() - step * 24 * 60 * 60 * 1000);
+
+    function shiftPeriod(dir) {
+      const d = new Date(activeDate);
+      if (viewMode === 'monthly') d.setMonth(d.getMonth() + dir);
+      else d.setDate(d.getDate() + dir * (viewMode === 'weekly' ? 7 : 1));
+      activeDate = d;
       renderSchedule();
-    });
-    document.getElementById('nextPeriodBtn').addEventListener('click', () => {
-      const step = viewMode === 'monthly' ? 30 : (viewMode === 'weekly' ? 7 : 1);
-      activeDate = new Date(activeDate.getTime() + step * 24 * 60 * 60 * 1000);
-      renderSchedule();
-    });
+    }
+
+    document.getElementById('prevPeriodBtn').addEventListener('click', () => shiftPeriod(-1));
+    document.getElementById('nextPeriodBtn').addEventListener('click', () => shiftPeriod(1));
     document.getElementById('todayPeriodBtn').addEventListener('click', () => { activeDate = new Date(); renderSchedule(); });
 
     const dailyCourtsBodyEl = document.getElementById('dailyCourtsBody');
@@ -3502,7 +3071,10 @@
     }
 
     window.addEventListener('pointerup', finishDragSelection);
-    window.addEventListener('pointercancel', finishDragSelection);
+    window.addEventListener('pointercancel', () => {
+      dragState = { active: false, court: null, startHour: null, currentHour: null };
+      highlightDragRange();
+    });
 
     document.getElementById('closeEventModalBtn').addEventListener('click', closeEventModal);
     document.getElementById('closeEventModalTopBtn')?.addEventListener('click', closeEventModal);
@@ -3521,7 +3093,18 @@
       const court = normalizeCourtId(document.getElementById('eventCourtInput').value);
       const team = normalizeTeamId(document.getElementById('eventTeamInput').value);
       if (!getAllowedTeamIdsForRole().includes(team) || !title || !start || !end) return;
-      if (new Date(end) <= new Date(start)) { alert('Bitiş saati başlangıç saatinden sonra olmalıdır.'); return; }
+
+      const startDtObj = new Date(start);
+      const endDtObj = new Date(end);
+      if (endDtObj <= startDtObj) { alert('Bitiş saati başlangıç saatinden sonra olmalıdır.'); return; }
+
+      const startMinutes = startDtObj.getHours() * 60 + startDtObj.getMinutes();
+      const endMinutes = endDtObj.getHours() * 60 + endDtObj.getMinutes();
+      const isSameDay = startDtObj.toDateString() === endDtObj.toDateString();
+      if (!isSameDay || startMinutes < 8 * 60 || endMinutes > 22 * 60) {
+        alert('Antrenman saatleri aynı gün içinde 08:00 ile 22:00 arasında olmalıdır.');
+        return;
+      }
 
       const conflicts = findConflictingEvents(start, end, court, editingEventId);
       const allowOverlap = Boolean(document.getElementById('forceOverlapCheckbox')?.checked);
@@ -3536,16 +3119,18 @@
         const idx = eventsList.findIndex(item => String(item.id) === String(editingEventId));
         const existing = idx >= 0 ? { ...eventsList[idx] } : null;
         const updatedEv = applyTeamThemeToEvent({ ...(existing || {}), id: String(editingEventId), title, start, end, extendedProps: { ...(existing?.extendedProps || {}), court, team } });
+        const saved = await upsertEventSupabase(updatedEv);
+        if (!saved && sb) return;
         if (idx >= 0) eventsList[idx] = updatedEv; else eventsList.push(updatedEv);
         writeJson(KEYS.events, eventsList);
-        await upsertEventSupabase(updatedEv);
         logAuditAction('EVENT', 'Etkinlik Güncellendi', `"${title}" (${targetGroup} • ${formatEventSummary(updatedEv)})`);
         addNotificationItem(targetGroup, 'Kritik', `Program güncellendi: "${title}" (${formatEventSummary(updatedEv)})`, true, true);
       } else {
         const newEv = applyTeamThemeToEvent({ id: 'ev-' + Date.now(), title, start, end, extendedProps: { court, team } });
+        const saved = await upsertEventSupabase(newEv);
+        if (!saved && sb) return;
         eventsList.push(newEv);
         writeJson(KEYS.events, eventsList);
-        await upsertEventSupabase(newEv);
         logAuditAction('EVENT', 'Etkinlik Eklendi', `"${title}" (${targetGroup} • ${formatEventSummary(newEv)})`);
         addNotificationItem(targetGroup, 'Normal', `Yeni plan eklendi: "${title}" (${formatEventSummary(newEv)})`, true, true);
       }
@@ -3558,9 +3143,10 @@
       if (!canManageSchedule() || !editingEventId) return;
       const targetId = String(editingEventId);
       const removedEv = eventsList.find(item => String(item.id) === targetId);
+      const deleted = await deleteEventSupabase(targetId);
+      if (!deleted && sb) return;
       eventsList = eventsList.filter(item => String(item.id) !== targetId);
       writeJson(KEYS.events, eventsList);
-      await deleteEventSupabase(targetId);
       if (removedEv) {
         const targetGroup = TEAM_LABELS[normalizeTeamId(removedEv.extendedProps?.team)] || 'A Takımı';
         logAuditAction('EVENT', 'Etkinlik Silindi', `"${removedEv.title}" (${targetGroup})`);
@@ -3573,8 +3159,10 @@
 
     const notificationModal = document.getElementById('notificationModal');
     document.getElementById('notifyBtn').addEventListener('click', () => {
-      notificationsList = notificationsList.map(n => ({ ...n, read: true }));
-      writeJson(KEYS.notifications, notificationsList);
+      if (!isAthleteRole()) {
+        notificationsList = notificationsList.map(n => ({ ...n, read: true }));
+        writeJson(KEYS.notifications, notificationsList);
+      }
       renderNotificationsUI();
       notificationModal?.classList.remove('hidden');
       notificationModal?.classList.add('flex');
@@ -3605,178 +3193,75 @@
 
     document.getElementById('clearNotificationsBtn')?.addEventListener('click', async () => {
       if (!canPostNotifications()) return;
-      notificationsList = [];
-      writeJson(KEYS.notifications, notificationsList);
       await clearNotificationsSupabase();
+      notificationsList = [];
+      notificationReadsList = [];
+      writeJson(KEYS.notifications, notificationsList);
+      writeJson(KEYS.notificationReads, notificationReadsList);
       renderNotificationsUI();
     });
 
     document.getElementById('notificationsList')?.addEventListener('click', async (e) => {
+      const ackBtn = e.target.closest('button[data-notif-ack]');
+      if (ackBtn) {
+        await acknowledgeNotification(ackBtn.dataset.notifAck);
+        return;
+      }
+
+      const toggleReadersBtn = e.target.closest('button[data-toggle-readers]');
+      if (toggleReadersBtn) {
+        const nId = String(toggleReadersBtn.dataset.toggleReaders);
+        if (expandedReaderNotifIds.has(nId)) expandedReaderNotifIds.delete(nId);
+        else expandedReaderNotifIds.add(nId);
+        renderNotificationsUI();
+        return;
+      }
+
       const delBtn = e.target.closest('button[data-notif-delete]');
       if (!delBtn || !canPostNotifications()) return;
       const targetId = String(delBtn.dataset.notifDelete);
-      notificationsList = notificationsList.filter(n => String(n.id) !== targetId);
-      writeJson(KEYS.notifications, notificationsList);
       await deleteNotificationSupabase(targetId);
+      notificationsList = notificationsList.filter(n => String(n.id) !== targetId);
+      notificationReadsList = notificationReadsList.filter(r => String(r.notificationId) !== targetId);
+      writeJson(KEYS.notifications, notificationsList);
+      writeJson(KEYS.notificationReads, notificationReadsList);
       renderNotificationsUI();
     });
 
-    const editUserModal = document.getElementById('editUserModal');
-    function closeEditUserModal() { editUserModal?.classList.add('hidden'); editUserModal?.classList.remove('flex'); document.getElementById('editUserForm')?.reset(); }
-    document.getElementById('closeEditUserModalBtn')?.addEventListener('click', closeEditUserModal);
-
-    document.getElementById('userSearchInput')?.addEventListener('input', (e) => {
-      userSearchQuery = e.target.value || '';
-      renderUsersTable();
-    });
-
-    document.getElementById('userRoleFilterSelect')?.addEventListener('change', (e) => {
-      selectedUserRoleFilter = e.target.value || 'all';
-      renderUsersTable();
-    });
-
-    document.getElementById('resetUserFilterBtn')?.addEventListener('click', () => {
-      userSearchQuery = '';
-      selectedUserRoleFilter = 'all';
-      const searchEl = document.getElementById('userSearchInput');
-      const roleEl = document.getElementById('userRoleFilterSelect');
-      if (searchEl) searchEl.value = '';
-      if (roleEl) roleEl.value = 'all';
-      renderUsersTable();
-    });
-
-    document.getElementById('auditSearchInput')?.addEventListener('input', (e) => {
-      auditSearchQuery = e.target.value || '';
-      renderAuditLogsTable();
-    });
-
-    document.getElementById('auditCategoryFilter')?.addEventListener('change', (e) => {
-      auditCategoryFilter = e.target.value || 'all';
-      renderAuditLogsTable();
-    });
-
-    document.getElementById('clearAuditLogsBtn')?.addEventListener('click', async () => {
-      if (!isAdminRole()) return;
-      if (!confirm('Tüm işlem geçmişini temizlemek istediğinize emin misiniz?')) return;
-      auditLogsList = [];
-      writeJson(KEYS.auditLogs, auditLogsList);
-      await clearAuditLogsSupabase();
-      renderAuditLogsTable();
-    });
-
-    document.getElementById('addUserForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!isAdminRole()) return;
-      const name = document.getElementById('newUserName').value.trim();
-      const username = document.getElementById('newUserUsername').value.trim();
-      const pass = String(document.getElementById('newUserPass')?.value || '').trim();
-      const userRole = normalizeRole(document.getElementById('newUserRole').value);
-      const allowedTeam = normalizeTeamId(document.getElementById('newUserTeam')?.value || 'a-takimi');
-      if (!name || !username) return;
-      const passError = validatePasswordComplexity(pass);
-      if (passError) { alert(passError); return; }
-      if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) { alert('Bu kullanıcı adı zaten mevcut.'); return; }
-      const newUser = { id: 'u-' + Date.now(), name, username, pass, userRole, allowedTeam };
-      usersList.push(newUser);
-      writeJson(KEYS.users, usersList);
-      await upsertUserSupabase(newUser);
-      const roleLogText = userRole === 'ATHLETE' ? `${ROLE_LABELS[userRole]} (${TEAM_LABELS[allowedTeam]})` : ROLE_LABELS[userRole];
-      logAuditAction('USER', 'Kullanıcı Eklendi', `${name} (@${username}) • Rol: ${roleLogText}`);
-      renderUsersTable();
-      e.target.reset();
-      toggleAthleteTeamFields();
-    });
-
-    document.getElementById('adminUsersTableBody').addEventListener('change', async (e) => {
-      const target = e.target;
-      if (target?.dataset?.userAction !== 'role' || !isAdminRole()) return;
-      const userId = String(target.dataset.id);
-      const nextRole = normalizeRole(target.value);
-      const idx = usersList.findIndex(item => String(item.id) === userId);
-      if (idx < 0) return;
-      usersList[idx] = { ...usersList[idx], userRole: nextRole };
-      writeJson(KEYS.users, usersList);
-      await upsertUserSupabase(usersList[idx]);
-      logAuditAction('USER', 'Rol Değiştirildi', `${usersList[idx].name} (@${usersList[idx].username}) → ${ROLE_LABELS[nextRole]}`);
-      if (currentUser && String(currentUser.id) === userId) {
-        currentUser = { ...currentUser, userRole: nextRole };
-        writeJson(KEYS.session, currentUser);
-        applySessionUI();
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!eventModal?.classList.contains('hidden')) closeEventModal();
+      if (!filterModal?.classList.contains('hidden')) closeFilterModal();
+      if (!changePassModal?.classList.contains('hidden')) closeChangePassModal();
+      if (!icsSubscribeModal?.classList.contains('hidden')) {
+        icsSubscribeModal.classList.add('hidden');
+        icsSubscribeModal.classList.remove('flex');
       }
-      renderUsersTable();
-    });
-
-    document.getElementById('adminUsersTableBody').addEventListener('click', async (e) => {
-      const btn = e.target.closest('button[data-user-action]');
-      if (!btn || !isAdminRole()) return;
-      const action = btn.dataset.userAction;
-      const userId = String(btn.dataset.id);
-      const targetUser = usersList.find(item => String(item.id) === userId);
-      if (!targetUser) return;
-
-      if (action === 'toggle-pass') {
-        if (visiblePasswordUserIds.has(userId)) visiblePasswordUserIds.delete(userId);
-        else visiblePasswordUserIds.add(userId);
-        renderUsersTable();
-      } else if (action === 'edit') {
-        document.getElementById('editUserId').value = targetUser.id;
-        document.getElementById('editUserName').value = targetUser.name || '';
-        document.getElementById('editUserUsername').value = targetUser.username || '';
-        document.getElementById('editUserPass').value = targetUser.pass || '';
-        document.getElementById('editUserRole').value = normalizeRole(targetUser.userRole);
-        document.getElementById('editUserTeam').value = normalizeTeamId(targetUser.allowedTeam);
-        toggleAthleteTeamFields();
-        editUserModal?.classList.remove('hidden');
-        editUserModal?.classList.add('flex');
-      } else if (action === 'delete') {
-        if (currentUser && String(currentUser.id) === userId) { alert('Oturumu açık olan kendi hesabınızı silemezsiniz.'); return; }
-        visiblePasswordUserIds.delete(userId);
-        usersList = usersList.filter(item => String(item.id) !== userId);
-        writeJson(KEYS.users, usersList);
-        await deleteUserSupabase(userId);
-        logAuditAction('USER', 'Kullanıcı Silindi', `${targetUser.name} (@${targetUser.username})`);
-        renderUsersTable();
+      if (!notificationModal?.classList.contains('hidden')) {
+        notificationModal.classList.add('hidden');
+        notificationModal.classList.remove('flex');
       }
-    });
-
-    document.getElementById('editUserForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!isAdminRole()) return;
-      const userId = String(document.getElementById('editUserId').value || '');
-      const name = document.getElementById('editUserName').value.trim();
-      const username = document.getElementById('editUserUsername').value.trim();
-      const pass = String(document.getElementById('editUserPass').value || '').trim();
-      const userRole = normalizeRole(document.getElementById('editUserRole').value);
-      const allowedTeam = normalizeTeamId(document.getElementById('editUserTeam')?.value || 'a-takimi');
-      if (!userId || !name || !username) return;
-      const passError = validatePasswordComplexity(pass);
-      if (passError) { alert(passError); return; }
-      if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase() && String(u.id) !== userId)) {
-        alert('Bu kullanıcı adı başka bir kayıtta kullanılıyor.');
-        return;
-      }
-      const idx = usersList.findIndex(item => String(item.id) === userId);
-      if (idx < 0) return;
-      const updatedUser = { ...usersList[idx], name, username, pass, userRole, allowedTeam };
-      usersList[idx] = updatedUser;
-      writeJson(KEYS.users, usersList);
-      await upsertUserSupabase(updatedUser);
-      const roleLogText = userRole === 'ATHLETE' ? `${ROLE_LABELS[userRole]} (${TEAM_LABELS[allowedTeam]})` : ROLE_LABELS[userRole];
-      logAuditAction('USER', 'Kullanıcı Güncellendi', `${name} (@${username}) • Rol: ${roleLogText}`);
-      if (currentUser && String(currentUser.id) === userId) {
-        currentUser = { ...updatedUser };
-        writeJson(KEYS.session, currentUser);
-        applySessionUI();
-      }
-      renderUsersTable();
-      closeEditUserModal();
     });
 
     document.addEventListener('DOMContentLoaded', async () => {
       activeDate = new Date();
       viewMode = 'daily';
-      toggleAthleteTeamFields();
       await syncFromSupabase();
+
+      if (currentUser) {
+        const fresh = usersList.find(u => String(u.id) === String(currentUser.id));
+        if (!fresh) {
+          performLogout();
+        } else {
+          currentUser = {
+            ...fresh,
+            userRole: normalizeRole(fresh.userRole),
+            allowedTeam: normalizeTeamId(fresh.allowedTeam)
+          };
+          writeJson(KEYS.session, currentUser);
+        }
+      }
+
       await syncNotificationsFromSupabase();
       applySessionUI();
       refreshAll();
@@ -3787,7 +3272,6 @@
             await syncFromSupabase();
             renderDashboard();
             renderSchedule();
-            renderAuditLogsTable();
             const row = payload.new || payload.old || {};
             const title = row.title || 'Takvim Etkinliği';
             const actionLabel = payload.eventType === 'INSERT' ? 'Yeni etkinlik eklendi' : (payload.eventType === 'DELETE' ? 'Etkinlik kaldırıldı' : 'Etkinlik güncellendi');
@@ -3799,18 +3283,28 @@
           .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'portal_notifications' }, (payload) => {
             const row = payload.new;
             if (!row || notificationsList.some(n => String(n.id) === String(row.id))) return;
-            notificationsList.unshift({
+            const incoming = {
               id: row.id,
               target: row.target,
               priority: row.priority,
               message: row.message,
               createdAt: row.created_label,
               read: false
-            });
+            };
+            notificationsList.unshift(incoming);
             writeJson(KEYS.notifications, notificationsList);
             renderNotificationsUI();
-            showLiveToast(`${row.target} • ${row.priority}`, row.message, row.priority === 'Kritik');
-            triggerBrowserPush(`Eczacıbaşı SK (${row.target})`, row.message);
+            if (isNotificationVisibleForCurrentUser(incoming)) {
+              showLiveToast(`${row.target} • ${row.priority}`, row.message, row.priority === 'Kritik');
+              triggerBrowserPush(`Eczacıbaşı SK (${row.target})`, row.message);
+            }
+          })
+          .subscribe();
+
+        sb.channel('ecz-notification-reads-changes')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_notification_reads' }, async () => {
+            await syncNotificationReadsFromSupabase();
+            renderNotificationsUI();
           })
           .subscribe();
       }
