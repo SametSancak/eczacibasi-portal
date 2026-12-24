@@ -596,7 +596,7 @@
 
       const [usrRes, logRes] = await Promise.all([
         sb.rpc('rpc_admin_list_users', { p_token: token }),
-        sb.from('portal_audit_logs').select('*').order('created_at', { ascending: false }).limit(200)
+        sb.rpc('rpc_admin_list_audit_logs', { p_token: token })
       ]);
 
       if (usrRes.error) {
@@ -613,14 +613,7 @@
       }));
 
       if (!logRes.error && Array.isArray(logRes.data)) {
-        auditLogsList = logRes.data.map(row => ({
-          id: row.id,
-          timestamp: row.timestamp_label,
-          actor: row.actor,
-          category: row.category,
-          action: row.action,
-          detail: row.detail
-        }));
+        auditLogsList = logRes.data;
       }
       setSyncBadge('Supabase Güvenli Oturum', true);
       return true;
