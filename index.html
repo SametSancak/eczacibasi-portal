@@ -16,6 +16,7 @@
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4" crossorigin="anonymous"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
   <style>
     :root {
       --ecz-orange: #ea580c;
@@ -132,6 +133,7 @@
     .portal-btn-sky { background: #0284c7; }
     .portal-btn-rose { background: #e11d48; }
     .portal-btn-emerald { background: #10b981; }
+    .portal-btn-indigo { background: #4f46e5; }
     .portal-btn-dark { background: #0f172a; }
 
     .dash-filter-bar {
@@ -319,7 +321,8 @@
     #eventModal,
     #filterModal,
     #changePassModal,
-    #icsSubscribeModal {
+    #icsSubscribeModal,
+    #pdfImportModal {
       position: fixed !important;
       inset: 0 !important;
       z-index: 9998 !important;
@@ -338,7 +341,8 @@
     #eventModal.hidden,
     #filterModal.hidden,
     #changePassModal.hidden,
-    #icsSubscribeModal.hidden { display: none !important; }
+    #icsSubscribeModal.hidden,
+    #pdfImportModal.hidden { display: none !important; }
 
     #eventShareActions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
     #eventShareActions.hidden { display: none !important; }
@@ -356,6 +360,67 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+
+    .pdf-modal-card {
+      width: 100%;
+      max-width: 960px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 24px;
+      border-top: 5px solid #4f46e5;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.4);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pdf-drop-zone {
+      border: 2px dashed #c7d2fe;
+      background: #eef2ff;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .pdf-drop-zone:hover {
+      border-color: #4f46e5;
+      background: #e0e7ff;
+    }
+
+    .pdf-preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .pdf-preview-table th,
+    .pdf-preview-table td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 7px 8px;
+      text-align: left;
+    }
+
+    .pdf-preview-table th {
+      background: #f8fafc;
+      font-size: 10px;
+      text-transform: uppercase;
+      color: #475569;
+    }
+
+    .pdf-mini-input {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #0f172a;
+      background: #ffffff;
+      width: 100%;
     }
 
     .notif-modal-top, .event-modal-head {
@@ -546,6 +611,7 @@
     body.dark-mode .mobile-bottom-nav,
     body.dark-mode .event-modal-card,
     body.dark-mode .notif-modal-card,
+    body.dark-mode .pdf-modal-card,
     body.dark-mode .notif-item-card {
       background: #1e293b !important;
       border-color: #334155 !important;
@@ -566,7 +632,8 @@
 
     body.dark-mode .portal-select,
     body.dark-mode .event-field-control,
-    body.dark-mode .notif-control { background: #0f172a !important; border-color: #475569 !important; color: #f8fafc !important; }
+    body.dark-mode .notif-control,
+    body.dark-mode .pdf-mini-input { background: #0f172a !important; border-color: #475569 !important; color: #f8fafc !important; }
 
     body.dark-mode #dailyCourtsGrid thead tr,
     body.dark-mode #dailyCourtsGrid td:first-child { background: #0f172a !important; color: #cbd5e1 !important; }
@@ -682,8 +749,8 @@
       #dailyCourtsGrid td:first-child { background: #f8fafc; }
       #dailyCourtsGrid .court-col { min-width: 165px; }
       .notif-grid-2, .event-grid-2 { grid-template-columns: 1fr; }
-      #notificationModal, #eventModal, #filterModal, #changePassModal, #icsSubscribeModal { padding: 10px !important; align-items: flex-end !important; }
-      .notif-modal-card, .event-modal-card { padding: 18px 16px; border-radius: 22px; max-height: 92vh; }
+      #notificationModal, #eventModal, #filterModal, #changePassModal, #icsSubscribeModal, #pdfImportModal { padding: 10px !important; align-items: flex-end !important; }
+      .notif-modal-card, .event-modal-card, .pdf-modal-card { padding: 18px 16px; border-radius: 22px; max-height: 92vh; }
       .notif-actions-row { flex-direction: column; align-items: stretch; }
       .notif-actions-row > div, .notif-actions-row > button { width: 100%; }
       .notif-actions-row > div > button { flex: 1; }
@@ -891,6 +958,7 @@
           </div>
           <div id="activeDateHeading" style="font-size:15px;font-weight:800;color:#0f172a;">Bugün</div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <button type="button" id="openPdfImportBtn" class="portal-btn portal-btn-indigo">Program Yükle (PDF)</button>
             <button type="button" id="openIcsSubscribeBtn" class="portal-btn portal-btn-sky">Takvime Abone Ol (.ics)</button>
             <button type="button" id="shareDayWhatsappBtn" class="portal-btn portal-btn-emerald">WhatsApp Paylaş</button>
             <div class="portal-view-switch">
@@ -934,6 +1002,76 @@
     <button type="button" id="mNavNotify" class="mobile-bottom-btn"><span id="mobileUnreadBadge" class="mobile-bottom-dot">0</span><span>Duyuru</span></button>
     <a href="./admin.html" id="mNavUsers" class="mobile-bottom-btn"><span>Admin</span></a>
   </nav>
+
+  <!-- PDF Program Yükleme & Önizleme Modalı -->
+  <div id="pdfImportModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pdfImportHeading">
+    <div class="pdf-modal-card">
+      <div class="event-modal-head" style="border-bottom-color:#c7d2fe;">
+        <div>
+          <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#e0e7ff;color:#3730a3;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;">Akıllı PDF Program Aktarımı</span>
+          <h4 id="pdfImportHeading" style="font-size:18px;font-weight:800;color:#0f172a;margin-top:6px;">Haftalık Antrenman Programı PDF Yükle</h4>
+        </div>
+        <button type="button" id="closePdfImportTopBtn" aria-label="Kapat" class="portal-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">✕</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px;align-items:end;">
+        <div>
+          <label for="pdfDefaultTeamSelect" class="event-field-label">Hedef Takım</label>
+          <select id="pdfDefaultTeamSelect" class="event-field-control">
+            <option value="a-takimi">A Takımı</option>
+            <option value="genc-takim">Genç Takım</option>
+            <option value="yildiz-takim">Yıldız Takım</option>
+            <option value="kucuk-takim">Küçük Takım</option>
+            <option value="midi-takim">Midi Takım</option>
+            <option value="minik-takim">Minik Takım</option>
+            <option value="spor-okulu">Spor Okulu</option>
+          </select>
+        </div>
+        <div>
+          <label for="pdfReferenceMonthInput" class="event-field-label">Dönem Ay / Yıl</label>
+          <input id="pdfReferenceMonthInput" type="month" class="event-field-control" />
+        </div>
+        <div>
+          <label for="pdfFileInput" class="pdf-drop-zone" style="display:block;padding:10px 12px;">
+            <span id="pdfFileNameLabel" style="font-size:12px;font-weight:800;color:#3730a3;">PDF Dosyası Seçin veya Sürükleyin (.pdf)</span>
+            <input id="pdfFileInput" type="file" accept="application/pdf" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <div id="pdfParseStatusBox" class="hidden" style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:10px 14px;font-size:12px;color:#312e81;font-weight:600;"></div>
+
+      <div id="pdfPreviewWrapper" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span id="pdfDetectedCountLabel" style="font-size:12px;font-weight:800;color:#0f172a;">0 etkinlik algılandı</span>
+          <button type="button" id="pdfAddManualRowBtn" class="portal-btn portal-btn-sky" style="padding:5px 10px;font-size:11px;">+ Satır Ekle</button>
+        </div>
+
+        <div class="overflow-x-auto" style="border:1px solid #e2e8f0;border-radius:12px;max-height:320px;">
+          <table class="pdf-preview-table">
+            <thead>
+              <tr>
+                <th style="width:125px;">Tarih</th>
+                <th style="width:85px;">Başlangıç</th>
+                <th style="width:85px;">Bitiş</th>
+                <th style="width:130px;">Takım</th>
+                <th style="width:175px;">Saha / Alan</th>
+                <th>Etkinlik Başlığı</th>
+                <th style="width:90px;">Durum</th>
+                <th style="width:42px;"></th>
+              </tr>
+            </thead>
+            <tbody id="pdfPreviewTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="event-modal-footer">
+        <button type="button" id="closePdfImportBtn" style="border:1px solid #cbd5e1;border-radius:12px;background:#ffffff;color:#334155;font-size:13px;font-weight:700;padding:10px 16px;cursor:pointer;">Kapat</button>
+        <button type="button" id="confirmPdfImportBtn" class="portal-btn portal-btn-indigo" style="padding:10px 18px;font-size:13px;" disabled>Takvime Aktar ve Kaydet</button>
+      </div>
+    </div>
+  </div>
 
   <div id="filterModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="filterModalHeading">
     <div class="event-modal-card" style="max-width:440px;">
@@ -1201,6 +1339,10 @@
       'ecz_portal_theme_v1'
     ].forEach(k => { try { localStorage.removeItem(k); } catch {} });
 
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     const SUPABASE_URL = 'https://dcspybhbrxqsqhrmvzsg.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjc3B5Ymhicnhxc3Focm12enNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzY1NTAsImV4cCI6MjExMTcxMjU1MH0.K7YhDKAe0dCRkqI4U_klmdOtL9MXNzkvWkSs13PncCE';
 
@@ -1358,6 +1500,7 @@
     let dashEndDate = '';
     let dashSelectedMonth = 'all';
     const expandedReaderNotifIds = new Set();
+    let pdfParsedDraftRows = [];
 
     let dragState = { active: false, court: null, startHour: null, currentHour: null };
 
@@ -1586,6 +1729,8 @@
 
       const canSched = canManageSchedule();
       const canNotifyPost = canPostNotifications();
+
+      setButtonVisibility('openPdfImportBtn', canSched);
 
       document.getElementById('deleteEventBtn')?.classList.toggle('hidden', !canSched);
       document.getElementById('saveEventSubmitBtn')?.classList.toggle('hidden', !canSched);
@@ -2042,6 +2187,451 @@
       document.getElementById('eventShareActions')?.classList.add('hidden');
     }
 
+    // ==================== PDF PROGRAM YÜKLEME & PARSER ====================
+    const pdfImportModal = document.getElementById('pdfImportModal');
+
+    function foldTurkishToAsciiUpper(str) {
+      return String(str || '')
+        .replace(/İ/g, 'I').replace(/ı/g, 'I')
+        .replace(/Ş/g, 'S').replace(/ş/g, 'S')
+        .replace(/Ğ/g, 'G').replace(/ğ/g, 'G')
+        .replace(/Ü/g, 'U').replace(/ü/g, 'U')
+        .replace(/Ö/g, 'O').replace(/ö/g, 'O')
+        .replace(/Ç/g, 'C').replace(/ç/g, 'C')
+        .toUpperCase();
+    }
+
+    function detectCourtFromText(txt) {
+      const upper = foldTurkishToAsciiUpper(txt);
+      if (upper.includes('KORT 1') || upper.includes('KORT-1')) return 'kort-1';
+      if (upper.includes('KORT 2') || upper.includes('KORT-2')) return 'kort-2';
+      if (upper.includes('KORT 3') || upper.includes('KORT-3')) return 'kort-3';
+      if (upper.includes('BASIN')) return 'basin-odasi';
+      if (upper.includes('VIDEO') || upper.includes('TOPLANTI')) return 'basin-odasi';
+      if (upper.includes('FITNESS') || upper.includes('GYM')) return 'fitness-salonu';
+      return 'ana-saha';
+    }
+
+    function detectTeamFromPdfText(fullText) {
+      const upper = foldTurkishToAsciiUpper(fullText);
+      if (upper.includes('GENC TAKIM')) return 'genc-takim';
+      if (upper.includes('YILDIZ TAKIM')) return 'yildiz-takim';
+      if (upper.includes('KUCUK TAKIM')) return 'kucuk-takim';
+      if (upper.includes('MIDI TAKIM')) return 'midi-takim';
+      if (upper.includes('MINIK TAKIM')) return 'minik-takim';
+      if (upper.includes('SPOR OKULU')) return 'spor-okulu';
+      return 'a-takimi';
+    }
+
+    function detectMonthFromPdfText(fullText) {
+      const upper = foldTurkishToAsciiUpper(fullText);
+      const months = [
+        ['OCAK', '01'], ['SUBAT', '02'], ['MART', '03'], ['NISAN', '04'],
+        ['MAYIS', '05'], ['HAZIRAN', '06'], ['TEMMUZ', '07'], ['AGUSTOS', '08'],
+        ['EYLUL', '09'], ['EKIM', '10'], ['KASIM', '11'], ['ARALIK', '12']
+      ];
+      for (const [mName, mCode] of months) {
+        const rx = new RegExp(`\\b${mName}\\b`);
+        if (rx.test(upper)) return mCode;
+      }
+      return null;
+    }
+
+    function cleanActivityTitle(rawLines) {
+      const joined = rawLines.join(' ').replace(/\s+/g, ' ').trim();
+      const cleaned = joined
+        .replace(/\b(ANA SAHA|FITNESS SALONU|FİTNESS SALONU|BASIN ODASI|KORT\s*[123])\b/gi, '')
+        .replace(/\b(ECZACIBAŞI|BAS[Iİ]\s*SPOR\s*K.*)\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return cleaned || joined || 'Antrenman';
+    }
+
+    async function extractPdfPositionedItems(file) {
+      if (!window.pdfjsLib) throw new Error('PDF kütüphanesi yüklenemedi. İnternet bağlantısını kontrol edin.');
+      const buf = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      const items = [];
+      let fullText = '';
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const viewport = page.getViewport({ scale: 1 });
+        const content = await page.getTextContent();
+        for (const it of content.items) {
+          const str = String(it.str || '').trim();
+          if (!str) continue;
+          const x = it.transform[4];
+          const y = viewport.height - it.transform[5] + (p - 1) * 1000;
+          items.push({ str, x, y, w: it.width || 20 });
+          fullText += ' ' + str;
+        }
+      }
+      return { items, fullText };
+    }
+
+    function parseWeeklySchedulePdfItems(items, fullText, defaultTeam, refYm) {
+      const [refYearStr, refMonthStr] = (refYm || `${activeDate.getFullYear()}-${String(activeDate.getMonth() + 1).padStart(2, '0')}`).split('-');
+      const year = Number(refYearStr) || activeDate.getFullYear();
+      const month = Number(refMonthStr) || (activeDate.getMonth() + 1);
+
+      const dayNameItems = items
+        .filter(it => /^(Pazartesi|Salı|Sali|Çarşamba|Carsamba|Perşembe|Persembe|Cuma|Cumartesi|Pazar)$/i.test(it.str))
+        .sort((a, b) => a.x - b.x);
+
+      const dayNumberItems = items
+        .filter(it => /^\d{1,2}$/.test(it.str) && Number(it.str) >= 1 && Number(it.str) <= 31)
+        .filter(it => dayNameItems.length === 0 || Math.abs(it.y - dayNameItems[0].y) < 55);
+
+      const columns = [];
+      if (dayNameItems.length > 0) {
+        dayNameItems.forEach((dn, idx) => {
+          const nearestNum = dayNumberItems
+            .slice()
+            .sort((a, b) => Math.abs(a.x - dn.x) - Math.abs(b.x - dn.x))[0];
+          const dayNum = nearestNum && Math.abs(nearestNum.x - dn.x) < 65 ? Number(nearestNum.str) : (idx + 1);
+          columns.push({ centerX: dn.x, dayNum, headerY: Math.max(dn.y, nearestNum?.y || dn.y) });
+        });
+      } else if (dayNumberItems.length > 0) {
+        dayNumberItems.sort((a, b) => a.x - b.x).forEach(dn => {
+          columns.push({ centerX: dn.x, dayNum: Number(dn.str), headerY: dn.y });
+        });
+      }
+
+      if (columns.length === 0) return [];
+
+      let currentMonth = month;
+      let currentYear = year;
+      columns.forEach((col, i) => {
+        if (i > 0 && col.dayNum < columns[i - 1].dayNum) {
+          currentMonth += 1;
+          if (currentMonth > 12) { currentMonth = 1; currentYear += 1; }
+        }
+        col.dateStr = `${currentYear}-${String(currentMonth).padStart(2, '0')}-${String(col.dayNum).padStart(2, '0')}`;
+      });
+
+      const minHeaderY = Math.min(...columns.map(c => c.headerY));
+      const bodyItems = items.filter(it => it.y > minHeaderY + 8);
+
+      const colBuckets = columns.map(() => []);
+      for (const it of bodyItems) {
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        columns.forEach((col, idx) => {
+          const d = Math.abs(it.x - col.centerX);
+          if (d < bestDist) { bestDist = d; bestIdx = idx; }
+        });
+        if (bestDist < 120) colBuckets[bestIdx].push(it);
+      }
+
+      const results = [];
+      const timeRangeRegex = /^(\d{1,2})[.:](\d{2})\s*[-–]\s*(\d{1,2})[.:](\d{2})$/;
+      const singleTimeRegex = /^(\d{1,2})[.:](\d{2})$/;
+
+      colBuckets.forEach((bucket, colIdx) => {
+        if (bucket.length === 0) return;
+        const dateStr = columns[colIdx].dateStr;
+
+        bucket.sort((a, b) => (a.y - b.y) || (a.x - b.x));
+        const lines = [];
+        for (const it of bucket) {
+          const last = lines[lines.length - 1];
+          if (last && Math.abs(it.y - last.y) < 6) {
+            last.text += ' ' + it.str;
+          } else {
+            lines.push({ y: it.y, text: it.str });
+          }
+        }
+
+        const fullColText = lines.map(l => l.text).join(' ').toUpperCase();
+        if (fullColText.includes('OFF DAY') && !lines.some(l => timeRangeRegex.test(l.text.trim()) || singleTimeRegex.test(l.text.trim()))) {
+          return;
+        }
+
+        let currentSlot = null;
+        const flushSlot = () => {
+          if (!currentSlot) return;
+          const rawCombined = currentSlot.texts.join(' ');
+          if (!rawCombined.toUpperCase().includes('OFF DAY')) {
+            const court = detectCourtFromText(rawCombined);
+            const title = cleanActivityTitle(currentSlot.texts);
+            results.push({
+              id: 'pdf-row-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+              date: dateStr,
+              startTime: currentSlot.startTime,
+              endTime: currentSlot.endTime,
+              team: defaultTeam,
+              court,
+              title
+            });
+          }
+          currentSlot = null;
+        };
+
+        for (const line of lines) {
+          const trimmed = line.text.trim();
+          const mRange = trimmed.match(timeRangeRegex);
+          const mSingle = trimmed.match(singleTimeRegex);
+
+          if (mRange) {
+            flushSlot();
+            const sH = String(mRange[1]).padStart(2, '0');
+            const sM = mRange[2];
+            const eH = String(mRange[3]).padStart(2, '0');
+            const eM = mRange[4];
+            currentSlot = { startTime: `${sH}:${sM}`, endTime: `${eH}:${eM}`, texts: [] };
+          } else if (mSingle) {
+            flushSlot();
+            const hNum = Number(mSingle[1]);
+            const mNum = mSingle[2];
+            const sH = String(hNum).padStart(2, '0');
+            const endH = String(Math.min(22, hNum + 3)).padStart(2, '0');
+            currentSlot = { startTime: `${sH}:${mNum}`, endTime: `${endH}:${mNum}`, texts: [] };
+          } else if (currentSlot) {
+            currentSlot.texts.push(trimmed);
+          }
+        }
+        flushSlot();
+      });
+
+      return results;
+    }
+
+    function renderPdfPreviewTable() {
+      const wrapper = document.getElementById('pdfPreviewWrapper');
+      const tbody = document.getElementById('pdfPreviewTableBody');
+      const countLbl = document.getElementById('pdfDetectedCountLabel');
+      const confirmBtn = document.getElementById('confirmPdfImportBtn');
+      if (!wrapper || !tbody) return;
+
+      wrapper.classList.remove('hidden');
+      if (countLbl) countLbl.textContent = `${pdfParsedDraftRows.length} etkinlik hazır`;
+      if (confirmBtn) confirmBtn.disabled = pdfParsedDraftRows.length === 0;
+
+      if (pdfParsedDraftRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-4 px-3 text-center text-xs text-slate-500">Listede aktarılacak etkinlik yok. "+ Satır Ekle" ile manuel satır ekleyebilirsiniz.</td></tr>`;
+        return;
+      }
+
+      const allowedTeams = getAllowedTeamIdsForRole();
+      const teamOpts = (sel) => allowedTeams.map(id => `<option value="${id}" ${id === sel ? 'selected' : ''}>${TEAM_LABELS[id]}</option>`).join('');
+      const courtOpts = (sel) => VALID_COURT_IDS.map(id => `<option value="${id}" ${id === sel ? 'selected' : ''}>${COURT_LABELS[id]}</option>`).join('');
+
+      tbody.innerHTML = pdfParsedDraftRows.map((row, idx) => {
+        const startIso = `${row.date}T${row.startTime}`;
+        const endIso = `${row.date}T${row.endTime}`;
+        const conflicts = findConflictingEvents(startIso, endIso, row.court, null);
+        const statusHtml = conflicts.length > 0
+          ? `<span class="notif-pill" style="background:#fef3c7;color:#92400e;" title="Mevcut programla çakışıyor">Çakışma (${conflicts.length})</span>`
+          : `<span class="notif-pill" style="background:#dcfce7;color:#166534;">Uygun</span>`;
+
+        return `
+          <tr data-pdf-idx="${idx}">
+            <td><input type="date" data-pdf-field="date" value="${escapeHtml(row.date)}" class="pdf-mini-input" /></td>
+            <td><input type="time" data-pdf-field="startTime" value="${escapeHtml(row.startTime)}" class="pdf-mini-input" /></td>
+            <td><input type="time" data-pdf-field="endTime" value="${escapeHtml(row.endTime)}" class="pdf-mini-input" /></td>
+            <td><select data-pdf-field="team" class="pdf-mini-input">${teamOpts(row.team)}</select></td>
+            <td><select data-pdf-field="court" class="pdf-mini-input">${courtOpts(row.court)}</select></td>
+            <td><input type="text" data-pdf-field="title" value="${escapeHtml(row.title)}" class="pdf-mini-input" /></td>
+            <td>${statusHtml}</td>
+            <td class="text-center"><button type="button" data-pdf-remove="${idx}" style="border:none;background:transparent;color:#dc2626;font-weight:800;cursor:pointer;">✕</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('openPdfImportBtn')?.addEventListener('click', () => {
+      if (!canManageSchedule()) return;
+      pdfParsedDraftRows = [];
+      const teamSel = document.getElementById('pdfDefaultTeamSelect');
+      const allowed = getAllowedTeamIdsForRole();
+      if (teamSel) {
+        teamSel.innerHTML = allowed.map(id => `<option value="${id}">${TEAM_LABELS[id]}</option>`).join('');
+        teamSel.value = getDefaultTeamForForm();
+      }
+      const monthInp = document.getElementById('pdfReferenceMonthInput');
+      if (monthInp) {
+        monthInp.value = `${activeDate.getFullYear()}-${String(activeDate.getMonth() + 1).padStart(2, '0')}`;
+      }
+      document.getElementById('pdfFileNameLabel').textContent = 'PDF Dosyası Seçin veya Sürükleyin (.pdf)';
+      document.getElementById('pdfParseStatusBox')?.classList.add('hidden');
+      document.getElementById('pdfPreviewWrapper')?.classList.add('hidden');
+      document.getElementById('confirmPdfImportBtn').disabled = true;
+      pdfImportModal?.classList.remove('hidden');
+      pdfImportModal?.classList.add('flex');
+    });
+
+    function closePdfImportModal() {
+      pdfImportModal?.classList.add('hidden');
+      pdfImportModal?.classList.remove('flex');
+      const fileInp = document.getElementById('pdfFileInput');
+      if (fileInp) fileInp.value = '';
+    }
+
+    document.getElementById('closePdfImportBtn')?.addEventListener('click', closePdfImportModal);
+    document.getElementById('closePdfImportTopBtn')?.addEventListener('click', closePdfImportModal);
+
+    document.getElementById('pdfFileInput')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const statusBox = document.getElementById('pdfParseStatusBox');
+      const fileLabel = document.getElementById('pdfFileNameLabel');
+      if (fileLabel) fileLabel.textContent = `Seçilen Dosya: ${file.name}`;
+      if (statusBox) {
+        statusBox.textContent = 'PDF içeriği analiz ediliyor...';
+        statusBox.classList.remove('hidden');
+      }
+
+      try {
+        const { items, fullText } = await extractPdfPositionedItems(file);
+        const combinedSearchText = `${file.name} ${fullText}`;
+        const detectedTeam = detectTeamFromPdfText(combinedSearchText);
+        const allowed = getAllowedTeamIdsForRole();
+        const chosenTeam = allowed.includes(detectedTeam) ? detectedTeam : (document.getElementById('pdfDefaultTeamSelect')?.value || allowed[0]);
+        const teamSel = document.getElementById('pdfDefaultTeamSelect');
+        if (teamSel && allowed.includes(chosenTeam)) teamSel.value = chosenTeam;
+
+        const detectedM = detectMonthFromPdfText(combinedSearchText);
+        const monthInp = document.getElementById('pdfReferenceMonthInput');
+        if (detectedM && monthInp) {
+          const curY = (monthInp.value || `${activeDate.getFullYear()}-01`).split('-')[0];
+          monthInp.value = `${curY}-${detectedM}`;
+        }
+
+        pdfParsedDraftRows = parseWeeklySchedulePdfItems(items, combinedSearchText, chosenTeam, monthInp?.value);
+        if (statusBox) {
+          statusBox.textContent = pdfParsedDraftRows.length > 0
+            ? `PDF başarıyla okundu: ${pdfParsedDraftRows.length} antrenman/maç kaydı ayrıştırıldı. Aşağıdaki tablodan kontrol edip kaydedebilirsiniz.`
+            : 'PDF içinden otomatik saat aralığı bulunamadı. "+ Satır Ekle" butonunu kullanarak satır ekleyebilirsiniz.';
+        }
+        renderPdfPreviewTable();
+      } catch (err) {
+        console.error(err);
+        if (statusBox) {
+          statusBox.textContent = `PDF okuma hatası: ${err.message || 'Dosya çözümlenemedi.'}`;
+        }
+      }
+    });
+
+    document.getElementById('pdfDefaultTeamSelect')?.addEventListener('change', (e) => {
+      const nextTeam = normalizeTeamId(e.target.value);
+      pdfParsedDraftRows = pdfParsedDraftRows.map(r => ({ ...r, team: nextTeam }));
+      renderPdfPreviewTable();
+    });
+
+    document.getElementById('pdfReferenceMonthInput')?.addEventListener('change', (e) => {
+      const ym = e.target.value;
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return;
+      pdfParsedDraftRows = pdfParsedDraftRows.map(r => {
+        const dayPart = (r.date || '2026-12-21').split('-')[2] || '21';
+        return { ...r, date: `${ym}-${dayPart}` };
+      });
+      renderPdfPreviewTable();
+    });
+
+    document.getElementById('pdfAddManualRowBtn')?.addEventListener('click', () => {
+      const ym = document.getElementById('pdfReferenceMonthInput')?.value || `${activeDate.getFullYear()}-${String(activeDate.getMonth() + 1).padStart(2, '0')}`;
+      const dStr = `${ym}-${String(activeDate.getDate()).padStart(2, '0')}`;
+      pdfParsedDraftRows.push({
+        id: 'pdf-row-' + Date.now(),
+        date: dStr,
+        startTime: '16:00',
+        endTime: '18:00',
+        team: document.getElementById('pdfDefaultTeamSelect')?.value || getDefaultTeamForForm(),
+        court: 'ana-saha',
+        title: 'Antrenman'
+      });
+      renderPdfPreviewTable();
+    });
+
+    document.getElementById('pdfPreviewTableBody')?.addEventListener('change', (e) => {
+      const tr = e.target.closest('tr[data-pdf-idx]');
+      const field = e.target?.dataset?.pdfField;
+      if (!tr || !field) return;
+      const idx = Number(tr.dataset.pdfIdx);
+      if (pdfParsedDraftRows[idx]) {
+        pdfParsedDraftRows[idx][field] = e.target.value;
+        if (field !== 'title') renderPdfPreviewTable();
+      }
+    });
+
+    document.getElementById('pdfPreviewTableBody')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pdf-remove]');
+      if (!btn) return;
+      const idx = Number(btn.dataset.pdfRemove);
+      pdfParsedDraftRows.splice(idx, 1);
+      renderPdfPreviewTable();
+    });
+
+    document.getElementById('confirmPdfImportBtn')?.addEventListener('click', async () => {
+      if (!canManageSchedule() || !sb || pdfParsedDraftRows.length === 0) return;
+      const confirmBtn = document.getElementById('confirmPdfImportBtn');
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Kaydediliyor...';
+
+      let successCount = 0;
+      const teamNamesSet = new Set();
+
+      for (let i = 0; i < pdfParsedDraftRows.length; i++) {
+        const row = pdfParsedDraftRows[i];
+        const startIso = `${row.date}T${row.startTime}`;
+        const endIso = `${row.date}T${row.endTime}`;
+        if (new Date(endIso) <= new Date(startIso)) continue;
+
+        const team = normalizeTeamId(row.team);
+        const court = normalizeCourtId(row.court);
+        const title = (row.title || 'Antrenman').trim();
+        const evId = `ev-pdf-${Date.now()}-${i}`;
+        const themedEv = applyTeamThemeToEvent({
+          id: evId,
+          title,
+          start: startIso,
+          end: endIso,
+          extendedProps: { court, team }
+        });
+
+        const ok = await sbRun(
+          sb.rpc('rpc_upsert_event', {
+            p_token: getSessionToken(),
+            p_id: themedEv.id,
+            p_title: themedEv.title,
+            p_start: themedEv.start,
+            p_end: themedEv.end,
+            p_bg: themedEv.backgroundColor,
+            p_border: themedEv.borderColor,
+            p_text: themedEv.textColor,
+            p_props: themedEv.extendedProps
+          }),
+          'PDF etkinlik kaydı'
+        );
+
+        if (ok) {
+          eventsList.push(themedEv);
+          successCount += 1;
+          teamNamesSet.add(TEAM_LABELS[team] || 'A Takımı');
+        }
+      }
+
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = 'Takvime Aktar ve Kaydet';
+
+      if (successCount > 0) {
+        const teamsStr = Array.from(teamNamesSet).join(', ');
+        await logAuditAction('EVENT', 'PDF Program Yüklendi', `${teamsStr} için ${successCount} antrenman/maç takvime aktarıldı.`);
+        for (const tLabel of teamNamesSet) {
+          await addNotificationItem(tLabel, 'Normal', `Haftalık antrenman programı PDF üzerinden takvime eklendi (${successCount} etkinlik).`, false);
+        }
+        if (pdfParsedDraftRows[0]?.date) {
+          activeDate = new Date(`${pdfParsedDraftRows[0].date}T09:00:00`);
+        }
+        renderDashboard();
+        renderSchedule();
+        closePdfImportModal();
+        showLiveToast('PDF Aktarımı Tamamlandı', `${successCount} etkinlik takvime ve veritabanına kaydedildi.`);
+      }
+    });
+    // =================================================================
+
     function toGoogleCalendarDate(dateVal) {
       const d = new Date(dateVal);
       if (Number.isNaN(d.getTime())) return '';
@@ -2111,7 +2701,6 @@
       openWhatsAppWithText(`*Eczacıbaşı SK Antrenman Bilgisi*\n🏐 ${title}\n👥 Takım: ${teamName}\n📍 Saha: ${courtName}\n📅 Tarih: ${dateStr}\n⏰ Saat: ${timeStr}`);
     });
 
-    // Canlı .ics Takvim Aboneliği (Gizli erişim anahtarlı)
     const icsSubscribeModal = document.getElementById('icsSubscribeModal');
 
     function updateIcsFeedUrlDisplay() {
@@ -3049,6 +3638,7 @@
       if (!eventModal?.classList.contains('hidden')) closeEventModal();
       if (!filterModal?.classList.contains('hidden')) closeFilterModal();
       if (!changePassModal?.classList.contains('hidden')) closeChangePassModal();
+      if (!pdfImportModal?.classList.contains('hidden')) closePdfImportModal();
       if (!icsSubscribeModal?.classList.contains('hidden')) {
         icsSubscribeModal.classList.add('hidden');
         icsSubscribeModal.classList.remove('flex');
